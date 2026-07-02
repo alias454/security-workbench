@@ -9,6 +9,8 @@ packages/core
 packages/schemas
 plugins/core-utilities
 plugins/core-parsers
+plugins/plugin-network-registries
+plugins/plugin-mac-oui
 plugins/core-reviewers
 plugins/core-scoring
 plugins/core-output
@@ -26,7 +28,9 @@ Current registered skills:
 ```text
 81 total
 41 core-utilities
-24 core-parsers
+19 core-parsers
+5 plugin-network-registries
+0 plugin-mac-oui
 9 core-reviewers
 2 core-scoring
 5 core-output
@@ -38,7 +42,9 @@ transform, parser, reviewer, scoring, and output categories
 | Package | Skills | Role |
 |---|---:|---|
 | `plugins/core-utilities` | 41 | deterministic transforms and lightweight parser-category utilities |
-| `plugins/core-parsers` | 24 | richer local artifact/document parsers and scanner normalization transforms |
+| `plugins/core-parsers` | 19 | richer generic local artifact/document parsers and scanner normalization transforms |
+| `plugins/plugin-network-registries` | 5 | local ASN and IP prefix registry parsers |
+| `plugins/plugin-mac-oui` | 0 | boundary for local MAC address and OUI registry work |
 | `plugins/core-reviewers` | 9 | deterministic local evidence-backed reviewer skills |
 | `plugins/core-scoring` | 2 | deterministic local evidence-linked prioritization skills |
 | `plugins/core-output` | 5 | deterministic local finding and export output skills |
@@ -111,11 +117,22 @@ parse_package_json
 parse_csv
 parse_yaml
 parse_browser_extension_manifest
+```
+
+## plugin-network-registries inventory
+
+```text
 parse_ip_prefix_list
 parse_asn_list
 parse_asn_allow_deny_list
 parse_asn_observations
 parse_bgp_prefix_table
+```
+
+## plugin-mac-oui inventory
+
+```text
+No registered skills yet. This package is the first-party boundary for upcoming MAC address, OUI snapshot normalization, and local MAC vendor lookup skills.
 ```
 
 ## core-reviewers inventory
@@ -216,7 +233,7 @@ ASN normalization used only by network registries belongs in the network-registr
 
 ## Planned plugin families
 
-Near-term first-party domain boundaries:
+Current first-party domain boundaries:
 
 ```text
 plugin-network-registries

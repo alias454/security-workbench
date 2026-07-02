@@ -1,0 +1,98 @@
+# Plugin: plugin-network-registries
+
+Deterministic local network registry artifact parsers.
+
+Status:
+
+```text
+Package: plugins/plugin-network-registries
+NPM name: @security-workbench/plugin-network-registries
+Quality: first-party domain plugin
+Execution: local-only
+Network: none
+Persistence: none
+External binaries: none
+Implemented skills: 5
+```
+
+## Purpose
+
+`plugin-network-registries` owns local ASN, IP prefix, and related registry artifact work.
+
+The plugin is for user-supplied or control-owned registry data. It does not perform live enrichment.
+
+Boundary:
+
+```text
+parse local artifacts only
+no network
+no filesystem access inside skills
+no external binaries
+no live RIR/RDAP/DNS/BGP lookups
+no reputation claims
+no malicious/benign ASN conclusions
+```
+
+## Implemented skills
+
+| Skill | Input | Output summary |
+|---|---|---|
+| `parse_ip_prefix_list` | newline-oriented IP/prefix list | IPv4/IPv6 hosts and CIDR prefixes, comments, duplicates, malformed lines, prefix lengths |
+| `parse_asn_list` | newline-oriented ASN list | AS-prefixed and bare ASNs, comments, optional notes, duplicates, malformed lines |
+| `parse_asn_allow_deny_list` | ASN allow/deny policy list | allow/deny action, ASN, optional reasons, duplicate entries, conflicting actions |
+| `parse_asn_observations` | ASN observation list | observed ASN rows with optional indicators, sources, timestamps, repeated ASN summaries |
+| `parse_bgp_prefix_table` | BGP prefix/origin ASN table | IPv4/IPv6 CIDR prefixes, origin ASNs, duplicates, conflicting origins, prefix lengths |
+
+## Planned candidates
+
+```text
+parse_rir_whois_text
+normalize_network_registry_snapshot
+lookup_ip_prefix_membership_local
+lookup_asn_membership_local
+prefix_membership_review
+asn_cluster_iocs
+asn_denylist_review
+```
+
+## Current package shape
+
+```text
+plugins/plugin-network-registries/src/
+  index.ts
+  localOnlyPermissions.ts
+  asnParsing.ts
+  parseIpPrefixList.ts
+  parseAsnList.ts
+  parseAsnAllowDenyList.ts
+  parseAsnObservations.ts
+  parseBgpPrefixTable.ts
+plugins/plugin-network-registries/tests/
+  parseIpPrefixList.test.ts
+  parseAsnList.test.ts
+  parseAsnAllowDenyList.test.ts
+  parseAsnObservations.test.ts
+  parseBgpPrefixTable.test.ts
+```
+
+## Fixture examples
+
+Run from repo root:
+
+```bash
+pnpm --filter @security-workbench/cli start skills run parse_ip_prefix_list --input-file "$PWD/fixtures/ip-prefixes/mixed-prefixes.txt" --format pretty
+pnpm --filter @security-workbench/cli start skills run parse_asn_list --input-file "$PWD/fixtures/asn/asn-list.txt" --format pretty
+pnpm --filter @security-workbench/cli start skills run parse_asn_allow_deny_list --input-file "$PWD/fixtures/asn/asn-allow-deny-list.txt" --format pretty
+pnpm --filter @security-workbench/cli start skills run parse_asn_observations --input-file "$PWD/fixtures/asn/asn-observations.txt" --format pretty
+pnpm --filter @security-workbench/cli start skills run parse_bgp_prefix_table --input-file "$PWD/fixtures/asn/bgp-prefix-table.txt" --format pretty
+```
+
+## Role in workflows
+
+```text
+parse_ip_prefix_list      → prefix-membership workflows
+parse_asn_list            → ASN/local-registry workflows
+parse_asn_allow_deny_list → ASN policy review and local membership workflows
+parse_asn_observations    → ASN concentration/reuse review workflows
+parse_bgp_prefix_table    → prefix/origin ASN review workflows
+```

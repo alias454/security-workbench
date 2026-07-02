@@ -12,7 +12,7 @@ Execution: local-only
 Network: none
 Persistence: none
 External binaries: none
-Implemented skills: 24
+Implemented skills: 19
 ```
 
 ## Purpose
@@ -53,11 +53,6 @@ no findings
 | `parse_csv` | CSV text | rows, records, headers, delimiter, line endings, irregular rows |
 | `parse_yaml` | YAML text | JSON-compatible documents, summaries, warnings |
 | `parse_browser_extension_manifest` | extension manifest JSON | permissions, host permissions, content scripts, background, web resources |
-| `parse_ip_prefix_list` | newline-oriented IP/prefix list | IPv4/IPv6 hosts and CIDR prefixes, comments, duplicates, malformed lines, prefix lengths |
-| `parse_asn_list` | newline-oriented ASN list | AS-prefixed and bare ASNs, comments, optional notes, duplicates, malformed lines |
-| `parse_asn_allow_deny_list` | ASN allow/deny policy list | allow/deny action, ASN, optional reasons, duplicate entries, conflicting actions |
-| `parse_asn_observations` | ASN observation list | observed ASN rows with optional indicators, sources, timestamps, repeated ASN summaries |
-| `parse_bgp_prefix_table` | BGP prefix/origin ASN table | IPv4/IPv6 CIDR prefixes, origin ASNs, duplicates, conflicting origins, prefix lengths |
 
 ## Planned parser candidates
 
@@ -65,9 +60,6 @@ no findings
 parse_requirements_txt
 parse_csp
 parse_set_cookie_headers
-parse_rir_whois_text
-parse_mac_address_list
-parse_oui_registry
 ```
 
 ## Security requirements
@@ -148,11 +140,6 @@ plugins/core-parsers/src/
   dedupeScannerResults.ts
   scannerSummary.ts
   mergeScannerResults.ts
-  parseIpPrefixList.ts
-  parseAsnList.ts
-  parseAsnAllowDenyList.ts
-  parseAsnObservations.ts
-  parseBgpPrefixTable.ts
   parseTrufflehogNdjson.ts
   parseYaml.ts
 plugins/core-parsers/tests/
@@ -183,7 +170,6 @@ pnpm --filter @security-workbench/cli start skills run parse_http_headers --inpu
 pnpm --filter @security-workbench/cli start skills run parse_http_headers --input-file "$PWD/fixtures/http-headers/security-headers.txt" > /tmp/http-headers.parsed.json
 pnpm --filter @security-workbench/cli start skills run review_security_headers --input-file /tmp/http-headers.parsed.json --format pretty
 pnpm --filter @security-workbench/cli start skills run parse_browser_extension_manifest --input-file "$PWD/fixtures/browser-extension/manifest-v3-basic.json" --format pretty
-pnpm --filter @security-workbench/cli start skills run parse_ip_prefix_list --input-file "$PWD/fixtures/ip-prefixes/mixed-prefixes.txt" --format pretty
 ```
 
 ## Test themes
@@ -216,9 +202,4 @@ parse_grype_json                → scanner native-output parsing/normalization
 parse_pem_certificate           → certificate_review
 parse_lockfiles                 → lockfile_review
 parse_sbom                      → sbom_review
-parse_ip_prefix_list            → infrastructure/local-registry/prefix-membership workflows
-parse_asn_list                  → ASN/local-registry/infrastructure-clustering workflows
-parse_asn_allow_deny_list       → ASN policy review and local membership workflows
-parse_asn_observations           → ASN concentration/reuse review workflows
-parse_bgp_prefix_table           → prefix/origin ASN review workflows
 ```

@@ -26,6 +26,8 @@ packages/schemas
 packages/core
 plugins/core-utilities
 plugins/core-parsers
+plugins/plugin-network-registries
+plugins/plugin-mac-oui
 plugins/core-reviewers
 plugins/core-scoring
 plugins/core-output

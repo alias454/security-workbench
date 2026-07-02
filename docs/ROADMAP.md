@@ -34,10 +34,10 @@ pnpm typecheck:test
 ## Active sequence
 
 ```text
-1. Align roadmap and plugin docs with the first-party domain plugin boundary plan.
-2. Add initial first-party domain plugin boundaries for network registries and MAC/OUI work.
+1. Add MAC/OUI local artifact skills inside the MAC/OUI plugin boundary.
+2. Add network registry normalization and local lookup skills inside the network-registries plugin boundary.
 3. Keep URL, email-header, and security-header chains recipe-level until registered workflows or output helpers are needed.
-4. Defer smoke selectors until plugin paths exist, then add core/plugin-scoped smoke selection backed by declarative plugin smoke manifests.
+4. Add core/plugin-scoped smoke selection backed by declarative plugin smoke manifests when plugin-scoped validation pressure justifies it.
 ```
 
 Sequence rule:
@@ -74,9 +74,6 @@ Manual review chains also exist for URL structure review, email header review, a
 These are candidates for the next small PR stacks after the active sequence starts.
 
 ```text
-add network-registries plugin boundary
-add mac-oui plugin boundary
-migrate ASN and prefix parsers into the network-registries boundary when implementation is ready
 parse MAC address lists
 parse OUI registry snapshots
 normalize OUI registry snapshots
@@ -124,9 +121,6 @@ Purpose: split local infrastructure registry work into first-party domain plugin
 Candidate work:
 
 ```text
-add network-registries plugin boundary
-add mac-oui plugin boundary
-migrate ASN and prefix parsers to network-registries when implementation is ready
 parse RIR WHOIS text
 parse MAC address lists
 parse OUI registry snapshots
@@ -175,7 +169,7 @@ RPKI status enrichment
 
 ## First-party plugin boundary plan
 
-Current first-party plugin split direction:
+Current first-party plugin boundaries:
 
 ```text
 plugin-network-registries

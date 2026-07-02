@@ -38,6 +38,12 @@ importers:
       '@security-workbench/core-utilities':
         specifier: workspace:*
         version: link:../../plugins/core-utilities
+      '@security-workbench/plugin-mac-oui':
+        specifier: workspace:*
+        version: link:../../plugins/plugin-mac-oui
+      '@security-workbench/plugin-network-registries':
+        specifier: workspace:*
+        version: link:../../plugins/plugin-network-registries
       '@security-workbench/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas
@@ -120,6 +126,32 @@ importers:
         version: 2.1.9(@types/node@26.0.0)
 
   plugins/core-utilities:
+    dependencies:
+      '@security-workbench/schemas':
+        specifier: workspace:*
+        version: link:../../packages/schemas
+    devDependencies:
+      typescript:
+        specifier: ^5.5.4
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.1
+        version: 2.1.9(@types/node@26.0.0)
+
+  plugins/plugin-mac-oui:
+    dependencies:
+      '@security-workbench/schemas':
+        specifier: workspace:*
+        version: link:../../packages/schemas
+    devDependencies:
+      typescript:
+        specifier: ^5.5.4
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.1
+        version: 2.1.9(@types/node@26.0.0)
+
+  plugins/plugin-network-registries:
     dependencies:
       '@security-workbench/schemas':
         specifier: workspace:*

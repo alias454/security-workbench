@@ -17,11 +17,6 @@ import { normalizeScannerResultsSkill } from "./normalizeScannerResults.js";
 import { dedupeScannerResultsSkill } from "./dedupeScannerResults.js";
 import { scannerSummarySkill } from "./scannerSummary.js";
 import { mergeScannerResultsSkill } from "./mergeScannerResults.js";
-import { parseIpPrefixListSkill } from "./parseIpPrefixList.js";
-import { parseAsnListSkill } from "./parseAsnList.js";
-import { parseAsnAllowDenyListSkill } from "./parseAsnAllowDenyList.js";
-import { parseAsnObservationsSkill } from "./parseAsnObservations.js";
-import { parseBgpPrefixTableSkill } from "./parseBgpPrefixTable.js";
 
 export { parsePackageJson, parsePackageJsonSkill } from "./parsePackageJson.js";
 export { parseHttpHeaders, parseHttpHeadersSkill } from "./parseHttpHeaders.js";
@@ -39,11 +34,6 @@ export { normalizeScannerResults, normalizeScannerResultsSkill } from "./normali
 export { dedupeScannerResults, dedupeScannerResultsSkill } from "./dedupeScannerResults.js";
 export { scannerSummary, scannerSummarySkill } from "./scannerSummary.js";
 export { mergeScannerResults, mergeScannerResultsSkill } from "./mergeScannerResults.js";
-export { parseIpPrefixList, parseIpPrefixListSkill } from "./parseIpPrefixList.js";
-export { parseAsnList, parseAsnListSkill } from "./parseAsnList.js";
-export { parseAsnAllowDenyList, parseAsnAllowDenyListSkill } from "./parseAsnAllowDenyList.js";
-export { parseAsnObservations, parseAsnObservationsSkill } from "./parseAsnObservations.js";
-export { parseBgpPrefixTable, parseBgpPrefixTableSkill } from "./parseBgpPrefixTable.js";
 export type { ParsedHttpHeaderField, ParseHttpHeadersOutput } from "./parseHttpHeaders.js";
 export type {
   ParseSarifOutput,
@@ -115,42 +105,6 @@ export type {
   ScannerMergeSourceObservation,
 } from "./mergeScannerResults.js";
 export type {
-  BgpPrefixDuplicateEntry,
-  BgpPrefixOriginConflict,
-  BgpPrefixTableEntry,
-  BgpPrefixTableInvalidLine,
-  ParseBgpPrefixTableOutput,
-} from "./parseBgpPrefixTable.js";
-export type {
-  AsnObservationEntry,
-  AsnObservationInvalidLine,
-  AsnRepeatedObservation,
-  ParseAsnObservationsOutput,
-} from "./parseAsnObservations.js";
-export type {
-  AsnAllowDenyEntry,
-  AsnAllowDenyInvalidLine,
-  AsnPolicyAction,
-  AsnPolicyConflictEntry,
-  AsnPolicyDuplicateEntry,
-  ParseAsnAllowDenyListOutput,
-} from "./parseAsnAllowDenyList.js";
-export type {
-  AsnListDuplicateEntry,
-  AsnListEntry,
-  AsnListInvalidLine,
-  ParseAsnListOutput,
-} from "./parseAsnList.js";
-export type {
-  IpAddressVersion,
-  IpPrefixEntryKind,
-  IpPrefixListDuplicateEntry,
-  IpPrefixListEntry,
-  IpPrefixListInvalidLine,
-  IpPrefixListLineEnding,
-  ParseIpPrefixListOutput,
-} from "./parseIpPrefixList.js";
-export type {
   ParseTrufflehogNdjsonOutput,
   TrufflehogResultObservation,
   TrufflehogSecretObservation,
@@ -201,11 +155,6 @@ export const skills = [
   dedupeScannerResultsSkill,
   scannerSummarySkill,
   mergeScannerResultsSkill,
-  parseIpPrefixListSkill,
-  parseAsnListSkill,
-  parseAsnAllowDenyListSkill,
-  parseAsnObservationsSkill,
-  parseBgpPrefixTableSkill,
   parsePackageJsonSkill,
   parseCsvSkill,
   parseYamlSkill,
