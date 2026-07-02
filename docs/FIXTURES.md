@@ -86,7 +86,9 @@ Use `$PWD/...` because `pnpm --filter` may run from package directories.
 ## Fixture versus package testdata
 
 ```text
-fixtures/                       shared repo examples
+fixtures/                       shared repo examples and current smoke inputs
 plugins/<plugin>/testdata/      plugin-specific golden inputs
 packages/<package>/testdata/    package-specific golden inputs
 ```
+
+Root-level fixtures are acceptable for current smoke and documentation examples. Self-contained plugin fixtures are a release-hardening goal for plugin packages that need to be tested, validated, or distributed independently.
