@@ -462,6 +462,40 @@ function renderNormalizedOuiRegistrySnapshot(
   ]);
 }
 
+
+function renderMacVendorLookup(record: Record<string, unknown>, options: DisplayOptions): string[] | undefined {
+  const observed = recordValue(record, "observed");
+  if (!observed) {
+    return undefined;
+  }
+
+  const results = recordArray(observed, "results");
+  const resultLines = results.slice(0, 20).map((entry) => {
+    const line = String(entry.line ?? "?");
+    const normalizedMac = String(entry.normalized_mac ?? "unknown");
+    const normalizedOui = String(entry.normalized_oui ?? "unknown");
+    const status = String(entry.status ?? "unknown");
+    const organization = typeof entry.organization === "string" ? entry.organization : "unmatched";
+    const conflict = booleanText(entry.registry_conflict);
+    return `line ${line}: ${displayString(normalizedMac, options)} OUI=${displayString(normalizedOui, options)} status=${status} organization=${displayString(organization, options)} conflict=${conflict}`;
+  });
+
+  return section("Local MAC Vendor Lookup", [
+    `MAC input source: ${typeof observed.mac_address_source_type === "string" ? observed.mac_address_source_type : "unknown"}`,
+    `OUI registry source: ${typeof observed.oui_registry_source_type === "string" ? observed.oui_registry_source_type : "unknown"}`,
+    `MAC entries: ${numberValue(observed, "mac_entry_count") ?? results.length}`,
+    `Unique MACs: ${numberValue(observed, "unique_mac_count") ?? "unknown"}`,
+    `Unique OUIs: ${numberValue(observed, "unique_oui_count") ?? "unknown"}`,
+    `Registry records: ${numberValue(observed, "registry_record_count") ?? "unknown"}`,
+    `Matched MACs: ${numberValue(observed, "matched_mac_count") ?? "unknown"}`,
+    `Unmatched MACs: ${numberValue(observed, "unmatched_mac_count") ?? "unknown"}`,
+    `Conflicted matches: ${numberValue(observed, "conflicted_match_count") ?? "unknown"}`,
+    `Duplicate MACs: ${numberValue(observed, "duplicate_mac_count") ?? "unknown"}`,
+    ...namedList("Unmatched OUIs", stringArray(observed, "unmatched_ouis"), options),
+    ...namedList("Results", resultLines, options),
+  ]);
+}
+
 function renderAsnList(record: Record<string, unknown>, options: DisplayOptions): string[] | undefined {
   const observed = recordValue(record, "observed");
   if (!observed) {
@@ -1175,6 +1209,8 @@ function renderSkillAwareOutput(
       return renderOuiRegistrySnapshot(record, options);
     case "normalize_oui_registry_snapshot":
       return renderNormalizedOuiRegistrySnapshot(record, options);
+    case "lookup_mac_vendor_local":
+      return renderMacVendorLookup(record, options);
     case "parse_ip_prefix_list":
       return renderIpPrefixList(record, options);
     case "parse_asn_list":

@@ -12,12 +12,12 @@ Execution: local-only
 Network: none
 Persistence: none
 External binaries: none
-Implemented skills: 3
+Implemented skills: 4
 ```
 
 ## Purpose
 
-`plugin-mac-oui` owns local MAC address parsing, local OUI registry snapshot parsing and normalization, and upcoming local MAC vendor lookup work.
+`plugin-mac-oui` owns local MAC address parsing, local OUI registry snapshot parsing and normalization, and local MAC vendor lookup work.
 
 The plugin is intentionally separate from network registry work because MAC/OUI data has different artifact shapes, fixture needs, and review paths.
 
@@ -40,12 +40,7 @@ no device ownership or asset identity conclusions
 | `parse_mac_address_lists` | parser | Parses newline-oriented 48-bit MAC address lists into normalized local observations. |
 | `parse_oui_registry_snapshots` | parser | Parses local 24-bit OUI registry snapshot rows into structured observations. |
 | `normalize_oui_registry_snapshot` | transform | Deduplicates parsed or raw local OUI registry snapshots into normalized records for later lookup. |
-
-## Planned candidates
-
-```text
-lookup_mac_vendor_local
-```
+| `lookup_mac_vendor_local` | transform | Matches MAC address observations to user-provided local OUI registry records. |
 
 ## Supported input posture
 
@@ -67,6 +62,11 @@ normalize_oui_registry_snapshot:
   - accepts raw OUI registry text
   - accepts parse_oui_registry_snapshots output
   - accepts JSON run results containing parse_oui_registry_snapshots output
+
+lookup_mac_vendor_local:
+  - accepts JSON object input with mac_addresses and oui_registry fields
+  - mac_addresses may contain raw text, parse_mac_address_lists output, or JSON run results
+  - oui_registry may contain raw text, parse_oui_registry_snapshots output, normalize_oui_registry_snapshot output, or JSON run results
 ```
 
 ## Limits
@@ -74,7 +74,7 @@ normalize_oui_registry_snapshot:
 ```text
 24-bit OUI assignments only
 no MA-M, MA-S, IAB, CID, or registry lifecycle modeling yet
-no vendor lookup yet
+local vendor lookup uses user-provided/control-owned OUI registry data only
 no network enrichment
 no asset identity conclusions
 conflicting organization variants are preserved, not resolved
@@ -90,4 +90,5 @@ plugins/plugin-mac-oui/src/
   parseMacAddressLists.ts
   parseOuiRegistrySnapshots.ts
   normalizeOuiRegistrySnapshot.ts
+  lookupMacVendorLocal.ts
 ```
