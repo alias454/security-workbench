@@ -18,7 +18,7 @@ const registryInput = {
   asns: ["AS64500 edge", "64501 partner", "AS64500 duplicate"].join("\n"),
   asn_policy: ["allow AS64500 trusted", "deny AS64502 blocked", "allow AS64502 conflict"].join("\n"),
   asn_observations: [
-    "AS64500 indicator=203.0.113.10 source=sensor-a",
+    "AS64500 203.0.113.10 source=sensor-a",
     "asn=64502 198.51.100.20 source=sensor-b",
   ].join("\n"),
 };

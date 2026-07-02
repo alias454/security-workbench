@@ -738,6 +738,72 @@ function renderNormalizedNetworkRegistrySnapshot(record: Record<string, unknown>
   ]);
 }
 
+
+function renderIpPrefixMembershipLookup(record: Record<string, unknown>, options: DisplayOptions): string[] | undefined {
+  const observed = recordValue(record, "observed");
+  if (!observed) {
+    return undefined;
+  }
+
+  const results = recordArray(record, "results");
+  const resultLines = results.slice(0, 20).map((entry) => {
+    const value = String(entry.normalized_value ?? entry.value ?? "unknown");
+    const matched = entry.matched === true ? "matched" : "unmatched";
+    const mostSpecific = recordValue(entry, "most_specific_match");
+    const prefix = mostSpecific ? String(mostSpecific.normalized_prefix ?? "unknown") : "none";
+    const origins = mostSpecific && Array.isArray(mostSpecific.origin_asns) && mostSpecific.origin_asns.length > 0
+      ? ` origins=${mostSpecific.origin_asns.join(",")}`
+      : "";
+    return `${displayString(value, options)} ${matched} most_specific=${displayString(prefix, options)} matches=${String(entry.match_count ?? 0)}${origins}`;
+  });
+
+  return section("IP Prefix Membership Lookup", [
+    `Candidates: ${numberValue(observed, "candidate_entry_count") ?? results.length}`,
+    `Registry prefix records: ${numberValue(observed, "registry_prefix_record_count") ?? "unknown"}`,
+    `Matched candidates: ${numberValue(observed, "matched_candidate_count") ?? "unknown"}`,
+    `Unmatched candidates: ${numberValue(observed, "unmatched_candidate_count") ?? "unknown"}`,
+    `Multiple-match candidates: ${numberValue(observed, "candidates_with_multiple_matches_count") ?? "unknown"}`,
+    `Origin-conflict matches: ${numberValue(observed, "candidates_with_origin_conflict_match_count") ?? "unknown"}`,
+    ...namedList("Matched origin ASNs", stringArray(observed, "matched_origin_asns"), options),
+    ...namedList("Unmatched values", stringArray(observed, "unmatched_values"), options),
+    ...namedList("Results", resultLines, options),
+  ]);
+}
+
+function renderAsnMembershipLookup(record: Record<string, unknown>, options: DisplayOptions): string[] | undefined {
+  const observed = recordValue(record, "observed");
+  if (!observed) {
+    return undefined;
+  }
+
+  const results = recordArray(record, "results");
+  const resultLines = results.slice(0, 20).map((entry) => {
+    const asn = String(entry.normalized_asn ?? entry.value ?? "unknown");
+    const matched = entry.matched === true ? "matched" : "unmatched";
+    const match = recordValue(entry, "match");
+    const actions = match && Array.isArray(match.policy_actions) && match.policy_actions.length > 0
+      ? ` actions=${match.policy_actions.join(",")}`
+      : "";
+    const origins = match && Array.isArray(match.origin_prefixes) && match.origin_prefixes.length > 0
+      ? ` origin_prefixes=${match.origin_prefixes.join(",")}`
+      : "";
+    const conflict = match?.policy_conflict === true ? " policy_conflict=yes" : "";
+    return `${displayString(asn, options)} ${matched}${actions}${origins}${conflict}`;
+  });
+
+  return section("ASN Membership Lookup", [
+    `Candidates: ${numberValue(observed, "candidate_entry_count") ?? results.length}`,
+    `Registry ASN records: ${numberValue(observed, "registry_asn_record_count") ?? "unknown"}`,
+    `Matched ASNs: ${numberValue(observed, "matched_asn_count") ?? "unknown"}`,
+    `Unmatched ASNs: ${numberValue(observed, "unmatched_asn_count") ?? "unknown"}`,
+    `Allow/Deny observed matches: ${String(numberValue(observed, "allow_observed_match_count") ?? "unknown")}/${String(numberValue(observed, "deny_observed_match_count") ?? "unknown")}`,
+    `Policy-conflict matches: ${numberValue(observed, "policy_conflict_match_count") ?? "unknown"}`,
+    `Matched origin prefixes: ${numberValue(observed, "matched_origin_prefix_count") ?? "unknown"}`,
+    ...namedList("Unmatched ASNs", stringArray(observed, "unmatched_asns"), options),
+    ...namedList("Results", resultLines, options),
+  ]);
+}
+
 function renderBrowserExtensionPermissionReview(
   record: Record<string, unknown>,
   options: DisplayOptions
@@ -1267,6 +1333,10 @@ function renderSkillAwareOutput(
       return renderBgpPrefixTable(record, options);
     case "normalize_network_registry_snapshot":
       return renderNormalizedNetworkRegistrySnapshot(record, options);
+    case "lookup_ip_prefix_membership_local":
+      return renderIpPrefixMembershipLookup(record, options);
+    case "lookup_asn_membership_local":
+      return renderAsnMembershipLookup(record, options);
     case "parse_http_headers":
       return renderHttpHeaders(record, options);
     default:
