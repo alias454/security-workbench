@@ -156,15 +156,44 @@ third-party plugin execution not enabled
 Plugin ownership rules:
 
 ```text
-core-utilities: small deterministic transforms and lightweight parser-category utilities
-core-parsers: richer local artifact/document parsers
+core-utilities: small deterministic transforms and shared text/indicator/URL helpers
+core-parsers: generic local artifact/document parsers
+packages/core: generic runtime contracts and shared runtime helpers
+packages/schemas: shared schemas, types, and generic evidence/signal structures
 reviewer plugins: evidence-backed interpretation
 scoring plugins: prioritization
 output plugins: export/finding generation
 enrichment plugins: explicit external disclosure or local registry lookup
+domain plugins: focused first-party or external capability packs
 ```
 
-Plugin installation is a trust decision. Manifest metadata is not a sandbox.
+Shared primitive rule:
+
+```text
+If a function is required by more than one domain plugin, it belongs in core.
+Promote shared helpers instead of importing from sibling domain plugins.
+Avoid duplicated helper implementations and circular domain dependencies.
+```
+
+Default destinations:
+
+```text
+generic runtime contracts                 -> packages/core
+shared schemas and types                  -> packages/schemas
+deterministic text/indicator/URL helpers  -> plugins/core-utilities
+generic artifact parsers                  -> plugins/core-parsers
+generic evidence/signal helpers           -> packages/schemas or packages/core
+```
+
+Domain plugin dependency rule:
+
+```text
+domain plugins may depend on packages/core, packages/schemas, core-utilities, and generic core-parser outputs
+domain plugins should not depend on sibling domain plugins
+helpers needed by multiple domain plugins should be promoted, documented as shared primitives, and tested at the core layer
+```
+
+Plugin installation is a trust decision. Manifest metadata is not a sandbox. Validation checks and future quality labels are signals, not proof that plugin code is safe.
 
 ## Pipeline direction
 
@@ -179,6 +208,8 @@ enrichment pipeline: parse, approve disclosure, enrich, review, score, export
 ```
 
 Keep narrow registered workflows until the first local CLI product shape is stable. Candidate workflows and implementation order are tracked in `docs/ROADMAP.md`.
+
+Smoke selectors should wait until plugin paths exist. The first smoke optimization should be core/plugin-scoped selectors backed by declarative plugin smoke manifests, while preserving full smoke as the default behavior.
 
 ## Future adapters
 

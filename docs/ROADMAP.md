@@ -34,9 +34,10 @@ pnpm typecheck:test
 ## Active sequence
 
 ```text
-1. Run manual/lightly automated QA against real artifacts.
-2. Decide whether URL, email-header, and security-header manual chains need registered workflows or output helpers.
-3. Defer smoke selectors until full smoke approaches the 9-10 minute threshold.
+1. Align roadmap and plugin docs with the first-party domain plugin boundary plan.
+2. Add initial first-party domain plugin boundaries for network registries and MAC/OUI work.
+3. Keep URL, email-header, and security-header chains recipe-level until registered workflows or output helpers are needed.
+4. Defer smoke selectors until plugin paths exist, then add core/plugin-scoped smoke selection backed by declarative plugin smoke manifests.
 ```
 
 Sequence rule:
@@ -70,11 +71,22 @@ Manual review chains also exist for URL structure review, email header review, a
 
 ## Near-term candidates
 
-These are candidates for the next small PR stack after the active sequence starts.
+These are candidates for the next small PR stacks after the active sequence starts.
 
 ```text
-phishing_review
-typosquat_review
+add network-registries plugin boundary
+add mac-oui plugin boundary
+migrate ASN and prefix parsers into the network-registries boundary when implementation is ready
+parse MAC address lists
+parse OUI registry snapshots
+normalize OUI registry snapshots
+normalize network registry snapshots
+lookup MAC vendor from local registry
+lookup IP prefix membership from local registry
+lookup ASN membership from local registry
+prefix_membership_review
+asn_cluster_iocs
+asn_denylist_review
 ```
 
 ## Workflow backlog
@@ -105,26 +117,34 @@ expand static-analysis triage across scanner-native formats
 
 Keep tool-specific parsing separate from prioritization and finding generation.
 
-## Infrastructure and local registry lane
+## Network registries and MAC/OUI lane
 
-Purpose: normalize local infrastructure artifacts and support offline/control-owned registry lookups.
+Purpose: split local infrastructure registry work into first-party domain plugin boundaries while preserving offline/control-owned behavior.
 
 Candidate work:
 
 ```text
+add network-registries plugin boundary
+add mac-oui plugin boundary
+migrate ASN and prefix parsers to network-registries when implementation is ready
 parse RIR WHOIS text
 parse MAC address lists
 parse OUI registry snapshots
+normalize network registry snapshots
+normalize OUI registry snapshots
 lookup MAC vendor from local registry
 lookup IP prefix membership from local registry
 lookup ASN membership from local registry
-normalize local registry snapshots
+prefix_membership_review
+asn_cluster_iocs
+asn_denylist_review
 ```
 
 Boundary:
 
 ```text
 Parsers normalize local artifacts only.
+Local registry lookup means user-supplied/control-owned registry data, not live enrichment.
 No live ASN/BGP/RIR/RDAP/DNS/MAC vendor lookups in parsers.
 No reputation claims.
 No malicious/benign ASN conclusions.
@@ -153,26 +173,36 @@ IP/domain/ASN enrichment
 RPKI status enrichment
 ```
 
-## Future plugin lanes
+## First-party plugin boundary plan
+
+Current first-party plugin split direction:
 
 ```text
+plugin-network-registries
+plugin-mac-oui
 plugin-browser-extension
 plugin-scanner-normalize
-plugin-local-registries
-plugin-infrastructure-intel
 plugin-url-triage
 plugin-email
 plugin-certificates
 plugin-packages
 plugin-sbom
-plugin-cloudformation
-plugin-kubernetes
-plugin-terraform
-plugin-iam-policy
 plugin-vulnerability-intake
 plugin-ai-agent
 plugin-notion
 ```
+
+Future infrastructure/IaC plugin families:
+
+```text
+plugin-infrastructure-intel
+plugin-cloudformation
+plugin-kubernetes
+plugin-terraform
+plugin-iam-policy
+```
+
+External plugin support should eventually include an example plugin repository/template and visible trust/quality signals, but arbitrary third-party plugin execution remains deferred until manifest validation, policy enforcement, audit metadata, and exposure controls are ready.
 
 ## Deferred platform capabilities
 
@@ -231,11 +261,13 @@ plugin contribution guide
 skill and pipeline templates
 enrichment/scoring/exporter templates
 fixture and golden-output guidance
+self-contained plugin fixtures for releasable plugin packages
 issue and pull request templates
 release automation
 Docker image and local Docker Compose
 signed/checksummed release artifacts where practical
 example plugin repository/template
+plugin validation GitHub Action as a future quality signal
 documentation site or expanded docs index
 screenshots/demo data
 ```

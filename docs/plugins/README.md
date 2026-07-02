@@ -167,25 +167,73 @@ Registered workflows are runtime definitions that chain existing skills. Workflo
 ## Ownership rules
 
 ```text
-core-utilities: small primitives
-core-parsers: richer local parsers
+core-utilities: small deterministic primitives and text/indicator/URL helpers
+core-parsers: generic local artifact parsers and parser-category utilities
+packages/core: generic runtime contracts and shared runtime helpers
+packages/schemas: shared schemas, types, and generic evidence/signal structures
 reviewer plugins: evidence-backed interpretation
-enrichment plugins: external/provider or local registry context
+enrichment plugins: explicit external/provider context or local registry context
 scoring plugins: prioritization
 output plugins: findings and exports
+domain plugins: focused first-party or external capability packs
+```
+
+Shared primitive rule:
+
+```text
+If a function is required by more than one domain plugin, promote it to core.
+Do not create plugin-to-plugin imports between sibling domain plugins.
+Do not duplicate shared helper implementations across domain plugins.
+```
+
+Default destinations:
+
+```text
+generic runtime contracts              -> packages/core
+shared schemas and types               -> packages/schemas
+deterministic text/indicator/URL helpers -> plugins/core-utilities
+generic artifact parsers               -> plugins/core-parsers
+generic evidence/signal helpers        -> packages/schemas or packages/core
+```
+
+Domain plugin dependency rule:
+
+```text
+domain plugins may depend on packages/core, packages/schemas, core-utilities, and generic core-parser outputs
+domain plugins should not depend on sibling domain plugins
+helpers needed by multiple domain plugins should be promoted, documented as shared primitives, and tested at the core layer
+```
+
+Examples:
+
+```text
+CIDR matching used by network registries, CloudFormation, Kubernetes, and Terraform belongs in core-utilities or packages/core.
+Defang/refang helpers used by URL triage, email, and indicator utilities belong in core-utilities.
+Evidence reference builders used by reviewers and output plugins belong in packages/schemas or packages/core.
+MAC normalization used only by MAC/OUI belongs in the MAC/OUI plugin.
+ASN normalization used only by network registries belongs in the network-registries plugin.
 ```
 
 ## Planned plugin families
 
+Near-term first-party domain boundaries:
+
+```text
+plugin-network-registries
+plugin-mac-oui
+```
+
+Future first-party/plugin families:
+
 ```text
 plugin-browser-extension
-plugin-local-registries
 plugin-infrastructure-intel
 plugin-scanner-normalize
 plugin-url-triage
 plugin-email
 plugin-certificates
 plugin-packages
+plugin-sbom
 plugin-cloudformation
 plugin-kubernetes
 plugin-terraform
@@ -209,7 +257,7 @@ update plugin docs and this inventory
 run full gate
 ```
 
-Future third-party plugins must also document privacy behavior, network/provider sends, persistence, examples, and license compatibility before they are considered for reviewed or stable quality labels.
+Future third-party plugins must also document privacy behavior, network/provider sends, persistence, examples, license compatibility, and validation status before they are considered for reviewed or stable quality labels. A validation GitHub Action may become a future quality signal, but it is not a sandbox or trust guarantee.
 
 ## Adding/changing a pipeline
 
