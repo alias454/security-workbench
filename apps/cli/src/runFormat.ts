@@ -694,6 +694,50 @@ function renderBgpPrefixTable(record: Record<string, unknown>, options: DisplayO
   ]);
 }
 
+
+function renderNormalizedNetworkRegistrySnapshot(record: Record<string, unknown>, options: DisplayOptions): string[] | undefined {
+  const observed = recordValue(record, "observed");
+  if (!observed) {
+    return undefined;
+  }
+
+  const prefixRecords = recordArray(record, "prefix_records");
+  const asnRecords = recordArray(record, "asn_records");
+  const inputSourceTypes = recordValue(observed, "input_source_types");
+  const inputSourceLines = inputSourceTypes
+    ? Object.entries(inputSourceTypes)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([name, sourceType]) => `${name}: ${String(sourceType)}`)
+    : [];
+  const prefixLines = prefixRecords.slice(0, 20).map((entry) => {
+    const prefix = String(entry.normalized_prefix ?? "unknown");
+    const version = String(entry.ip_version ?? "unknown");
+    const sourceTypes = Array.isArray(entry.source_types) ? entry.source_types.join(",") : "unknown";
+    const origins = Array.isArray(entry.origin_asns) && entry.origin_asns.length > 0 ? ` origins=${entry.origin_asns.join(",")}` : "";
+    return `${displayString(prefix, options)} (${version}) sources=${sourceTypes}${origins}`;
+  });
+  const asnLines = asnRecords.slice(0, 20).map((entry) => {
+    const asn = String(entry.normalized_asn ?? "unknown");
+    const sourceTypes = Array.isArray(entry.source_types) ? entry.source_types.join(",") : "unknown";
+    const actions = Array.isArray(entry.policy_actions) && entry.policy_actions.length > 0 ? ` actions=${entry.policy_actions.join(",")}` : "";
+    const origins = Array.isArray(entry.origin_prefixes) && entry.origin_prefixes.length > 0 ? ` origin_prefixes=${entry.origin_prefixes.join(",")}` : "";
+    return `${displayString(asn, options)} sources=${sourceTypes}${actions}${origins}`;
+  });
+
+  return section("Normalized Network Registry Snapshot", [
+    `Prefix records: ${numberValue(observed, "normalized_prefix_record_count") ?? prefixRecords.length}`,
+    `ASN records: ${numberValue(observed, "normalized_asn_record_count") ?? asnRecords.length}`,
+    `IPv4/IPv6 prefix records: ${String(numberValue(observed, "ipv4_prefix_record_count") ?? "unknown")}/${String(numberValue(observed, "ipv6_prefix_record_count") ?? "unknown")}`,
+    `Duplicate prefix records: ${numberValue(observed, "duplicate_prefix_record_count") ?? "unknown"}`,
+    `Prefix origin conflicts: ${numberValue(observed, "prefix_origin_conflict_count") ?? "unknown"}`,
+    `ASN policy conflicts: ${numberValue(observed, "asn_policy_conflict_count") ?? "unknown"}`,
+    `Allow/Deny ASN records: ${String(numberValue(observed, "allow_asn_record_count") ?? "unknown")}/${String(numberValue(observed, "deny_asn_record_count") ?? "unknown")}`,
+    ...namedList("Input sources", inputSourceLines, options),
+    ...namedList("Prefix records", prefixLines, options),
+    ...namedList("ASN records", asnLines, options),
+  ]);
+}
+
 function renderBrowserExtensionPermissionReview(
   record: Record<string, unknown>,
   options: DisplayOptions
@@ -1221,6 +1265,8 @@ function renderSkillAwareOutput(
       return renderAsnObservations(record, options);
     case "parse_bgp_prefix_table":
       return renderBgpPrefixTable(record, options);
+    case "normalize_network_registry_snapshot":
+      return renderNormalizedNetworkRegistrySnapshot(record, options);
     case "parse_http_headers":
       return renderHttpHeaders(record, options);
     default:

@@ -645,6 +645,7 @@ run_expect_fail "parse_asn_list rejects no valid entries" "${CLI[@]}" skills run
 run_expect_fail "parse_asn_allow_deny_list rejects no valid entries" "${CLI[@]}" skills run parse_asn_allow_deny_list --input-file "$FIXTURES_ROOT/asn/no-valid-asn-allow-deny-list.txt"
 run_expect_fail "parse_asn_observations rejects no valid entries" "${CLI[@]}" skills run parse_asn_observations --input-file "$FIXTURES_ROOT/asn/no-valid-asn-observations.txt"
 run_expect_fail "parse_bgp_prefix_table rejects no valid entries" "${CLI[@]}" skills run parse_bgp_prefix_table --input-file "$FIXTURES_ROOT/asn/no-valid-bgp-prefix-table.txt"
+run_expect_fail "normalize_network_registry_snapshot rejects no valid entries" "${CLI[@]}" skills run normalize_network_registry_snapshot --input-file "$FIXTURES_ROOT/asn/no-valid-network-registry-snapshot.json"
 run_expect_fail "parse_mac_address_lists rejects no valid entries" "${CLI[@]}" skills run parse_mac_address_lists --input-file "$FIXTURES_ROOT/mac-oui/no-valid-mac-address-list.txt"
 run_expect_fail "parse_oui_registry_snapshots rejects no valid entries" "${CLI[@]}" skills run parse_oui_registry_snapshots --input-file "$FIXTURES_ROOT/mac-oui/no-valid-oui-registry-snapshot.txt"
 run_expect_fail "normalize_oui_registry_snapshot rejects no valid entries" "${CLI[@]}" skills run normalize_oui_registry_snapshot --input-file "$FIXTURES_ROOT/mac-oui/no-valid-oui-registry-snapshot.txt"
@@ -852,6 +853,9 @@ run_ok "fixture parse_bgp_prefix_table prefix table" "${CLI[@]}" skills run pars
 run_ok "fixture parse_bgp_prefix_table malformed prefix table" "${CLI[@]}" skills run parse_bgp_prefix_table --input-file "$FIXTURES_ROOT/asn/malformed-bgp-prefix-table.txt" --format pretty
 run_ok_require_output_pattern "parse_bgp_prefix_table pretty output includes conflict summary" 'Conflicting prefixes: 1' "${CLI[@]}" skills run parse_bgp_prefix_table --input-file "$FIXTURES_ROOT/asn/bgp-prefix-table.txt" --format pretty
 run_ok_require_output_pattern "parse_bgp_prefix_table pretty output includes IPv6 count" 'IPv6 prefixes: 1' "${CLI[@]}" skills run parse_bgp_prefix_table --input-file "$FIXTURES_ROOT/asn/bgp-prefix-table.txt" --format pretty
+run_ok "fixture normalize_network_registry_snapshot registry snapshot" "${CLI[@]}" skills run normalize_network_registry_snapshot --input-file "$FIXTURES_ROOT/asn/network-registry-snapshot.json" --format pretty
+run_ok_require_output_pattern "normalize_network_registry_snapshot pretty output includes prefix records" 'Prefix records: 5' "${CLI[@]}" skills run normalize_network_registry_snapshot --input-file "$FIXTURES_ROOT/asn/network-registry-snapshot.json" --format pretty
+run_ok_require_output_pattern "normalize_network_registry_snapshot pretty output includes ASN policy conflict count" 'ASN policy conflicts: 1' "${CLI[@]}" skills run normalize_network_registry_snapshot --input-file "$FIXTURES_ROOT/asn/network-registry-snapshot.json" --format pretty
 
 run_ok "fixture parse_mac_address_lists MAC list" "${CLI[@]}" skills run parse_mac_address_lists --input-file "$FIXTURES_ROOT/mac-oui/mac-address-list.txt" --format pretty
 run_ok "fixture parse_mac_address_lists malformed MAC list" "${CLI[@]}" skills run parse_mac_address_lists --input-file "$FIXTURES_ROOT/mac-oui/malformed-mac-address-list.txt" --format pretty
@@ -907,6 +911,8 @@ run_ok "skills describe parse_asn_observations --format table" \
 
 run_ok "skills describe parse_bgp_prefix_table --format table" \
   pnpm --filter @security-workbench/cli start skills describe parse_bgp_prefix_table --format table
+run_ok "skills describe normalize_network_registry_snapshot --format table" \
+  pnpm --filter @security-workbench/cli start skills describe normalize_network_registry_snapshot --format table
 
 run_ok "skills describe parse_mac_address_lists --format table" \
   pnpm --filter @security-workbench/cli start skills describe parse_mac_address_lists --format table
@@ -934,6 +940,9 @@ run_ok_require_output_pattern "parser list includes parse_asn_observations" '^pa
 
 run_ok_require_output_pattern "parser list includes parse_bgp_prefix_table" '^parse_bgp_prefix_table[[:space:]]' \
   pnpm --filter @security-workbench/cli start skills list --category parser --format tsv
+
+run_ok_require_output_pattern "transform list includes normalize_network_registry_snapshot" '^normalize_network_registry_snapshot[[:space:]]' \
+  pnpm --filter @security-workbench/cli start skills list --category transform --format tsv
 
 run_ok_require_output_pattern "parser list includes parse_mac_address_lists" '^parse_mac_address_lists[[:space:]]' \
   pnpm --filter @security-workbench/cli start skills list --category parser --format tsv

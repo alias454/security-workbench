@@ -3,13 +3,25 @@ import { parseAsnListSkill } from "./parseAsnList.js";
 import { parseAsnAllowDenyListSkill } from "./parseAsnAllowDenyList.js";
 import { parseAsnObservationsSkill } from "./parseAsnObservations.js";
 import { parseBgpPrefixTableSkill } from "./parseBgpPrefixTable.js";
+import { normalizeNetworkRegistrySnapshotSkill } from "./normalizeNetworkRegistrySnapshot.js";
 
 export { parseIpPrefixList, parseIpPrefixListSkill } from "./parseIpPrefixList.js";
 export { parseAsnList, parseAsnListSkill } from "./parseAsnList.js";
 export { parseAsnAllowDenyList, parseAsnAllowDenyListSkill } from "./parseAsnAllowDenyList.js";
 export { parseAsnObservations, parseAsnObservationsSkill } from "./parseAsnObservations.js";
 export { parseBgpPrefixTable, parseBgpPrefixTableSkill } from "./parseBgpPrefixTable.js";
+export { normalizeNetworkRegistrySnapshot, normalizeNetworkRegistrySnapshotSkill } from "./normalizeNetworkRegistrySnapshot.js";
 
+export type {
+  NetworkRegistryAsnSourceEntry,
+  NetworkRegistryAsnSourceType,
+  NetworkRegistryInputSourceType,
+  NetworkRegistryPrefixSourceEntry,
+  NetworkRegistryPrefixSourceType,
+  NormalizeNetworkRegistrySnapshotOutput,
+  NormalizedNetworkAsnRecord,
+  NormalizedNetworkPrefixRecord,
+} from "./normalizeNetworkRegistrySnapshot.js";
 export type {
   BgpPrefixDuplicateEntry,
   BgpPrefixOriginConflict,
@@ -53,4 +65,5 @@ export const skills = [
   parseAsnAllowDenyListSkill,
   parseAsnObservationsSkill,
   parseBgpPrefixTableSkill,
+  normalizeNetworkRegistrySnapshotSkill,
 ] as const;

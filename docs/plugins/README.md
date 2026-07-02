@@ -26,10 +26,10 @@ CLI only
 Current registered skills:
 
 ```text
-85 total
+86 total
 41 core-utilities
 19 core-parsers
-5 plugin-network-registries
+6 plugin-network-registries
 4 plugin-mac-oui
 9 core-reviewers
 2 core-scoring
@@ -43,7 +43,7 @@ transform, parser, reviewer, scoring, and output categories
 |---|---:|---|
 | `plugins/core-utilities` | 41 | deterministic transforms and lightweight parser-category utilities |
 | `plugins/core-parsers` | 19 | richer generic local artifact/document parsers and scanner normalization transforms |
-| `plugins/plugin-network-registries` | 5 | local ASN and IP prefix registry parsers |
+| `plugins/plugin-network-registries` | 6 | local ASN/IP prefix registry parsers and normalization |
 | `plugins/plugin-mac-oui` | 4 | local MAC address parsing, OUI registry snapshot normalization, and local MAC vendor lookup |
 | `plugins/core-reviewers` | 9 | deterministic local evidence-backed reviewer skills |
 | `plugins/core-scoring` | 2 | deterministic local evidence-linked prioritization skills |
@@ -127,6 +127,7 @@ parse_asn_list
 parse_asn_allow_deny_list
 parse_asn_observations
 parse_bgp_prefix_table
+normalize_network_registry_snapshot
 ```
 
 ## plugin-mac-oui inventory

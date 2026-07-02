@@ -73,7 +73,6 @@ Manual review chains also exist for URL structure review, email header review, a
 These are candidates for the next small PR stacks after the active sequence starts.
 
 ```text
-normalize network registry snapshots
 lookup IP prefix membership from local registry
 lookup ASN membership from local registry
 prefix_membership_review
@@ -116,7 +115,6 @@ Candidate work:
 
 ```text
 parse RIR WHOIS text
-normalize network registry snapshots
 lookup IP prefix membership from local registry
 lookup ASN membership from local registry
 prefix_membership_review
