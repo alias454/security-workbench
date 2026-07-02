@@ -1,0 +1,4 @@
+# no valid OUI rows
+00-11 Example Missing Octet
+GGHHII Bad Hex Corp
+001122

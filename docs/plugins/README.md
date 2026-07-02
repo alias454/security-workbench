@@ -26,11 +26,11 @@ CLI only
 Current registered skills:
 
 ```text
-81 total
+84 total
 41 core-utilities
 19 core-parsers
 5 plugin-network-registries
-0 plugin-mac-oui
+3 plugin-mac-oui
 9 core-reviewers
 2 core-scoring
 5 core-output
@@ -44,7 +44,7 @@ transform, parser, reviewer, scoring, and output categories
 | `plugins/core-utilities` | 41 | deterministic transforms and lightweight parser-category utilities |
 | `plugins/core-parsers` | 19 | richer generic local artifact/document parsers and scanner normalization transforms |
 | `plugins/plugin-network-registries` | 5 | local ASN and IP prefix registry parsers |
-| `plugins/plugin-mac-oui` | 0 | boundary for local MAC address and OUI registry work |
+| `plugins/plugin-mac-oui` | 3 | local MAC address parsing and OUI registry snapshot normalization |
 | `plugins/core-reviewers` | 9 | deterministic local evidence-backed reviewer skills |
 | `plugins/core-scoring` | 2 | deterministic local evidence-linked prioritization skills |
 | `plugins/core-output` | 5 | deterministic local finding and export output skills |
@@ -132,7 +132,9 @@ parse_bgp_prefix_table
 ## plugin-mac-oui inventory
 
 ```text
-No registered skills yet. This package is the first-party boundary for upcoming MAC address, OUI snapshot normalization, and local MAC vendor lookup skills.
+parse_mac_address_lists
+parse_oui_registry_snapshots
+normalize_oui_registry_snapshot
 ```
 
 ## core-reviewers inventory

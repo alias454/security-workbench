@@ -645,6 +645,9 @@ run_expect_fail "parse_asn_list rejects no valid entries" "${CLI[@]}" skills run
 run_expect_fail "parse_asn_allow_deny_list rejects no valid entries" "${CLI[@]}" skills run parse_asn_allow_deny_list --input-file "$FIXTURES_ROOT/asn/no-valid-asn-allow-deny-list.txt"
 run_expect_fail "parse_asn_observations rejects no valid entries" "${CLI[@]}" skills run parse_asn_observations --input-file "$FIXTURES_ROOT/asn/no-valid-asn-observations.txt"
 run_expect_fail "parse_bgp_prefix_table rejects no valid entries" "${CLI[@]}" skills run parse_bgp_prefix_table --input-file "$FIXTURES_ROOT/asn/no-valid-bgp-prefix-table.txt"
+run_expect_fail "parse_mac_address_lists rejects no valid entries" "${CLI[@]}" skills run parse_mac_address_lists --input-file "$FIXTURES_ROOT/mac-oui/no-valid-mac-address-list.txt"
+run_expect_fail "parse_oui_registry_snapshots rejects no valid entries" "${CLI[@]}" skills run parse_oui_registry_snapshots --input-file "$FIXTURES_ROOT/mac-oui/no-valid-oui-registry-snapshot.txt"
+run_expect_fail "normalize_oui_registry_snapshot rejects no valid entries" "${CLI[@]}" skills run normalize_oui_registry_snapshot --input-file "$FIXTURES_ROOT/mac-oui/no-valid-oui-registry-snapshot.txt"
 run_expect_fail "parse_url rejects invalid URL" "${CLI[@]}" skills run parse_url --input "not a url"
 
 
@@ -848,6 +851,17 @@ run_ok "fixture parse_bgp_prefix_table prefix table" "${CLI[@]}" skills run pars
 run_ok "fixture parse_bgp_prefix_table malformed prefix table" "${CLI[@]}" skills run parse_bgp_prefix_table --input-file "$FIXTURES_ROOT/asn/malformed-bgp-prefix-table.txt" --format pretty
 run_ok_require_output_pattern "parse_bgp_prefix_table pretty output includes conflict summary" 'Conflicting prefixes: 1' "${CLI[@]}" skills run parse_bgp_prefix_table --input-file "$FIXTURES_ROOT/asn/bgp-prefix-table.txt" --format pretty
 run_ok_require_output_pattern "parse_bgp_prefix_table pretty output includes IPv6 count" 'IPv6 prefixes: 1' "${CLI[@]}" skills run parse_bgp_prefix_table --input-file "$FIXTURES_ROOT/asn/bgp-prefix-table.txt" --format pretty
+
+run_ok "fixture parse_mac_address_lists MAC list" "${CLI[@]}" skills run parse_mac_address_lists --input-file "$FIXTURES_ROOT/mac-oui/mac-address-list.txt" --format pretty
+run_ok "fixture parse_mac_address_lists malformed MAC list" "${CLI[@]}" skills run parse_mac_address_lists --input-file "$FIXTURES_ROOT/mac-oui/malformed-mac-address-list.txt" --format pretty
+run_ok_require_output_pattern "parse_mac_address_lists pretty output includes unique MAC count" 'Unique MACs: 3' "${CLI[@]}" skills run parse_mac_address_lists --input-file "$FIXTURES_ROOT/mac-oui/mac-address-list.txt" --format pretty
+run_ok_require_output_pattern "parse_mac_address_lists pretty output includes duplicate summary" 'Duplicate entries: 1' "${CLI[@]}" skills run parse_mac_address_lists --input-file "$FIXTURES_ROOT/mac-oui/mac-address-list.txt" --format pretty
+run_ok "fixture parse_oui_registry_snapshots OUI registry snapshot" "${CLI[@]}" skills run parse_oui_registry_snapshots --input-file "$FIXTURES_ROOT/mac-oui/oui-registry-snapshot.txt" --format pretty
+run_ok "fixture parse_oui_registry_snapshots malformed OUI registry snapshot" "${CLI[@]}" skills run parse_oui_registry_snapshots --input-file "$FIXTURES_ROOT/mac-oui/malformed-oui-registry-snapshot.txt" --format pretty
+run_ok_require_output_pattern "parse_oui_registry_snapshots pretty output includes conflict summary" 'Conflicting assignments: 1' "${CLI[@]}" skills run parse_oui_registry_snapshots --input-file "$FIXTURES_ROOT/mac-oui/oui-registry-snapshot.txt" --format pretty
+run_ok_require_output_pattern "parse_oui_registry_snapshots pretty output includes duplicate summary" 'Duplicate assignments: 1' "${CLI[@]}" skills run parse_oui_registry_snapshots --input-file "$FIXTURES_ROOT/mac-oui/oui-registry-snapshot.txt" --format pretty
+run_ok "fixture normalize_oui_registry_snapshot raw snapshot" "${CLI[@]}" skills run normalize_oui_registry_snapshot --input-file "$FIXTURES_ROOT/mac-oui/oui-registry-snapshot.txt" --format pretty
+run_ok_require_output_pattern "normalize_oui_registry_snapshot pretty output includes normalized record count" 'Normalized records: 3' "${CLI[@]}" skills run normalize_oui_registry_snapshot --input-file "$FIXTURES_ROOT/mac-oui/oui-registry-snapshot.txt" --format pretty
 run_ok "fixture extract_iocs mixed" "${CLI[@]}" skills run extract_iocs --input-file "$FIXTURES_ROOT/iocs/mixed-iocs.txt" --format pretty
 run_ok "fixture normalize_indicators defanged" "${CLI[@]}" skills run normalize_indicators --input-file "$FIXTURES_ROOT/iocs/defanged-indicators.txt" --format pretty
 run_ok_require_output_pattern "normalize_indicators fixture output includes email type" 'email_address' "${CLI[@]}" skills run normalize_indicators --input-file "$FIXTURES_ROOT/iocs/defanged-indicators.txt" --format pretty
@@ -890,6 +904,15 @@ run_ok "skills describe parse_asn_observations --format table" \
 run_ok "skills describe parse_bgp_prefix_table --format table" \
   pnpm --filter @security-workbench/cli start skills describe parse_bgp_prefix_table --format table
 
+run_ok "skills describe parse_mac_address_lists --format table" \
+  pnpm --filter @security-workbench/cli start skills describe parse_mac_address_lists --format table
+
+run_ok "skills describe parse_oui_registry_snapshots --format table" \
+  pnpm --filter @security-workbench/cli start skills describe parse_oui_registry_snapshots --format table
+
+run_ok "skills describe normalize_oui_registry_snapshot --format table" \
+  pnpm --filter @security-workbench/cli start skills describe normalize_oui_registry_snapshot --format table
+
 run_ok_require_output_pattern "parser list includes parse_ip_prefix_list" '^parse_ip_prefix_list[[:space:]]' \
   pnpm --filter @security-workbench/cli start skills list --category parser --format tsv
 
@@ -904,6 +927,15 @@ run_ok_require_output_pattern "parser list includes parse_asn_observations" '^pa
 
 run_ok_require_output_pattern "parser list includes parse_bgp_prefix_table" '^parse_bgp_prefix_table[[:space:]]' \
   pnpm --filter @security-workbench/cli start skills list --category parser --format tsv
+
+run_ok_require_output_pattern "parser list includes parse_mac_address_lists" '^parse_mac_address_lists[[:space:]]' \
+  pnpm --filter @security-workbench/cli start skills list --category parser --format tsv
+
+run_ok_require_output_pattern "parser list includes parse_oui_registry_snapshots" '^parse_oui_registry_snapshots[[:space:]]' \
+  pnpm --filter @security-workbench/cli start skills list --category parser --format tsv
+
+run_ok_require_output_pattern "transform list includes normalize_oui_registry_snapshot" '^normalize_oui_registry_snapshot[[:space:]]' \
+  pnpm --filter @security-workbench/cli start skills list --category transform --format tsv
 
 run_ok_require_output_pattern "parser list includes parse_browser_extension_manifest" '^parse_browser_extension_manifest[[:space:]]' \
   pnpm --filter @security-workbench/cli start skills list --category parser --format tsv

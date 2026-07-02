@@ -321,6 +321,147 @@ function renderIpPrefixList(record: Record<string, unknown>, options: DisplayOpt
   ]);
 }
 
+function renderMacAddressList(record: Record<string, unknown>, options: DisplayOptions): string[] | undefined {
+  const observed = recordValue(record, "observed");
+  if (!observed) {
+    return undefined;
+  }
+
+  const entries = recordArray(observed, "entries");
+  const invalidLines = recordArray(observed, "invalid_lines");
+  const duplicateEntries = recordArray(observed, "duplicate_entries");
+  const addressFormatCounts = recordValue(observed, "address_format_counts");
+  const formatLines = addressFormatCounts
+    ? Object.entries(addressFormatCounts)
+        .filter(([, value]) => typeof value === "number")
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([format, count]) => `${format}: ${String(count)}`)
+    : [];
+  const entryLines = entries.slice(0, 20).map((entry) => {
+    const line = String(entry.line ?? "?");
+    const normalizedMac = String(entry.normalized_mac ?? "unknown");
+    const normalizedOui = String(entry.normalized_oui ?? "unknown");
+    const format = String(entry.format ?? "unknown");
+    return `line ${line}: ${displayString(normalizedMac, options)} OUI=${displayString(normalizedOui, options)} (${format})`;
+  });
+  const invalidLineSummaries = invalidLines.slice(0, 20).map((entry) => {
+    const line = String(entry.line ?? "?");
+    const value = String(entry.value ?? "unknown");
+    const reason = String(entry.reason ?? "invalid");
+    return `line ${line}: ${displayString(value, options)} - ${reason}`;
+  });
+  const duplicateLineSummaries = duplicateEntries.slice(0, 20).map((entry) => {
+    const value = String(entry.normalized_mac ?? "unknown");
+    return `${displayString(value, options)} first_line=${String(entry.first_line ?? "?")} duplicate_line=${String(entry.duplicate_line ?? "?")} occurrences=${String(entry.occurrences ?? "?")}`;
+  });
+
+  return section("MAC Address List", [
+    `Physical lines: ${numberValue(observed, "physical_line_count") ?? "unknown"}`,
+    `Line ending: ${typeof observed.line_ending === "string" ? observed.line_ending : "unknown"}`,
+    `Valid entries: ${numberValue(observed, "valid_entry_count") ?? entries.length}`,
+    `Unique MACs: ${numberValue(observed, "unique_mac_count") ?? "unknown"}`,
+    `Unique OUIs: ${numberValue(observed, "unique_oui_count") ?? "unknown"}`,
+    `Malformed lines: ${numberValue(observed, "malformed_line_count") ?? invalidLines.length}`,
+    `Duplicate entries: ${numberValue(observed, "duplicate_entry_count") ?? duplicateEntries.length}`,
+    `Blank/comment/inline-comment lines: ${String(numberValue(observed, "blank_line_count") ?? "unknown")}/${String(numberValue(observed, "comment_line_count") ?? "unknown")}/${String(numberValue(observed, "inline_comment_count") ?? "unknown")}`,
+    ...namedList("Address formats", formatLines, options),
+    ...namedList("OUIs", stringArray(observed, "normalized_ouis"), options),
+    ...namedList("Entries", entryLines, options),
+    ...namedList("Duplicates", duplicateLineSummaries, options),
+    ...namedList("Invalid lines", invalidLineSummaries, options),
+  ]);
+}
+
+function renderOuiRegistrySnapshot(record: Record<string, unknown>, options: DisplayOptions): string[] | undefined {
+  const observed = recordValue(record, "observed");
+  if (!observed) {
+    return undefined;
+  }
+
+  const entries = recordArray(observed, "entries");
+  const invalidLines = recordArray(observed, "invalid_lines");
+  const duplicateEntries = recordArray(observed, "duplicate_entries");
+  const conflictingEntries = recordArray(observed, "conflicting_entries");
+  const sourceFormatCounts = recordValue(observed, "source_format_counts");
+  const sourceFormatLines = sourceFormatCounts
+    ? Object.entries(sourceFormatCounts)
+        .filter(([, value]) => typeof value === "number")
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([format, count]) => `${format}: ${String(count)}`)
+    : [];
+  const entryLines = entries.slice(0, 20).map((entry) => {
+    const line = String(entry.line ?? "?");
+    const normalizedOui = String(entry.normalized_oui ?? "unknown");
+    const organization = String(entry.organization ?? "unknown");
+    const sourceFormat = String(entry.source_format ?? "unknown");
+    return `line ${line}: ${displayString(normalizedOui, options)} ${displayString(organization, options)} (${sourceFormat})`;
+  });
+  const duplicateLineSummaries = duplicateEntries.slice(0, 20).map((entry) => {
+    const value = String(entry.normalized_oui ?? "unknown");
+    const organization = String(entry.organization ?? "unknown");
+    return `${displayString(value, options)} ${displayString(organization, options)} first_line=${String(entry.first_line ?? "?")} duplicate_line=${String(entry.duplicate_line ?? "?")} occurrences=${String(entry.occurrences ?? "?")}`;
+  });
+  const conflictLineSummaries = conflictingEntries.slice(0, 20).map((entry) => {
+    const value = String(entry.normalized_oui ?? "unknown");
+    const organizations = Array.isArray(entry.organizations)
+      ? entry.organizations.filter((candidate): candidate is string => typeof candidate === "string")
+      : [];
+    return `${displayString(value, options)} organizations=${displayString(organizations.join(" | "), options)}`;
+  });
+  const invalidLineSummaries = invalidLines.slice(0, 20).map((entry) => {
+    const line = String(entry.line ?? "?");
+    const value = String(entry.value ?? "unknown");
+    const reason = String(entry.reason ?? "invalid");
+    return `line ${line}: ${displayString(value, options)} - ${reason}`;
+  });
+
+  return section("OUI Registry Snapshot", [
+    `Physical lines: ${numberValue(observed, "physical_line_count") ?? "unknown"}`,
+    `Line ending: ${typeof observed.line_ending === "string" ? observed.line_ending : "unknown"}`,
+    `Valid entries: ${numberValue(observed, "valid_entry_count") ?? entries.length}`,
+    `Unique OUIs: ${numberValue(observed, "unique_oui_count") ?? "unknown"}`,
+    `Organizations: ${numberValue(observed, "organization_count") ?? "unknown"}`,
+    `Malformed lines: ${numberValue(observed, "malformed_line_count") ?? invalidLines.length}`,
+    `Duplicate assignments: ${numberValue(observed, "duplicate_assignment_count") ?? duplicateEntries.length}`,
+    `Conflicting assignments: ${numberValue(observed, "conflicting_assignment_count") ?? conflictingEntries.length}`,
+    `Blank/comment/inline-comment lines: ${String(numberValue(observed, "blank_line_count") ?? "unknown")}/${String(numberValue(observed, "comment_line_count") ?? "unknown")}/${String(numberValue(observed, "inline_comment_count") ?? "unknown")}`,
+    ...namedList("Source formats", sourceFormatLines, options),
+    ...namedList("Entries", entryLines, options),
+    ...namedList("Duplicates", duplicateLineSummaries, options),
+    ...namedList("Conflicts", conflictLineSummaries, options),
+    ...namedList("Invalid lines", invalidLineSummaries, options),
+  ]);
+}
+
+function renderNormalizedOuiRegistrySnapshot(
+  record: Record<string, unknown>,
+  options: DisplayOptions
+): string[] | undefined {
+  const observed = recordValue(record, "observed");
+  if (!observed) {
+    return undefined;
+  }
+
+  const records = recordArray(record, "records");
+  const recordLines = records.slice(0, 20).map((entry) => {
+    const normalizedOui = String(entry.normalized_oui ?? "unknown");
+    const organization = String(entry.organization ?? "unknown");
+    const conflict = booleanText(entry.conflict);
+    const entryCount = String(entry.entry_count ?? "unknown");
+    return `${displayString(normalizedOui, options)} ${displayString(organization, options)} entries=${entryCount} conflict=${conflict}`;
+  });
+
+  return section("Normalized OUI Registry Snapshot", [
+    `Input source: ${typeof observed.input_source_type === "string" ? observed.input_source_type : "unknown"}`,
+    `Parsed entries: ${numberValue(observed, "parsed_entry_count") ?? "unknown"}`,
+    `Normalized records: ${numberValue(observed, "normalized_record_count") ?? records.length}`,
+    `Duplicate assignments: ${numberValue(observed, "duplicate_assignment_count") ?? "unknown"}`,
+    `Conflicting records: ${numberValue(observed, "conflicting_record_count") ?? "unknown"}`,
+    `Organizations: ${numberValue(observed, "organization_count") ?? "unknown"}`,
+    ...namedList("Records", recordLines, options),
+  ]);
+}
+
 function renderAsnList(record: Record<string, unknown>, options: DisplayOptions): string[] | undefined {
   const observed = recordValue(record, "observed");
   if (!observed) {
@@ -1028,6 +1169,12 @@ function renderSkillAwareOutput(
       return renderTrufflehogNdjson(record, options);
     case "parse_sarif":
       return renderSarif(record, options);
+    case "parse_mac_address_lists":
+      return renderMacAddressList(record, options);
+    case "parse_oui_registry_snapshots":
+      return renderOuiRegistrySnapshot(record, options);
+    case "normalize_oui_registry_snapshot":
+      return renderNormalizedOuiRegistrySnapshot(record, options);
     case "parse_ip_prefix_list":
       return renderIpPrefixList(record, options);
     case "parse_asn_list":

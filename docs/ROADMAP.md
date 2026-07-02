@@ -34,7 +34,7 @@ pnpm typecheck:test
 ## Active sequence
 
 ```text
-1. Add MAC/OUI local artifact skills inside the MAC/OUI plugin boundary.
+1. Add local MAC vendor lookup on top of normalized OUI registry snapshots.
 2. Add network registry normalization and local lookup skills inside the network-registries plugin boundary.
 3. Keep URL, email-header, and security-header chains recipe-level until registered workflows or output helpers are needed.
 4. Add core/plugin-scoped smoke selection backed by declarative plugin smoke manifests when plugin-scoped validation pressure justifies it.
@@ -74,11 +74,8 @@ Manual review chains also exist for URL structure review, email header review, a
 These are candidates for the next small PR stacks after the active sequence starts.
 
 ```text
-parse MAC address lists
-parse OUI registry snapshots
-normalize OUI registry snapshots
-normalize network registry snapshots
 lookup MAC vendor from local registry
+normalize network registry snapshots
 lookup IP prefix membership from local registry
 lookup ASN membership from local registry
 prefix_membership_review
@@ -122,11 +119,8 @@ Candidate work:
 
 ```text
 parse RIR WHOIS text
-parse MAC address lists
-parse OUI registry snapshots
-normalize network registry snapshots
-normalize OUI registry snapshots
 lookup MAC vendor from local registry
+normalize network registry snapshots
 lookup IP prefix membership from local registry
 lookup ASN membership from local registry
 prefix_membership_review

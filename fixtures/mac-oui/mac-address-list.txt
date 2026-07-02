@@ -1,0 +1,5 @@
+# Example local MAC observations
+00:11:22:33:44:55 laptop
+AA-BB-CC-DD-EE-FF # uppercase hyphen
+001122334455, duplicate bare
+DDEE.FF00.1122 switch uplink

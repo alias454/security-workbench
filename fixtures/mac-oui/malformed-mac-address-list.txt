@@ -1,0 +1,5 @@
+00:11:22:33:44:55
+00:11:22:33:44
+gg:11:22:33:44:55
+not-a-mac
+AA-BB-CC-DD-EE-FF valid-after-malformed
