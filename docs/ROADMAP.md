@@ -34,7 +34,7 @@ pnpm typecheck:test
 ## Active sequence
 
 ```text
-1. Add network registry normalization and local lookup skills inside the network-registries plugin boundary.
+1. Add local network registry review skills now that normalization and local lookup primitives exist.
 2. Keep URL, email-header, and security-header chains recipe-level until registered workflows or output helpers are needed.
 3. Add core/plugin-scoped smoke selection backed by declarative plugin smoke manifests when plugin-scoped validation pressure justifies it.
 ```
@@ -73,8 +73,6 @@ Manual review chains also exist for URL structure review, email header review, a
 These are candidates for the next small PR stacks after the active sequence starts.
 
 ```text
-lookup IP prefix membership from local registry
-lookup ASN membership from local registry
 prefix_membership_review
 asn_cluster_iocs
 asn_denylist_review
@@ -115,8 +113,6 @@ Candidate work:
 
 ```text
 parse RIR WHOIS text
-lookup IP prefix membership from local registry
-lookup ASN membership from local registry
 prefix_membership_review
 asn_cluster_iocs
 asn_denylist_review

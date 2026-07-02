@@ -4,6 +4,8 @@ import { parseAsnAllowDenyListSkill } from "./parseAsnAllowDenyList.js";
 import { parseAsnObservationsSkill } from "./parseAsnObservations.js";
 import { parseBgpPrefixTableSkill } from "./parseBgpPrefixTable.js";
 import { normalizeNetworkRegistrySnapshotSkill } from "./normalizeNetworkRegistrySnapshot.js";
+import { lookupIpPrefixMembershipLocalSkill } from "./lookupIpPrefixMembershipLocal.js";
+import { lookupAsnMembershipLocalSkill } from "./lookupAsnMembershipLocal.js";
 
 export { parseIpPrefixList, parseIpPrefixListSkill } from "./parseIpPrefixList.js";
 export { parseAsnList, parseAsnListSkill } from "./parseAsnList.js";
@@ -11,7 +13,19 @@ export { parseAsnAllowDenyList, parseAsnAllowDenyListSkill } from "./parseAsnAll
 export { parseAsnObservations, parseAsnObservationsSkill } from "./parseAsnObservations.js";
 export { parseBgpPrefixTable, parseBgpPrefixTableSkill } from "./parseBgpPrefixTable.js";
 export { normalizeNetworkRegistrySnapshot, normalizeNetworkRegistrySnapshotSkill } from "./normalizeNetworkRegistrySnapshot.js";
+export { lookupIpPrefixMembershipLocal, lookupIpPrefixMembershipLocalSkill } from "./lookupIpPrefixMembershipLocal.js";
+export { lookupAsnMembershipLocal, lookupAsnMembershipLocalSkill } from "./lookupAsnMembershipLocal.js";
 
+export type {
+  IpPrefixMembershipMatch,
+  IpPrefixMembershipResult,
+  LookupIpPrefixMembershipLocalOutput,
+} from "./lookupIpPrefixMembershipLocal.js";
+export type {
+  AsnMembershipMatch,
+  AsnMembershipResult,
+  LookupAsnMembershipLocalOutput,
+} from "./lookupAsnMembershipLocal.js";
 export type {
   NetworkRegistryAsnSourceEntry,
   NetworkRegistryAsnSourceType,
@@ -66,4 +80,6 @@ export const skills = [
   parseAsnObservationsSkill,
   parseBgpPrefixTableSkill,
   normalizeNetworkRegistrySnapshotSkill,
+  lookupIpPrefixMembershipLocalSkill,
+  lookupAsnMembershipLocalSkill,
 ] as const;
