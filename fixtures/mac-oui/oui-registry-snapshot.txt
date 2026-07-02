@@ -1,0 +1,6 @@
+# Example local OUI snapshot
+00-11-22   (hex)        Example Devices Inc.
+001122     (base 16)    Example Devices Inc.
+AA:BB:CC, Example Networks LLC
+AA-BB-CC Conflicting Example Networks LLC # local conflict example
+DDEEFF Another Vendor Ltd

@@ -131,6 +131,9 @@ pnpm --filter @security-workbench/cli start skills run parse_asn_list --input-fi
 pnpm --filter @security-workbench/cli start skills run parse_asn_allow_deny_list --input-file "$PWD/fixtures/asn/asn-allow-deny-list.txt" --format pretty
 pnpm --filter @security-workbench/cli start skills run parse_asn_observations --input-file "$PWD/fixtures/asn/asn-observations.txt" --format pretty
 pnpm --filter @security-workbench/cli start skills run parse_bgp_prefix_table --input-file "$PWD/fixtures/asn/bgp-prefix-table.txt" --format pretty
+pnpm --filter @security-workbench/cli start skills run parse_mac_address_lists --input-file "$PWD/fixtures/mac-oui/mac-address-list.txt" --format pretty
+pnpm --filter @security-workbench/cli start skills run parse_oui_registry_snapshots --input-file "$PWD/fixtures/mac-oui/oui-registry-snapshot.txt" --format pretty
+pnpm --filter @security-workbench/cli start skills run normalize_oui_registry_snapshot --input-file "$PWD/fixtures/mac-oui/oui-registry-snapshot.txt" --format pretty
 ```
 
 ## Current completed chains

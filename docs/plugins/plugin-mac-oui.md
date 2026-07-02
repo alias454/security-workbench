@@ -12,12 +12,12 @@ Execution: local-only
 Network: none
 Persistence: none
 External binaries: none
-Implemented skills: 0
+Implemented skills: 3
 ```
 
 ## Purpose
 
-`plugin-mac-oui` owns upcoming local MAC address, OUI registry snapshot normalization, and local MAC vendor lookup work.
+`plugin-mac-oui` owns local MAC address parsing, local OUI registry snapshot parsing and normalization, and upcoming local MAC vendor lookup work.
 
 The plugin is intentionally separate from network registry work because MAC/OUI data has different artifact shapes, fixture needs, and review paths.
 
@@ -35,17 +35,49 @@ no device ownership or asset identity conclusions
 
 ## Implemented skills
 
-```text
-No registered skills yet.
-```
+| Skill | Category | Purpose |
+|---|---|---|
+| `parse_mac_address_lists` | parser | Parses newline-oriented 48-bit MAC address lists into normalized local observations. |
+| `parse_oui_registry_snapshots` | parser | Parses local 24-bit OUI registry snapshot rows into structured observations. |
+| `normalize_oui_registry_snapshot` | transform | Deduplicates parsed or raw local OUI registry snapshots into normalized records for later lookup. |
 
 ## Planned candidates
 
 ```text
-parse_mac_address_lists
-parse_oui_registry_snapshots
-normalize_oui_registry_snapshot
 lookup_mac_vendor_local
+```
+
+## Supported input posture
+
+```text
+parse_mac_address_lists:
+  - colon format: 00:11:22:33:44:55
+  - hyphen format: 00-11-22-33-44-55
+  - dotted format: 0011.2233.4455
+  - bare format: 001122334455
+  - optional notes and # comments
+
+parse_oui_registry_snapshots:
+  - IEEE-style hex rows: 00-11-22 (hex) Example Devices Inc.
+  - IEEE-style base 16 rows: 001122 (base 16) Example Devices Inc.
+  - delimited local rows: 00:11:22, Example Devices Inc.
+  - bare local rows: 001122 Example Devices Inc.
+
+normalize_oui_registry_snapshot:
+  - accepts raw OUI registry text
+  - accepts parse_oui_registry_snapshots output
+  - accepts JSON run results containing parse_oui_registry_snapshots output
+```
+
+## Limits
+
+```text
+24-bit OUI assignments only
+no MA-M, MA-S, IAB, CID, or registry lifecycle modeling yet
+no vendor lookup yet
+no network enrichment
+no asset identity conclusions
+conflicting organization variants are preserved, not resolved
 ```
 
 ## Current package shape
@@ -54,4 +86,8 @@ lookup_mac_vendor_local
 plugins/plugin-mac-oui/src/
   index.ts
   localOnlyPermissions.ts
+  macParsing.ts
+  parseMacAddressLists.ts
+  parseOuiRegistrySnapshots.ts
+  normalizeOuiRegistrySnapshot.ts
 ```

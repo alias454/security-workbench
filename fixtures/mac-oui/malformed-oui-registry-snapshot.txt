@@ -1,0 +1,5 @@
+00-11-22 Example Devices Inc.
+00-11 Example Missing Octet
+GGHHII Bad Hex Corp
+001122
+AA-BB-CC Example Networks LLC
