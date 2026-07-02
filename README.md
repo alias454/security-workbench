@@ -134,6 +134,7 @@ pnpm --filter @security-workbench/cli start skills run parse_bgp_prefix_table --
 pnpm --filter @security-workbench/cli start skills run parse_mac_address_lists --input-file "$PWD/fixtures/mac-oui/mac-address-list.txt" --format pretty
 pnpm --filter @security-workbench/cli start skills run parse_oui_registry_snapshots --input-file "$PWD/fixtures/mac-oui/oui-registry-snapshot.txt" --format pretty
 pnpm --filter @security-workbench/cli start skills run normalize_oui_registry_snapshot --input-file "$PWD/fixtures/mac-oui/oui-registry-snapshot.txt" --format pretty
+pnpm --filter @security-workbench/cli start skills run lookup_mac_vendor_local --input-file "$PWD/fixtures/mac-oui/mac-vendor-lookup-input.json" --format pretty
 ```
 
 ## Current completed chains

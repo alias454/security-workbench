@@ -648,6 +648,7 @@ run_expect_fail "parse_bgp_prefix_table rejects no valid entries" "${CLI[@]}" sk
 run_expect_fail "parse_mac_address_lists rejects no valid entries" "${CLI[@]}" skills run parse_mac_address_lists --input-file "$FIXTURES_ROOT/mac-oui/no-valid-mac-address-list.txt"
 run_expect_fail "parse_oui_registry_snapshots rejects no valid entries" "${CLI[@]}" skills run parse_oui_registry_snapshots --input-file "$FIXTURES_ROOT/mac-oui/no-valid-oui-registry-snapshot.txt"
 run_expect_fail "normalize_oui_registry_snapshot rejects no valid entries" "${CLI[@]}" skills run normalize_oui_registry_snapshot --input-file "$FIXTURES_ROOT/mac-oui/no-valid-oui-registry-snapshot.txt"
+run_expect_fail "lookup_mac_vendor_local rejects missing registry" "${CLI[@]}" skills run lookup_mac_vendor_local --input '{"mac_addresses":"00:11:22:33:44:55"}'
 run_expect_fail "parse_url rejects invalid URL" "${CLI[@]}" skills run parse_url --input "not a url"
 
 
@@ -862,6 +863,9 @@ run_ok_require_output_pattern "parse_oui_registry_snapshots pretty output includ
 run_ok_require_output_pattern "parse_oui_registry_snapshots pretty output includes duplicate summary" 'Duplicate assignments: 1' "${CLI[@]}" skills run parse_oui_registry_snapshots --input-file "$FIXTURES_ROOT/mac-oui/oui-registry-snapshot.txt" --format pretty
 run_ok "fixture normalize_oui_registry_snapshot raw snapshot" "${CLI[@]}" skills run normalize_oui_registry_snapshot --input-file "$FIXTURES_ROOT/mac-oui/oui-registry-snapshot.txt" --format pretty
 run_ok_require_output_pattern "normalize_oui_registry_snapshot pretty output includes normalized record count" 'Normalized records: 3' "${CLI[@]}" skills run normalize_oui_registry_snapshot --input-file "$FIXTURES_ROOT/mac-oui/oui-registry-snapshot.txt" --format pretty
+run_ok "fixture lookup_mac_vendor_local local lookup input" "${CLI[@]}" skills run lookup_mac_vendor_local --input-file "$FIXTURES_ROOT/mac-oui/mac-vendor-lookup-input.json" --format pretty
+run_ok_require_output_pattern "lookup_mac_vendor_local pretty output includes matched count" 'Matched MACs: 3' "${CLI[@]}" skills run lookup_mac_vendor_local --input-file "$FIXTURES_ROOT/mac-oui/mac-vendor-lookup-input.json" --format pretty
+run_ok_require_output_pattern "lookup_mac_vendor_local pretty output includes unmatched count" 'Unmatched MACs: 1' "${CLI[@]}" skills run lookup_mac_vendor_local --input-file "$FIXTURES_ROOT/mac-oui/mac-vendor-lookup-input.json" --format pretty
 run_ok "fixture extract_iocs mixed" "${CLI[@]}" skills run extract_iocs --input-file "$FIXTURES_ROOT/iocs/mixed-iocs.txt" --format pretty
 run_ok "fixture normalize_indicators defanged" "${CLI[@]}" skills run normalize_indicators --input-file "$FIXTURES_ROOT/iocs/defanged-indicators.txt" --format pretty
 run_ok_require_output_pattern "normalize_indicators fixture output includes email type" 'email_address' "${CLI[@]}" skills run normalize_indicators --input-file "$FIXTURES_ROOT/iocs/defanged-indicators.txt" --format pretty
@@ -913,6 +917,9 @@ run_ok "skills describe parse_oui_registry_snapshots --format table" \
 run_ok "skills describe normalize_oui_registry_snapshot --format table" \
   pnpm --filter @security-workbench/cli start skills describe normalize_oui_registry_snapshot --format table
 
+run_ok "skills describe lookup_mac_vendor_local --format table" \
+  pnpm --filter @security-workbench/cli start skills describe lookup_mac_vendor_local --format table
+
 run_ok_require_output_pattern "parser list includes parse_ip_prefix_list" '^parse_ip_prefix_list[[:space:]]' \
   pnpm --filter @security-workbench/cli start skills list --category parser --format tsv
 
@@ -935,6 +942,9 @@ run_ok_require_output_pattern "parser list includes parse_oui_registry_snapshots
   pnpm --filter @security-workbench/cli start skills list --category parser --format tsv
 
 run_ok_require_output_pattern "transform list includes normalize_oui_registry_snapshot" '^normalize_oui_registry_snapshot[[:space:]]' \
+  pnpm --filter @security-workbench/cli start skills list --category transform --format tsv
+
+run_ok_require_output_pattern "transform list includes lookup_mac_vendor_local" '^lookup_mac_vendor_local[[:space:]]' \
   pnpm --filter @security-workbench/cli start skills list --category transform --format tsv
 
 run_ok_require_output_pattern "parser list includes parse_browser_extension_manifest" '^parse_browser_extension_manifest[[:space:]]' \

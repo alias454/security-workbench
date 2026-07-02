@@ -1,0 +1,4 @@
+{
+  "mac_addresses": "# Local MAC observations\n00:11:22:33:44:55 laptop\nAA-BB-CC-DD-EE-FF access point\nDDEE.FF00.1122 switch uplink\n66:77:88:99:aa:bb unknown lab device\n",
+  "oui_registry": "# Local OUI registry snapshot\n00-11-22   (hex)        Example Devices Inc.\nAA:BB:CC, Example Networks LLC\nDDEEFF Another Vendor Ltd\n"
+}
