@@ -11,6 +11,8 @@ import { skills as parserSkills } from "@security-workbench/core-parsers";
 import { skills as reviewerSkills } from "@security-workbench/core-reviewers";
 import { skills as scoringSkills } from "@security-workbench/core-scoring";
 import { skills as utilitySkills } from "@security-workbench/core-utilities";
+import { skills as macOuiSkills } from "@security-workbench/plugin-mac-oui";
+import { skills as networkRegistrySkills } from "@security-workbench/plugin-network-registries";
 import {
   skillCategoryValues,
   type Skill,
@@ -103,6 +105,14 @@ function buildSkillRegistry(): SkillRegistry {
   }
 
   for (const skill of parserSkills) {
+    registry.register(skill);
+  }
+
+  for (const skill of networkRegistrySkills) {
+    registry.register(skill);
+  }
+
+  for (const skill of macOuiSkills) {
     registry.register(skill);
   }
 

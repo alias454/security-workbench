@@ -11,6 +11,8 @@ packages/schemas
 packages/core
 plugins/core-utilities
 plugins/core-parsers
+plugins/plugin-network-registries
+plugins/plugin-mac-oui
 plugins/core-reviewers
 plugins/core-scoring
 plugins/core-output
@@ -46,6 +48,8 @@ Current skill inventory is canonical in:
 docs/plugins/README.md
 docs/plugins/core-utilities.md
 docs/plugins/core-parsers.md
+docs/plugins/plugin-network-registries.md
+docs/plugins/plugin-mac-oui.md
 docs/plugins/core-reviewers.md
 docs/plugins/core-scoring.md
 docs/plugins/core-output.md
@@ -158,6 +162,8 @@ Plugin ownership rules:
 ```text
 core-utilities: small deterministic transforms and shared text/indicator/URL helpers
 core-parsers: generic local artifact/document parsers
+plugin-network-registries: local ASN and IP prefix registry artifacts
+plugin-mac-oui: local MAC address and OUI registry artifacts
 packages/core: generic runtime contracts and shared runtime helpers
 packages/schemas: shared schemas, types, and generic evidence/signal structures
 reviewer plugins: evidence-backed interpretation

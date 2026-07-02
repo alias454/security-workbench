@@ -9,6 +9,8 @@ packages/core
 packages/schemas
 plugins/core-utilities
 plugins/core-parsers
+plugins/plugin-network-registries
+plugins/plugin-mac-oui
 plugins/core-reviewers
 plugins/core-scoring
 plugins/core-output
@@ -39,6 +41,8 @@ transform, parser, reviewer, scoring, and output categories
 |---|---:|---|
 | `plugins/core-utilities` | 41 | deterministic transforms and lightweight parser-category utilities |
 | `plugins/core-parsers` | 24 | richer local artifact/document parsers and scanner normalization transforms |
+| `plugins/plugin-network-registries` | 0 | boundary for local ASN and IP prefix registry work |
+| `plugins/plugin-mac-oui` | 0 | boundary for local MAC address and OUI registry work |
 | `plugins/core-reviewers` | 9 | deterministic local evidence-backed reviewer skills |
 | `plugins/core-scoring` | 2 | deterministic local evidence-linked prioritization skills |
 | `plugins/core-output` | 5 | deterministic local finding and export output skills |
@@ -216,7 +220,7 @@ ASN normalization used only by network registries belongs in the network-registr
 
 ## Planned plugin families
 
-Near-term first-party domain boundaries:
+Current first-party domain boundaries:
 
 ```text
 plugin-network-registries
