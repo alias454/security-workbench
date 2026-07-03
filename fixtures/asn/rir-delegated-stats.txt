@@ -1,0 +1,6 @@
+# RIR/NRO delegated stats sample for local parser demos
+version|apnic|20260702|4|20260701|20260702|+0000
+apnic|*|asn|*|2|summary
+arin|US|asn|64500|2|20260701|allocated|opaque-id
+ripencc|DE|ipv4|192.0.2.0|256|20260701|assigned
+apnic|JP|ipv6|2001:db8::|32|20260701|allocated

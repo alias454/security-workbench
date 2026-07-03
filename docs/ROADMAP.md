@@ -111,7 +111,6 @@ Candidate work:
 
 ```text
 parse RIR WHOIS text
-parse RIR delegated stats
 parse RouteViews/CAIDA prefix-to-AS snapshot
 ```
 
