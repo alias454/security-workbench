@@ -645,6 +645,8 @@ run_expect_fail "parse_asn_list rejects no valid entries" "${CLI[@]}" skills run
 run_expect_fail "parse_asn_allow_deny_list rejects no valid entries" "${CLI[@]}" skills run parse_asn_allow_deny_list --input-file "$FIXTURES_ROOT/asn/no-valid-asn-allow-deny-list.txt"
 run_expect_fail "parse_asn_observations rejects no valid entries" "${CLI[@]}" skills run parse_asn_observations --input-file "$FIXTURES_ROOT/asn/no-valid-asn-observations.txt"
 run_expect_fail "parse_bgp_prefix_table rejects no valid entries" "${CLI[@]}" skills run parse_bgp_prefix_table --input-file "$FIXTURES_ROOT/asn/no-valid-bgp-prefix-table.txt"
+run_expect_fail "parse_rir_delegated_stats rejects no valid entries" "${CLI[@]}" skills run parse_rir_delegated_stats --input-file "$FIXTURES_ROOT/asn/no-valid-rir-delegated-stats.txt"
+run_expect_fail "parse_routeviews_prefix2as_snapshot rejects no valid entries" "${CLI[@]}" skills run parse_routeviews_prefix2as_snapshot --input-file "$FIXTURES_ROOT/asn/no-valid-routeviews-prefix2as-snapshot.txt"
 run_expect_fail "normalize_network_registry_snapshot rejects no valid entries" "${CLI[@]}" skills run normalize_network_registry_snapshot --input-file "$FIXTURES_ROOT/asn/no-valid-network-registry-snapshot.json"
 run_expect_fail "lookup_ip_prefix_membership_local rejects missing registry" "${CLI[@]}" skills run lookup_ip_prefix_membership_local --input '{"candidates":"192.0.2.1"}'
 run_expect_fail "review_prefix_membership rejects raw object" "${CLI[@]}" skills run review_prefix_membership --input '{"artifact":{"type":"asn_membership_lookup"},"observed":{},"results":[]}'
@@ -857,6 +859,14 @@ run_ok "fixture parse_bgp_prefix_table prefix table" "${CLI[@]}" skills run pars
 run_ok "fixture parse_bgp_prefix_table malformed prefix table" "${CLI[@]}" skills run parse_bgp_prefix_table --input-file "$FIXTURES_ROOT/asn/malformed-bgp-prefix-table.txt" --format pretty
 run_ok_require_output_pattern "parse_bgp_prefix_table pretty output includes conflict summary" 'Conflicting prefixes: 1' "${CLI[@]}" skills run parse_bgp_prefix_table --input-file "$FIXTURES_ROOT/asn/bgp-prefix-table.txt" --format pretty
 run_ok_require_output_pattern "parse_bgp_prefix_table pretty output includes IPv6 count" 'IPv6 prefixes: 1' "${CLI[@]}" skills run parse_bgp_prefix_table --input-file "$FIXTURES_ROOT/asn/bgp-prefix-table.txt" --format pretty
+run_ok "fixture parse_rir_delegated_stats delegated stats" "${CLI[@]}" skills run parse_rir_delegated_stats --input-file "$FIXTURES_ROOT/asn/rir-delegated-stats.txt" --format pretty
+run_ok "fixture parse_rir_delegated_stats malformed delegated stats" "${CLI[@]}" skills run parse_rir_delegated_stats --input-file "$FIXTURES_ROOT/asn/malformed-rir-delegated-stats.txt" --format pretty
+run_ok_require_output_pattern "parse_rir_delegated_stats pretty output includes valid record count" 'Valid records: 5' "${CLI[@]}" skills run parse_rir_delegated_stats --input-file "$FIXTURES_ROOT/asn/rir-delegated-stats.txt" --format pretty
+run_ok_require_output_pattern "parse_rir_delegated_stats pretty output includes resource type counts" 'ASN/IPv4/IPv6 records: 1/1/1' "${CLI[@]}" skills run parse_rir_delegated_stats --input-file "$FIXTURES_ROOT/asn/rir-delegated-stats.txt" --format pretty
+run_ok "fixture parse_routeviews_prefix2as_snapshot prefix2as snapshot" "${CLI[@]}" skills run parse_routeviews_prefix2as_snapshot --input-file "$FIXTURES_ROOT/asn/routeviews-prefix2as-snapshot.txt" --format pretty
+run_ok "fixture parse_routeviews_prefix2as_snapshot malformed prefix2as snapshot" "${CLI[@]}" skills run parse_routeviews_prefix2as_snapshot --input-file "$FIXTURES_ROOT/asn/malformed-routeviews-prefix2as-snapshot.txt" --format pretty
+run_ok_require_output_pattern "parse_routeviews_prefix2as_snapshot pretty output includes valid entry count" 'Valid entries: 5' "${CLI[@]}" skills run parse_routeviews_prefix2as_snapshot --input-file "$FIXTURES_ROOT/asn/routeviews-prefix2as-snapshot.txt" --format pretty
+run_ok_require_output_pattern "parse_routeviews_prefix2as_snapshot pretty output includes conflict count" 'Conflicting prefixes: 1' "${CLI[@]}" skills run parse_routeviews_prefix2as_snapshot --input-file "$FIXTURES_ROOT/asn/routeviews-prefix2as-snapshot.txt" --format pretty
 run_ok "fixture normalize_network_registry_snapshot registry snapshot" "${CLI[@]}" skills run normalize_network_registry_snapshot --input-file "$FIXTURES_ROOT/asn/network-registry-snapshot.json" --format pretty
 run_ok_require_output_pattern "normalize_network_registry_snapshot pretty output includes prefix records" 'Prefix records: 5' "${CLI[@]}" skills run normalize_network_registry_snapshot --input-file "$FIXTURES_ROOT/asn/network-registry-snapshot.json" --format pretty
 run_ok_require_output_pattern "normalize_network_registry_snapshot pretty output includes ASN policy conflict count" 'ASN policy conflicts: 1' "${CLI[@]}" skills run normalize_network_registry_snapshot --input-file "$FIXTURES_ROOT/asn/network-registry-snapshot.json" --format pretty
@@ -949,6 +959,12 @@ run_ok "skills describe parse_asn_observations --format table" \
 
 run_ok "skills describe parse_bgp_prefix_table --format table" \
   pnpm --filter @security-workbench/cli start skills describe parse_bgp_prefix_table --format table
+
+run_ok "skills describe parse_rir_delegated_stats --format table" \
+  pnpm --filter @security-workbench/cli start skills describe parse_rir_delegated_stats --format table
+
+run_ok "skills describe parse_routeviews_prefix2as_snapshot --format table" \
+  pnpm --filter @security-workbench/cli start skills describe parse_routeviews_prefix2as_snapshot --format table
 run_ok "skills describe normalize_network_registry_snapshot --format table" \
   pnpm --filter @security-workbench/cli start skills describe normalize_network_registry_snapshot --format table
 
@@ -989,6 +1005,12 @@ run_ok_require_output_pattern "parser list includes parse_asn_observations" '^pa
   pnpm --filter @security-workbench/cli start skills list --category parser --format tsv
 
 run_ok_require_output_pattern "parser list includes parse_bgp_prefix_table" '^parse_bgp_prefix_table[[:space:]]' \
+  pnpm --filter @security-workbench/cli start skills list --category parser --format tsv
+
+run_ok_require_output_pattern "parser list includes parse_rir_delegated_stats" '^parse_rir_delegated_stats[[:space:]]' \
+  pnpm --filter @security-workbench/cli start skills list --category parser --format tsv
+
+run_ok_require_output_pattern "parser list includes parse_routeviews_prefix2as_snapshot" '^parse_routeviews_prefix2as_snapshot[[:space:]]' \
   pnpm --filter @security-workbench/cli start skills list --category parser --format tsv
 
 run_ok_require_output_pattern "transform list includes normalize_network_registry_snapshot" '^normalize_network_registry_snapshot[[:space:]]' \
