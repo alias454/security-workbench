@@ -1,0 +1,93 @@
+{
+  "manifest_version": "1",
+  "name": "core-reviewers",
+  "package_name": "@security-workbench/core-reviewers",
+  "version": "0.1.0",
+  "description": "Core evidence-backed local reviewer skills.",
+  "entrypoint": "dist/index.js",
+  "trust_tier": "official",
+  "capability_modes": [
+    "local"
+  ],
+  "permissions": {
+    "network": "none",
+    "filesystem": "none",
+    "sends": [],
+    "persists": false,
+    "runs_external_binaries": false
+  },
+  "exposure": {
+    "surfaces": [
+      "cli"
+    ],
+    "default_exposure": "enabled",
+    "hosted_default": "allowlist_only",
+    "notes": [
+      "Official local-only workspace plugin.",
+      "Hosted/API/web/MCP exposure remains allowlist-only until exposure policy enforcement is implemented."
+    ]
+  },
+  "skills": [
+    {
+      "name": "review_browser_extension_permissions",
+      "category": "reviewer",
+      "description": "Review parsed browser extension manifest permission surfaces and emit evidence-backed local signals without scoring risk.",
+      "entrypoint": "reviewBrowserExtensionPermissionsSkill"
+    },
+    {
+      "name": "review_certificate",
+      "category": "reviewer",
+      "description": "Review parsed PEM certificate observations and emit evidence-backed local certificate signals without trust-chain validation.",
+      "entrypoint": "reviewCertificateSkill"
+    },
+    {
+      "name": "review_email_header",
+      "category": "reviewer",
+      "description": "Review parsed email header observations and emit evidence-backed routing, authentication-result, and identity-mismatch signals without DNS validation or phishing verdicts.",
+      "entrypoint": "reviewEmailHeaderSkill"
+    },
+    {
+      "name": "review_jwt",
+      "category": "reviewer",
+      "description": "Review parsed JWT header and claim observations without verifying signatures or performing network lookups.",
+      "entrypoint": "reviewJwtSkill"
+    },
+    {
+      "name": "review_package",
+      "category": "reviewer",
+      "description": "Review parsed package manifest or lockfile metadata and emit evidence-backed package inventory and install-surface signals without vulnerability lookup.",
+      "entrypoint": "reviewPackageSkill"
+    },
+    {
+      "name": "review_sbom",
+      "category": "reviewer",
+      "description": "Review parsed SBOM inventory metadata and emit evidence-backed inventory-quality signals without vulnerability lookup.",
+      "entrypoint": "reviewSbomSkill"
+    },
+    {
+      "name": "review_security_headers",
+      "category": "reviewer",
+      "description": "Review parsed HTTP security header observations and emit evidence-backed browser policy and cookie attribute signals without live endpoint checks or scoring.",
+      "entrypoint": "reviewSecurityHeadersSkill"
+    },
+    {
+      "name": "review_static_analysis_results",
+      "category": "reviewer",
+      "description": "Review parsed SARIF static-analysis observations and emit evidence-backed local triage signals without scoring risk.",
+      "entrypoint": "reviewStaticAnalysisResultsSkill"
+    },
+    {
+      "name": "review_url",
+      "category": "reviewer",
+      "description": "Review extracted URL structure from extract_defanged_urls output without retrieval, enrichment, scoring, or verdicts.",
+      "entrypoint": "reviewUrlSkill"
+    }
+  ],
+  "docs": "docs/plugins/core-reviewers.md",
+  "owned_paths": [
+    "plugins/core-reviewers"
+  ],
+  "dependencies": [
+    "@security-workbench/schemas"
+  ]
+}

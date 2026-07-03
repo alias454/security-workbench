@@ -1,0 +1,63 @@
+{
+  "manifest_version": "1",
+  "name": "plugin-mac-oui",
+  "package_name": "@security-workbench/plugin-mac-oui",
+  "version": "0.1.0",
+  "description": "First-party local MAC address and OUI registry parsing, normalization, and lookup.",
+  "entrypoint": "dist/index.js",
+  "trust_tier": "official",
+  "capability_modes": [
+    "local"
+  ],
+  "permissions": {
+    "network": "none",
+    "filesystem": "none",
+    "sends": [],
+    "persists": false,
+    "runs_external_binaries": false
+  },
+  "exposure": {
+    "surfaces": [
+      "cli"
+    ],
+    "default_exposure": "enabled",
+    "hosted_default": "allowlist_only",
+    "notes": [
+      "Official local-only workspace plugin.",
+      "Hosted/API/web/MCP exposure remains allowlist-only until exposure policy enforcement is implemented."
+    ]
+  },
+  "skills": [
+    {
+      "name": "lookup_mac_vendor_local",
+      "category": "transform",
+      "description": "Match local MAC address observations to user-provided OUI registry records without network access or asset identity claims.",
+      "entrypoint": "lookupMacVendorLocalSkill"
+    },
+    {
+      "name": "normalize_oui_registry_snapshot",
+      "category": "transform",
+      "description": "Normalize parsed or raw local 24-bit OUI registry snapshots into deduplicated records for later local lookup.",
+      "entrypoint": "normalizeOuiRegistrySnapshotSkill"
+    },
+    {
+      "name": "parse_mac_address_lists",
+      "category": "parser",
+      "description": "Parse newline-oriented 48-bit MAC address lists into normalized local observations without vendor lookup or asset identity claims.",
+      "entrypoint": "parseMacAddressListsSkill"
+    },
+    {
+      "name": "parse_oui_registry_snapshots",
+      "category": "parser",
+      "description": "Parse local 24-bit OUI registry snapshot rows into structured observations without network lookup or device identity claims.",
+      "entrypoint": "parseOuiRegistrySnapshotsSkill"
+    }
+  ],
+  "docs": "docs/plugins/plugin-mac-oui.md",
+  "owned_paths": [
+    "plugins/plugin-mac-oui"
+  ],
+  "dependencies": [
+    "@security-workbench/schemas"
+  ]
+}

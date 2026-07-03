@@ -373,9 +373,10 @@ Plugin gates:
 
 ```text
 official plugin manifests
-manifest validation tests
+manifest schema validation tests
 permission/capability declarations
 entrypoint validation
+duplicate skill detection
 source/integrity/trust-tier metadata
 install/remove/disable tests
 no arbitrary URL install initially

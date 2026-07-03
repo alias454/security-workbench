@@ -245,7 +245,21 @@ ASN normalization used only by network registries belongs in the network-registr
 
 The manifest schema is a contract only. It does not load plugins, verify entrypoint files, install packages, enable external execution, or bypass runtime policy.
 
-Future first-party manifests should be added before workspace discovery, local profiles, enable/disable config, or external plugin installation.
+Official first-party plugin manifests now live beside each workspace plugin as `plugin.security-workbench.json` and are validated against the shared schema in `packages/schemas` tests. They are static metadata only; they are not loaded dynamically at runtime yet.
+
+Current official manifest files:
+
+```text
+plugins/core-utilities/plugin.security-workbench.json
+plugins/core-parsers/plugin.security-workbench.json
+plugins/plugin-network-registries/plugin.security-workbench.json
+plugins/plugin-mac-oui/plugin.security-workbench.json
+plugins/core-reviewers/plugin.security-workbench.json
+plugins/core-scoring/plugin.security-workbench.json
+plugins/core-output/plugin.security-workbench.json
+```
+
+Future work should add entrypoint validation and duplicate skill detection before workspace discovery, local profiles, enable/disable config, or external plugin installation.
 
 ## Plugin enable/disable direction
 
