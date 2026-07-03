@@ -696,6 +696,73 @@ function renderBgpPrefixTable(record: Record<string, unknown>, options: DisplayO
 
 
 
+
+function renderRouteviewsPrefix2AsSnapshot(record: Record<string, unknown>, options: DisplayOptions): string[] | undefined {
+  const observed = recordValue(record, "observed");
+  if (!observed) {
+    return undefined;
+  }
+
+  const entries = recordArray(observed, "entries");
+  const invalidLines = recordArray(observed, "invalid_lines");
+  const conflictingPrefixes = recordArray(observed, "conflicting_prefixes");
+  const prefixLengths = recordValue(observed, "prefix_lengths");
+  const originAsnCounts = recordValue(observed, "origin_asn_counts");
+
+  const prefixLengthLines = prefixLengths
+    ? Object.entries(prefixLengths)
+        .filter(([, value]) => typeof value === "number")
+        .sort(([left], [right]) => Number(left) - Number(right))
+        .map(([prefixLength, count]) => `${prefixLength}: ${String(count)}`)
+    : [];
+  const originAsnLines = originAsnCounts
+    ? Object.entries(originAsnCounts)
+        .filter(([, value]) => typeof value === "number")
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([asn, count]) => `${asn}: ${String(count)}`)
+    : [];
+  const entrySummaries = entries.slice(0, 20).map((entry) => {
+    const line = String(entry.line ?? "?");
+    const prefix = displayString(String(entry.normalized_prefix ?? entry.prefix ?? "unknown"), options);
+    const originAsns = Array.isArray(entry.origin_asns)
+      ? entry.origin_asns.filter((value): value is string => typeof value === "string")
+      : [];
+    const originText = originAsns.length > 0 ? originAsns.join(",") : String(entry.origin_asns_token ?? "unknown");
+    return `line ${line}: ${prefix} origins=${originText}`;
+  });
+  const conflictSummaries = conflictingPrefixes.slice(0, 20).map((entry) => {
+    const lineText = Array.isArray(entry.lines) ? entry.lines.join(",") : "unknown";
+    const originSets = Array.isArray(entry.origin_sets)
+      ? entry.origin_sets.filter((value): value is string => typeof value === "string").join(" | ")
+      : "unknown";
+    return `${displayString(String(entry.normalized_prefix ?? "unknown"), options)} origin_sets=${originSets} lines=${lineText}`;
+  });
+  const invalidLineSummaries = invalidLines.slice(0, 20).map((entry) => {
+    const line = String(entry.line ?? "?");
+    const value = String(entry.value ?? "unknown");
+    const reason = String(entry.reason ?? "invalid");
+    return `line ${line}: ${displayString(value, options)} - ${reason}`;
+  });
+
+  return section("RouteViews Prefix2AS Snapshot", [
+    `Physical lines: ${numberValue(observed, "physical_line_count") ?? "unknown"}`,
+    `Line ending: ${typeof observed.line_ending === "string" ? observed.line_ending : "unknown"}`,
+    `Valid entries: ${numberValue(observed, "valid_entry_count") ?? entries.length}`,
+    `IPv4/IPv6 prefixes: ${String(numberValue(observed, "ipv4_prefix_count") ?? "unknown")}/${String(numberValue(observed, "ipv6_prefix_count") ?? "unknown")}`,
+    `Unique prefixes: ${numberValue(observed, "unique_prefix_count") ?? "unknown"}`,
+    `Unique origin ASNs: ${numberValue(observed, "unique_origin_asn_count") ?? "unknown"}`,
+    `Multi-origin records: ${numberValue(observed, "multi_origin_record_count") ?? "unknown"}`,
+    `Duplicate entries: ${numberValue(observed, "duplicate_entry_count") ?? "unknown"}`,
+    `Conflicting prefixes: ${numberValue(observed, "conflicting_prefix_count") ?? "unknown"}`,
+    `Malformed lines: ${numberValue(observed, "malformed_line_count") ?? invalidLines.length}`,
+    ...namedList("Prefix lengths", prefixLengthLines, options),
+    ...namedList("Origin ASNs", originAsnLines, options),
+    ...namedList("Entries", entrySummaries, options),
+    ...namedList("Conflicting prefixes", conflictSummaries, options),
+    ...namedList("Invalid lines", invalidLineSummaries, options),
+  ]);
+}
+
 function renderRirDelegatedStats(record: Record<string, unknown>, options: DisplayOptions): string[] | undefined {
   const observed = recordValue(record, "observed");
   if (!observed) {
@@ -1485,6 +1552,8 @@ function renderSkillAwareOutput(
       return renderBgpPrefixTable(record, options);
     case "parse_rir_delegated_stats":
       return renderRirDelegatedStats(record, options);
+    case "parse_routeviews_prefix2as_snapshot":
+      return renderRouteviewsPrefix2AsSnapshot(record, options);
     case "normalize_network_registry_snapshot":
       return renderNormalizedNetworkRegistrySnapshot(record, options);
     case "lookup_ip_prefix_membership_local":

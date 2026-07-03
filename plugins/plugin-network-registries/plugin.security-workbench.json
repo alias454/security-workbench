@@ -83,6 +83,12 @@
       "entrypoint": "parseRirDelegatedStatsSkill"
     },
     {
+      "name": "parse_routeviews_prefix2as_snapshot",
+      "category": "parser",
+      "description": "Parse local RouteViews/CAIDA-style prefix-to-AS snapshot rows into structured prefix and origin ASN observations without live routing lookup or validation.",
+      "entrypoint": "parseRouteviewsPrefix2AsSnapshotSkill"
+    },
+    {
       "name": "review_asn_membership",
       "category": "reviewer",
       "description": "Review local ASN membership lookup output for unmatched ASNs, local allow/deny observations, policy conflicts, and local indicator observations.",

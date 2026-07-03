@@ -27,7 +27,7 @@ const officialManifests = [
 const expectedSkillCounts = new Map<string, number>([
   ["core-utilities", 41],
   ["core-parsers", 19],
-  ["plugin-network-registries", 11],
+  ["plugin-network-registries", 12],
   ["plugin-mac-oui", 4],
   ["core-reviewers", 9],
   ["core-scoring", 2],
@@ -97,7 +97,7 @@ describe("official plugin manifests", () => {
     }
 
     const totalSkills = officialManifests.reduce((count, manifest) => count + manifest.skills.length, 0);
-    expect(totalSkills).toBe(91);
+    expect(totalSkills).toBe(92);
   });
 
   it("validates official manifest entrypoint declarations", () => {
