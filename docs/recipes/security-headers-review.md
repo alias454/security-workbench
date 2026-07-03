@@ -25,25 +25,24 @@ fixtures/http-headers/security-headers.txt
 
 ## Run the manual skill chain
 
-Build the CLI once and capture the repo root for stable paths:
+Install the local CLI once from the repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli build
-REPO_ROOT="$(pwd)"
+pnpm cli:install-local
 ```
 
-The chained JSON steps below run the built CLI directly so redirected files contain only JSON output.
+The chained JSON steps below use the installed CLI so redirected files contain only JSON output.
 
 ### 1. Parse HTTP headers
 
 ```bash
-(cd apps/cli && node dist/main.js skills run parse_http_headers   --input-file "$REPO_ROOT/fixtures/http-headers/security-headers.txt")   > /tmp/security-workbench-security-headers.parsed.json
+security-workbench skills run parse_http_headers --input-file fixtures/http-headers/security-headers.txt > /tmp/security-workbench-security-headers.parsed.json
 ```
 
 ### 2. Review security header observations
 
 ```bash
-(cd apps/cli && node dist/main.js skills run review_security_headers   --input-file /tmp/security-workbench-security-headers.parsed.json   --format pretty)
+security-workbench skills run review_security_headers --input-file /tmp/security-workbench-security-headers.parsed.json --format pretty
 ```
 
 ## Expected output

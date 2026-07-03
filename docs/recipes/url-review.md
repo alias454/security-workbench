@@ -26,31 +26,30 @@ fixtures/iocs/defanged-indicators.txt
 
 ## Run the manual skill chain
 
-Build the CLI once and capture the repo root for stable paths:
+Install the local CLI once from the repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli build
-REPO_ROOT="$(pwd)"
+pnpm cli:install-local
 ```
 
-The chained JSON steps below run the built CLI directly so redirected files contain only JSON output.
+The chained JSON steps below use the installed CLI so redirected files contain only JSON output.
 
 ### 1. Normalize candidate indicators
 
 ```bash
-(cd apps/cli && node dist/main.js skills run normalize_indicators   --input-file "$REPO_ROOT/fixtures/iocs/defanged-indicators.txt")   > /tmp/security-workbench-url.indicators.json
+security-workbench skills run normalize_indicators --input-file fixtures/iocs/defanged-indicators.txt > /tmp/security-workbench-url.indicators.json
 ```
 
 ### 2. Extract defanged URL candidates
 
 ```bash
-(cd apps/cli && node dist/main.js skills run extract_defanged_urls   --input-file /tmp/security-workbench-url.indicators.json)   > /tmp/security-workbench-url.extracted.json
+security-workbench skills run extract_defanged_urls --input-file /tmp/security-workbench-url.indicators.json > /tmp/security-workbench-url.extracted.json
 ```
 
 ### 3. Review URL structure
 
 ```bash
-(cd apps/cli && node dist/main.js skills run review_url   --input-file /tmp/security-workbench-url.extracted.json   --format pretty)
+security-workbench skills run review_url --input-file /tmp/security-workbench-url.extracted.json --format pretty
 ```
 
 ## Expected output

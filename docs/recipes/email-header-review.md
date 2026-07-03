@@ -25,25 +25,24 @@ fixtures/email/auth-results-headers.txt
 
 ## Run the manual skill chain
 
-Build the CLI once and capture the repo root for stable paths:
+Install the local CLI once from the repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli build
-REPO_ROOT="$(pwd)"
+pnpm cli:install-local
 ```
 
-The chained JSON steps below run the built CLI directly so redirected files contain only JSON output.
+The chained JSON steps below use the installed CLI so redirected files contain only JSON output.
 
 ### 1. Parse email headers
 
 ```bash
-(cd apps/cli && node dist/main.js skills run parse_email_headers   --input-file "$REPO_ROOT/fixtures/email/auth-results-headers.txt")   > /tmp/security-workbench-email-headers.parsed.json
+security-workbench skills run parse_email_headers --input-file fixtures/email/auth-results-headers.txt > /tmp/security-workbench-email-headers.parsed.json
 ```
 
 ### 2. Review email header observations
 
 ```bash
-(cd apps/cli && node dist/main.js skills run review_email_header   --input-file /tmp/security-workbench-email-headers.parsed.json   --format pretty)
+security-workbench skills run review_email_header --input-file /tmp/security-workbench-email-headers.parsed.json --format pretty
 ```
 
 ## Expected output

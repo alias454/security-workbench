@@ -77,16 +77,16 @@ persist findings
 ## Example chain
 
 ```bash
-pnpm --filter @security-workbench/cli start skills run parse_browser_extension_manifest \
+security-workbench skills run parse_browser_extension_manifest \
   --input-file "$PWD/fixtures/browser-extension/manifest-v2-broad-hosts.json" > /tmp/manifest.parsed.json
 
-pnpm --filter @security-workbench/cli start skills run review_browser_extension_permissions \
+security-workbench skills run review_browser_extension_permissions \
   --input-file /tmp/manifest.parsed.json > /tmp/manifest.review.json
 
-pnpm --filter @security-workbench/cli start skills run score_browser_extension_risk \
+security-workbench skills run score_browser_extension_risk \
   --input-file /tmp/manifest.review.json > /tmp/manifest.score.json
 
-pnpm --filter @security-workbench/cli start skills run generate_browser_extension_finding \
+security-workbench skills run generate_browser_extension_finding \
   --input-file /tmp/manifest.score.json \
   --format pretty
 ```
@@ -139,7 +139,7 @@ persist findings
 ## Static-analysis example
 
 ```bash
-pnpm --filter @security-workbench/cli start workflows run static_analysis_triage \
+security-workbench workflows run static_analysis_triage \
   --input-file "$PWD/fixtures/sarif/codeql-results.sarif" \
   --format pretty
 ```
@@ -163,12 +163,11 @@ assign ownership
 Example:
 
 ```bash
-pnpm --filter @security-workbench/cli build
-REPO_ROOT="$(pwd)"
+pnpm cli:install-local
 
-(cd apps/cli && node dist/main.js workflows run static_analysis_triage   --input-file "$REPO_ROOT/fixtures/sarif/codeql-results.sarif")   > /tmp/static-analysis.workflow.json
+security-workbench workflows run static_analysis_triage --input-file fixtures/sarif/codeql-results.sarif > /tmp/static-analysis.workflow.json
 
-(cd apps/cli && node dist/main.js skills run export_markdown   --input-file /tmp/static-analysis.workflow.json   --format pretty)
+security-workbench skills run export_markdown --input-file /tmp/static-analysis.workflow.json --format pretty
 
-(cd apps/cli && node dist/main.js skills run export_json   --input-file /tmp/static-analysis.workflow.json   --format pretty)
+security-workbench skills run export_json --input-file /tmp/static-analysis.workflow.json --format pretty
 ```

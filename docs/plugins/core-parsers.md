@@ -151,25 +151,25 @@ plugins/core-parsers/tests/
 Run from repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli start skills run parse_sarif --input-file "$PWD/fixtures/sarif/codeql-results.sarif" --format pretty
-pnpm --filter @security-workbench/cli start skills run parse_trufflehog_ndjson --input-file "$PWD/fixtures/trufflehog/git-results.ndjson" --format pretty
-pnpm --filter @security-workbench/cli start skills run parse_semgrep_json --input-file "$PWD/fixtures/scanners/semgrep-results.json" --format pretty
-pnpm --filter @security-workbench/cli start skills run parse_checkov_json --input-file "$PWD/fixtures/scanners/checkov-results.json" --format pretty
-pnpm --filter @security-workbench/cli start skills run parse_grype_json --input-file "$PWD/fixtures/scanners/grype-results.json" --format pretty
-pnpm --filter @security-workbench/cli start skills run parse_semgrep_json --input-file "$PWD/fixtures/scanners/semgrep-results.json" > /tmp/semgrep.parsed.json
-pnpm --filter @security-workbench/cli start skills run normalize_scanner_results --input-file /tmp/semgrep.parsed.json --format pretty
-pnpm --filter @security-workbench/cli start skills run normalize_scanner_results --input-file /tmp/semgrep.parsed.json > /tmp/semgrep.normalized.json
-pnpm --filter @security-workbench/cli start skills run dedupe_scanner_results --input-file /tmp/semgrep.normalized.json > /tmp/semgrep.deduped.json
-pnpm --filter @security-workbench/cli start skills run scanner_summary --input-file /tmp/semgrep.deduped.json --format pretty
-pnpm --filter @security-workbench/cli start skills run parse_pem_certificate --input-file "$PWD/fixtures/certificates/example-cert.pem" --format pretty
-pnpm --filter @security-workbench/cli start skills run parse_lockfiles --input-file "$PWD/fixtures/lockfiles/package-lock.json" --format pretty
-pnpm --filter @security-workbench/cli start skills run parse_sbom --input-file "$PWD/fixtures/sbom/cyclonedx.json" --format pretty
-pnpm --filter @security-workbench/cli start skills run parse_github_actions_workflow --input-file "$PWD/fixtures/github-actions/basic-workflow.yml" --format pretty
-pnpm --filter @security-workbench/cli start skills run parse_dockerfile --input-file "$PWD/fixtures/dockerfile/multi-stage.Dockerfile" --format pretty
-pnpm --filter @security-workbench/cli start skills run parse_http_headers --input-file "$PWD/fixtures/http-headers/security-headers.txt" --format pretty
-pnpm --filter @security-workbench/cli start skills run parse_http_headers --input-file "$PWD/fixtures/http-headers/security-headers.txt" > /tmp/http-headers.parsed.json
-pnpm --filter @security-workbench/cli start skills run review_security_headers --input-file /tmp/http-headers.parsed.json --format pretty
-pnpm --filter @security-workbench/cli start skills run parse_browser_extension_manifest --input-file "$PWD/fixtures/browser-extension/manifest-v3-basic.json" --format pretty
+security-workbench skills run parse_sarif --input-file "$PWD/fixtures/sarif/codeql-results.sarif" --format pretty
+security-workbench skills run parse_trufflehog_ndjson --input-file "$PWD/fixtures/trufflehog/git-results.ndjson" --format pretty
+security-workbench skills run parse_semgrep_json --input-file "$PWD/fixtures/scanners/semgrep-results.json" --format pretty
+security-workbench skills run parse_checkov_json --input-file "$PWD/fixtures/scanners/checkov-results.json" --format pretty
+security-workbench skills run parse_grype_json --input-file "$PWD/fixtures/scanners/grype-results.json" --format pretty
+security-workbench skills run parse_semgrep_json --input-file "$PWD/fixtures/scanners/semgrep-results.json" > /tmp/semgrep.parsed.json
+security-workbench skills run normalize_scanner_results --input-file /tmp/semgrep.parsed.json --format pretty
+security-workbench skills run normalize_scanner_results --input-file /tmp/semgrep.parsed.json > /tmp/semgrep.normalized.json
+security-workbench skills run dedupe_scanner_results --input-file /tmp/semgrep.normalized.json > /tmp/semgrep.deduped.json
+security-workbench skills run scanner_summary --input-file /tmp/semgrep.deduped.json --format pretty
+security-workbench skills run parse_pem_certificate --input-file "$PWD/fixtures/certificates/example-cert.pem" --format pretty
+security-workbench skills run parse_lockfiles --input-file "$PWD/fixtures/lockfiles/package-lock.json" --format pretty
+security-workbench skills run parse_sbom --input-file "$PWD/fixtures/sbom/cyclonedx.json" --format pretty
+security-workbench skills run parse_github_actions_workflow --input-file "$PWD/fixtures/github-actions/basic-workflow.yml" --format pretty
+security-workbench skills run parse_dockerfile --input-file "$PWD/fixtures/dockerfile/multi-stage.Dockerfile" --format pretty
+security-workbench skills run parse_http_headers --input-file "$PWD/fixtures/http-headers/security-headers.txt" --format pretty
+security-workbench skills run parse_http_headers --input-file "$PWD/fixtures/http-headers/security-headers.txt" > /tmp/http-headers.parsed.json
+security-workbench skills run review_security_headers --input-file /tmp/http-headers.parsed.json --format pretty
+security-workbench skills run parse_browser_extension_manifest --input-file "$PWD/fixtures/browser-extension/manifest-v3-basic.json" --format pretty
 ```
 
 ## Test themes

@@ -30,7 +30,7 @@ fixtures/sarif/codeql-results.sarif
 Run from the repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli start workflows run static_analysis_triage \
+security-workbench workflows run static_analysis_triage \
   --input-file "$PWD/fixtures/sarif/codeql-results.sarif" \
   --format pretty
 ```
@@ -39,45 +39,44 @@ pnpm --filter @security-workbench/cli start workflows run static_analysis_triage
 
 Use the manual chain when debugging intermediate parser, reviewer, scorer, or output behavior.
 
-Build the CLI once and capture the repo root for stable paths:
+Install the local CLI once from the repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli build
-REPO_ROOT="$(pwd)"
+pnpm cli:install-local
 ```
 
-The chained JSON steps below run the built CLI directly so redirected files contain only JSON output.
+The chained JSON steps below use the installed CLI so redirected files contain only JSON output.
 
 ### 1. Parse SARIF
 
 ```bash
-(cd apps/cli && node dist/main.js skills run parse_sarif \
-  --input-file "$REPO_ROOT/fixtures/sarif/codeql-results.sarif") \
+security-workbench skills run parse_sarif \
+  --input-file fixtures/sarif/codeql-results.sarif \
   > /tmp/security-workbench-static-analysis.parsed.json
 ```
 
 ### 2. Review static-analysis results
 
 ```bash
-(cd apps/cli && node dist/main.js skills run review_static_analysis_results \
-  --input-file /tmp/security-workbench-static-analysis.parsed.json) \
+security-workbench skills run review_static_analysis_results \
+  --input-file /tmp/security-workbench-static-analysis.parsed.json \
   > /tmp/security-workbench-static-analysis.review.json
 ```
 
 ### 3. Score review attention
 
 ```bash
-(cd apps/cli && node dist/main.js skills run score_static_analysis_attention \
-  --input-file /tmp/security-workbench-static-analysis.review.json) \
+security-workbench skills run score_static_analysis_attention \
+  --input-file /tmp/security-workbench-static-analysis.review.json \
   > /tmp/security-workbench-static-analysis.score.json
 ```
 
 ### 4. Generate triage summary
 
 ```bash
-(cd apps/cli && node dist/main.js skills run generate_static_analysis_triage_summary \
+security-workbench skills run generate_static_analysis_triage_summary \
   --input-file /tmp/security-workbench-static-analysis.score.json \
-  --format pretty)
+  --format pretty
 ```
 
 ## Expected output
