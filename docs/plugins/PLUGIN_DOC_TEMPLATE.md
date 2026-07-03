@@ -63,14 +63,17 @@ pnpm --filter <package> typecheck:test
 ## Contribution checklist
 
 ```text
-manifest entry or registered skill metadata
+registered skill metadata
+official plugin manifest entry
 input/output schema coverage when stable
 privacy declaration
 fixtures
 unit tests
 malformed-input tests for parsers
-README/plugin doc update
+central plugin inventory update
 example run
+source-audit check when source strings or APIs change
+smoke targeted proof before full smoke when smoke changes
 license compatibility note when adding dependencies or external data
 ```
 

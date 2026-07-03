@@ -34,10 +34,9 @@ pnpm typecheck:test
 ## Active sequence
 
 ```text
-1. Add the plugin docs and maintenance checklist after manifest validation guardrails exist.
-2. Add runtime entrypoint file existence checks before workspace discovery or profiles.
-3. Keep URL, email-header, security-header, and network-registry chains recipe-level until registered workflows or output helpers are needed.
-4. Add core/plugin-scoped smoke selection backed by declarative plugin smoke manifests when plugin-scoped validation pressure justifies it.
+1. Add runtime entrypoint file existence checks before workspace discovery or profiles.
+2. Keep URL, email-header, security-header, and network-registry chains recipe-level until registered workflows or output helpers are needed.
+3. Add core/plugin-scoped smoke selection backed by declarative plugin smoke manifests when plugin-scoped validation pressure justifies it.
 ```
 
 Sequence rule:

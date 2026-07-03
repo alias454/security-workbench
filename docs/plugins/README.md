@@ -261,6 +261,8 @@ plugins/core-output/plugin.security-workbench.json
 
 Future work should add runtime entrypoint file existence checks before workspace discovery, local profiles, enable/disable config, or external plugin installation.
 
+Maintenance guidance for adding or changing plugin skills, manifests, docs, fixtures, and smoke coverage lives in `docs/plugins/MAINTENANCE.md`.
+
 ## Plugin enable/disable direction
 
 Current first-party plugins are workspace packages wired directly by the CLI. There is no dynamic plugin loader, external plugin installer, or persisted enable/disable configuration yet.
@@ -309,16 +311,19 @@ plugin-notion
 
 ## Adding/changing a skill
 
+Use the full maintenance checklist in `docs/plugins/MAINTENANCE.md`. At minimum:
+
 ```text
 pick owning plugin
 keep scope small
 declare permissions
+update the official plugin manifest skill declaration
 declare future exposure intent when relevant
 add input/output schema coverage when the skill is stable
 add tests, including malformed input
 add fixtures if useful
 update plugin docs and this inventory
-run full gate
+run the relevant package gate before the full gate
 ```
 
 Future third-party plugins must also document privacy behavior, network/provider sends, persistence, examples, license compatibility, and validation status before they are considered for reviewed or stable quality labels. A validation GitHub Action may become a future quality signal, but it is not a sandbox or trust guarantee.
