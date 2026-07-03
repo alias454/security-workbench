@@ -1,5 +1,5 @@
 {
-  "candidates": "192.0.2.55 # inside edge range\n198.51.100.10 # exact host\n203.0.113.10 # conflicting origin range\n2001:db8:1::abcd # most specific ipv6\n198.51.100.20 # unmatched",
+  "candidates": "192.0.2.55 # inside edge range\n198.51.100.10 # exact host\n203.0.113.10 # conflicting origin range\n203.0.113.20 # same origin cluster\n2001:db8:1::abcd # most specific ipv6\n198.51.100.20 # unmatched",
   "registry": {
     "ip_prefixes": "192.0.2.0/24 # edge range\n192.0.2.0/24 # duplicate edge range\n2001:db8::/32\n198.51.100.10",
     "bgp_prefixes": "203.0.113.0/24 AS64500 edge origin\n203.0.113.0/24 AS64501 conflicting origin\n2001:db8:1::/48 AS64502 ipv6 origin",

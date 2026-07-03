@@ -34,8 +34,8 @@ pnpm typecheck:test
 ## Active sequence
 
 ```text
-1. Add local network registry review skills now that normalization and local lookup primitives exist.
-2. Keep URL, email-header, and security-header chains recipe-level until registered workflows or output helpers are needed.
+1. Decide whether to add the plugin enable/disable design note or return to product review tasks.
+2. Keep URL, email-header, security-header, and network-registry chains recipe-level until registered workflows or output helpers are needed.
 3. Add core/plugin-scoped smoke selection backed by declarative plugin smoke manifests when plugin-scoped validation pressure justifies it.
 ```
 
@@ -66,16 +66,17 @@ lockfile_review
 
 Later pipeline support should add broader skill input/output schema validation, additional workflow fixtures, and more golden-output coverage.
 
-Manual review chains also exist for URL structure review, email header review, and HTTP security header review. They remain recipe-level chains until a registered workflow or output helper is needed.
+Manual review chains also exist for URL structure review, email header review, HTTP security header review, and local network registry review. They remain recipe-level chains until a registered workflow or output helper is needed.
 
 ## Near-term candidates
 
 These are candidates for the next small PR stacks after the active sequence starts.
 
 ```text
-prefix_membership_review
-asn_cluster_iocs
-asn_denylist_review
+phishing_review
+message_link_review / review_phishing_signals scope refinement
+typosquat_review
+vulnerability_prioritization
 ```
 
 ## Workflow backlog
@@ -86,9 +87,6 @@ ai_workflow_review
 domain_security_review
 typosquat_review
 vulnerability_prioritization
-asn_cluster_iocs
-asn_denylist_review
-prefix_membership_review
 vuln_feed_infra_cluster
 notion_export_markdown
 ```
@@ -113,9 +111,8 @@ Candidate work:
 
 ```text
 parse RIR WHOIS text
-prefix_membership_review
-asn_cluster_iocs
-asn_denylist_review
+parse RIR delegated stats
+parse RouteViews/CAIDA prefix-to-AS snapshot
 ```
 
 Boundary:
