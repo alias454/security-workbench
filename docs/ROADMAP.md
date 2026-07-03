@@ -34,9 +34,11 @@ pnpm typecheck:test
 ## Active sequence
 
 ```text
-1. Decide whether to add the plugin enable/disable design note or return to product review tasks.
-2. Keep URL, email-header, security-header, and network-registry chains recipe-level until registered workflows or output helpers are needed.
-3. Add core/plugin-scoped smoke selection backed by declarative plugin smoke manifests when plugin-scoped validation pressure justifies it.
+1. Document plugin enable/disable direction and define the plugin manifest schema before loader work.
+2. Add official first-party plugin manifests and manifest validation tests.
+3. Add manifest entrypoint validation and duplicate skill detection before workspace discovery or profiles.
+4. Keep URL, email-header, security-header, and network-registry chains recipe-level until registered workflows or output helpers are needed.
+5. Add core/plugin-scoped smoke selection backed by declarative plugin smoke manifests when plugin-scoped validation pressure justifies it.
 ```
 
 Sequence rule:

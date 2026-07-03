@@ -239,6 +239,23 @@ MAC normalization used only by MAC/OUI belongs in the MAC/OUI plugin.
 ASN normalization used only by network registries belongs in the network-registries plugin.
 ```
 
+## Plugin enable/disable direction
+
+Current first-party plugins are workspace packages wired directly by the CLI. There is no dynamic plugin loader, external plugin installer, or persisted enable/disable configuration yet.
+
+Future enable/disable behavior should control runtime registration and discovery:
+
+```text
+enabled plugin: validated capabilities may register with the runtime
+disabled plugin: skills and workflows are not registered
+invalid plugin: affected capabilities fail closed with visible diagnostics
+blocked plugin: capabilities remain unavailable because policy or exposure rules deny them
+```
+
+Enablement is not a trust guarantee and does not grant permissions. A plugin still needs declared permissions, policy compliance, exposure metadata for non-CLI surfaces, tests, docs, and review appropriate to its behavior.
+
+Disablement removes a capability from registration/discovery, but runtime policy must still enforce network, filesystem, persistence, external binary, and exposure controls for every enabled capability.
+
 ## Planned plugin families
 
 Current first-party domain boundaries:
