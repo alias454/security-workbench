@@ -111,7 +111,6 @@ Candidate work:
 
 ```text
 parse RIR WHOIS text
-parse RouteViews/CAIDA prefix-to-AS snapshot
 ```
 
 Boundary:
