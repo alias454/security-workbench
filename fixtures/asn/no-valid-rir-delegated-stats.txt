@@ -1,0 +1,3 @@
+# no valid delegated stats records
+arin|US|asn|not-asn|1|20260701|allocated
+short|row

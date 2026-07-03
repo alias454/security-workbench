@@ -695,6 +695,98 @@ function renderBgpPrefixTable(record: Record<string, unknown>, options: DisplayO
 }
 
 
+
+function renderRirDelegatedStats(record: Record<string, unknown>, options: DisplayOptions): string[] | undefined {
+  const observed = recordValue(record, "observed");
+  if (!observed) {
+    return undefined;
+  }
+
+  const versionRecords = recordArray(observed, "version_records");
+  const summaryRecords = recordArray(observed, "summary_records");
+  const resourceRecords = recordArray(observed, "resource_records");
+  const invalidLines = recordArray(observed, "invalid_lines");
+  const registryCounts = recordValue(observed, "registry_counts");
+  const countryCounts = recordValue(observed, "country_counts");
+  const resourceTypeCounts = recordValue(observed, "resource_type_counts");
+  const statusCounts = recordValue(observed, "status_counts");
+  const registryLines = registryCounts
+    ? Object.entries(registryCounts)
+        .filter(([, value]) => typeof value === "number")
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([registry, count]) => `${registry}: ${String(count)}`)
+    : [];
+  const countryLines = countryCounts
+    ? Object.entries(countryCounts)
+        .filter(([, value]) => typeof value === "number")
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([country, count]) => `${country}: ${String(count)}`)
+    : [];
+  const resourceTypeLines = resourceTypeCounts
+    ? Object.entries(resourceTypeCounts)
+        .filter(([, value]) => typeof value === "number")
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([resourceType, count]) => `${resourceType}: ${String(count)}`)
+    : [];
+  const statusLines = statusCounts
+    ? Object.entries(statusCounts)
+        .filter(([, value]) => typeof value === "number")
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([status, count]) => `${status}: ${String(count)}`)
+    : [];
+  const versionLines = versionRecords.slice(0, 20).map((entry) => {
+    return `line ${String(entry.line ?? "?")}: ${String(entry.registry ?? "unknown")} serial=${String(entry.serial ?? "unknown")} records=${String(entry.record_count ?? "unknown")}`;
+  });
+  const summaryLines = summaryRecords.slice(0, 20).map((entry) => {
+    return `line ${String(entry.line ?? "?")}: ${String(entry.registry ?? "unknown")} ${String(entry.resource_type ?? "unknown")} count=${String(entry.count ?? "unknown")}`;
+  });
+  const resourceLines = resourceRecords.slice(0, 20).map((entry) => {
+    const line = String(entry.line ?? "?");
+    const registry = String(entry.registry ?? "unknown");
+    const country = String(entry.country_code ?? "unknown");
+    const resourceType = String(entry.resource_type ?? "unknown");
+    const status = String(entry.status ?? "unknown");
+
+    if (resourceType === "asn") {
+      return `line ${line}: ${registry} ${country} ${String(entry.normalized_start_asn ?? entry.start ?? "unknown")}-${String(entry.normalized_end_asn ?? entry.start ?? "unknown")} status=${status}`;
+    }
+
+    if (resourceType === "ipv4") {
+      return `line ${line}: ${registry} ${country} ${displayString(String(entry.ipv4_start ?? entry.start ?? "unknown"), options)}-${displayString(String(entry.ipv4_end ?? entry.start ?? "unknown"), options)} status=${status}`;
+    }
+
+    if (resourceType === "ipv6") {
+      return `line ${line}: ${registry} ${country} ${displayString(String(entry.ipv6_start ?? entry.start ?? "unknown"), options)}/${String(entry.ipv6_prefix_length ?? entry.value ?? "unknown")} status=${status}`;
+    }
+
+    return `line ${line}: ${registry} ${country} ${resourceType} status=${status}`;
+  });
+  const invalidLineSummaries = invalidLines.slice(0, 20).map((entry) => {
+    const line = String(entry.line ?? "?");
+    const value = String(entry.value ?? "unknown");
+    const reason = String(entry.reason ?? "invalid");
+    return `line ${line}: ${displayString(value, options)} - ${reason}`;
+  });
+
+  return section("RIR Delegated Stats", [
+    `Physical lines: ${numberValue(observed, "physical_line_count") ?? "unknown"}`,
+    `Line ending: ${typeof observed.line_ending === "string" ? observed.line_ending : "unknown"}`,
+    `Valid records: ${numberValue(observed, "valid_record_count") ?? "unknown"}`,
+    `Version/Summary/Resource records: ${String(numberValue(observed, "version_record_count") ?? "unknown")}/${String(numberValue(observed, "summary_record_count") ?? "unknown")}/${String(numberValue(observed, "resource_record_count") ?? "unknown")}`,
+    `ASN/IPv4/IPv6 records: ${String(numberValue(observed, "asn_record_count") ?? "unknown")}/${String(numberValue(observed, "ipv4_record_count") ?? "unknown")}/${String(numberValue(observed, "ipv6_record_count") ?? "unknown")}`,
+    `Malformed lines: ${numberValue(observed, "malformed_line_count") ?? invalidLines.length}`,
+    `Extra-field records: ${numberValue(observed, "extra_field_record_count") ?? "unknown"}`,
+    ...namedList("Registries", registryLines, options),
+    ...namedList("Countries", countryLines, options),
+    ...namedList("Resource types", resourceTypeLines, options),
+    ...namedList("Statuses", statusLines, options),
+    ...namedList("Version records", versionLines, options),
+    ...namedList("Summary records", summaryLines, options),
+    ...namedList("Resource records", resourceLines, options),
+    ...namedList("Invalid lines", invalidLineSummaries, options),
+  ]);
+}
+
 function renderNormalizedNetworkRegistrySnapshot(record: Record<string, unknown>, options: DisplayOptions): string[] | undefined {
   const observed = recordValue(record, "observed");
   if (!observed) {
@@ -1391,6 +1483,8 @@ function renderSkillAwareOutput(
       return renderAsnObservations(record, options);
     case "parse_bgp_prefix_table":
       return renderBgpPrefixTable(record, options);
+    case "parse_rir_delegated_stats":
+      return renderRirDelegatedStats(record, options);
     case "normalize_network_registry_snapshot":
       return renderNormalizedNetworkRegistrySnapshot(record, options);
     case "lookup_ip_prefix_membership_local":

@@ -8,6 +8,7 @@ import { lookupIpPrefixMembershipLocalSkill } from "./lookupIpPrefixMembershipLo
 import { lookupAsnMembershipLocalSkill } from "./lookupAsnMembershipLocal.js";
 import { reviewPrefixMembershipSkill } from "./reviewPrefixMembership.js";
 import { reviewAsnMembershipSkill } from "./reviewAsnMembership.js";
+import { parseRirDelegatedStatsSkill } from "./parseRirDelegatedStats.js";
 
 export { parseIpPrefixList, parseIpPrefixListSkill } from "./parseIpPrefixList.js";
 export { parseAsnList, parseAsnListSkill } from "./parseAsnList.js";
@@ -19,6 +20,7 @@ export { lookupIpPrefixMembershipLocal, lookupIpPrefixMembershipLocalSkill } fro
 export { lookupAsnMembershipLocal, lookupAsnMembershipLocalSkill } from "./lookupAsnMembershipLocal.js";
 export { reviewPrefixMembership, reviewPrefixMembershipSkill } from "./reviewPrefixMembership.js";
 export { reviewAsnMembership, reviewAsnMembershipSkill } from "./reviewAsnMembership.js";
+export { parseRirDelegatedStats, parseRirDelegatedStatsSkill } from "./parseRirDelegatedStats.js";
 
 export type {
   IpPrefixMembershipMatch,
@@ -33,6 +35,17 @@ export type {
 export type {
   PrefixMembershipReviewOutput,
 } from "./reviewPrefixMembership.js";
+export type {
+  ParseRirDelegatedStatsOutput,
+  RirDelegatedAsnResourceRecord,
+  RirDelegatedIpv4ResourceRecord,
+  RirDelegatedIpv6ResourceRecord,
+  RirDelegatedResourceRecord,
+  RirDelegatedResourceType,
+  RirDelegatedStatsInvalidLine,
+  RirDelegatedSummaryRecord,
+  RirDelegatedVersionRecord,
+} from "./parseRirDelegatedStats.js";
 export type {
   AsnMembershipReviewOutput,
 } from "./reviewAsnMembership.js";
@@ -94,4 +107,5 @@ export const skills = [
   lookupAsnMembershipLocalSkill,
   reviewPrefixMembershipSkill,
   reviewAsnMembershipSkill,
+  parseRirDelegatedStatsSkill,
 ] as const;

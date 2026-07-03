@@ -77,6 +77,12 @@
       "entrypoint": "parseIpPrefixListSkill"
     },
     {
+      "name": "parse_rir_delegated_stats",
+      "category": "parser",
+      "description": "Parse local RIR/NRO delegated statistics snapshots into structured ASN, IPv4, IPv6, summary, and version observations without live registry lookup or routing assertions.",
+      "entrypoint": "parseRirDelegatedStatsSkill"
+    },
+    {
       "name": "review_asn_membership",
       "category": "reviewer",
       "description": "Review local ASN membership lookup output for unmatched ASNs, local allow/deny observations, policy conflicts, and local indicator observations.",

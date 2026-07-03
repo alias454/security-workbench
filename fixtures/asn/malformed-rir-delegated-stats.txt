@@ -1,0 +1,7 @@
+# malformed examples mixed with one valid row
+arin|US|asn|64500|1|20260701|allocated
+arin|US|asn|not-asn|1|20260701|allocated
+arin|US|ipv4|999.0.0.1|256|20260701|assigned
+arin|US|ipv6|2001:db8::|129|20260701|allocated
+arin|*|asn|*|NaN|summary
+short|row
