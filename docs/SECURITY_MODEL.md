@@ -426,6 +426,15 @@ pnpm typecheck:test
 ./security-workbench-full-smoke.sh
 ```
 
+Selective smoke execution is limited to known root-defined sections:
+
+```bash
+./security-workbench-full-smoke.sh --list-sections
+./security-workbench-full-smoke.sh --section source-audit
+```
+
+Selective smoke does not execute plugin-owned shell scripts or arbitrary manifest commands.
+
 Optional public Semgrep baseline:
 
 ```bash

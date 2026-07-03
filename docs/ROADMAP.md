@@ -36,7 +36,7 @@ pnpm typecheck:test
 ```text
 1. Add runtime entrypoint file existence checks before workspace discovery or profiles.
 2. Keep URL, email-header, security-header, and network-registry chains recipe-level until registered workflows or output helpers are needed.
-3. Add core/plugin-scoped smoke selection backed by declarative plugin smoke manifests when plugin-scoped validation pressure justifies it.
+3. Use root smoke section selection for isolated validation. Defer declarative plugin smoke manifests, plugin-local smoke fixtures, and changed-path detection until plugin packaging pressure justifies them.
 ```
 
 Sequence rule:

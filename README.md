@@ -202,6 +202,13 @@ pnpm typecheck:test
 ./security-workbench-full-smoke.sh
 ```
 
+Smoke can also be run by explicit section when validating an isolated area:
+
+```bash
+./security-workbench-full-smoke.sh --list-sections
+./security-workbench-full-smoke.sh --section plugin:network-registries
+```
+
 ## Security scanning
 
 Security Workbench has a Semgrep baseline for local SAST validation. The baseline focuses on implementation findings and intentionally excludes fixture/test artifacts that contain synthetic attacker-shaped inputs.

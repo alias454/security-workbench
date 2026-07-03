@@ -118,7 +118,7 @@ assert defanged/redacted output when checking safe display behavior
 avoid multiple pretty-output assertions for the same semantic behavior
 ```
 
-After editing smoke, run a targeted proof block first. Only run full smoke after the new fixture and assertion are locally proven.
+After editing smoke, run a targeted proof block first. Use `--section <name>` when the change is isolated to a root-defined smoke section, and run full smoke after the new fixture and assertion are locally proven.
 
 ## Dependency and shared-helper checks
 
