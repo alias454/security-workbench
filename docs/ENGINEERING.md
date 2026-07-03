@@ -217,7 +217,7 @@ unsupported capability mode -> plugin capabilities are unavailable
 invalid permissions/exposure declaration -> plugin capabilities are unavailable
 ```
 
-Future official plugin manifests should use this schema before workspace discovery, profile support, install commands, or external plugin loading are added.
+Official first-party workspace plugin manifests use this schema and are validated by schema tests. These manifests are static metadata only; runtime loading, entrypoint file checks, duplicate skill detection, profiles, install commands, and external plugin loading remain separate work.
 
 ## Plugin enable/disable direction
 

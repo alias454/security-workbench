@@ -1,0 +1,285 @@
+{
+  "manifest_version": "1",
+  "name": "core-utilities",
+  "package_name": "@security-workbench/core-utilities",
+  "version": "0.1.0",
+  "description": "Core deterministic text, encoding, indicator, parsing, and normalization utilities.",
+  "entrypoint": "dist/index.js",
+  "trust_tier": "official",
+  "capability_modes": [
+    "local"
+  ],
+  "permissions": {
+    "network": "none",
+    "filesystem": "none",
+    "sends": [],
+    "persists": false,
+    "runs_external_binaries": false
+  },
+  "exposure": {
+    "surfaces": [
+      "cli"
+    ],
+    "default_exposure": "enabled",
+    "hosted_default": "allowlist_only",
+    "notes": [
+      "Official local-only workspace plugin.",
+      "Hosted/API/web/MCP exposure remains allowlist-only until exposure policy enforcement is implemented."
+    ]
+  },
+  "skills": [
+    {
+      "name": "base32_encode",
+      "category": "transform",
+      "description": "Encode a UTF-8 string as RFC4648 padded Base32.",
+      "entrypoint": "base32EncodeSkill"
+    },
+    {
+      "name": "base32_decode",
+      "category": "transform",
+      "description": "Decode strict RFC4648 padded Base32 into UTF-8 text.",
+      "entrypoint": "base32DecodeSkill"
+    },
+    {
+      "name": "base64_decode",
+      "category": "transform",
+      "description": "Decode a strict base64-encoded string.",
+      "entrypoint": "base64DecodeSkill"
+    },
+    {
+      "name": "base64_encode",
+      "category": "transform",
+      "description": "Encode a UTF-8 string as padded Base64.",
+      "entrypoint": "base64EncodeSkill"
+    },
+    {
+      "name": "calculate_entropy",
+      "category": "transform",
+      "description": "Calculate Shannon entropy over Unicode code points.",
+      "entrypoint": "calculateEntropySkill"
+    },
+    {
+      "name": "defang_iocs",
+      "category": "transform",
+      "description": "Defang common IOC patterns in text.",
+      "entrypoint": "defangIocsSkill"
+    },
+    {
+      "name": "extract_defanged_urls",
+      "category": "parser",
+      "description": "Extract and normalize defanged HTTP/HTTPS URL candidates while preserving source and transformation metadata.",
+      "entrypoint": "extractDefangedUrlsSkill"
+    },
+    {
+      "name": "extract_cves",
+      "category": "parser",
+      "description": "Extract CVE identifiers from text without validating external existence.",
+      "entrypoint": "extractCvesSkill"
+    },
+    {
+      "name": "extract_uuids",
+      "category": "parser",
+      "description": "Extract canonical UUID values from text.",
+      "entrypoint": "extractUuidsSkill"
+    },
+    {
+      "name": "extract_iocs",
+      "category": "parser",
+      "description": "Extract simple URL, domain, IPv4, email, and SHA-256 indicators from text.",
+      "entrypoint": "extractIocsSkill"
+    },
+    {
+      "name": "extract_urls",
+      "category": "parser",
+      "description": "Extract simple HTTP and HTTPS URLs from text.",
+      "entrypoint": "extractUrlsSkill"
+    },
+    {
+      "name": "extract_domains",
+      "category": "parser",
+      "description": "Extract simple domain names from text, URLs, and email addresses.",
+      "entrypoint": "extractDomainsSkill"
+    },
+    {
+      "name": "extract_emails",
+      "category": "parser",
+      "description": "Extract email addresses from text.",
+      "entrypoint": "extractEmailsSkill"
+    },
+    {
+      "name": "extract_ipv4",
+      "category": "parser",
+      "description": "Extract valid IPv4 addresses from text.",
+      "entrypoint": "extractIpv4Skill"
+    },
+    {
+      "name": "extract_hashes",
+      "category": "parser",
+      "description": "Extract MD5, SHA-1, SHA-256, and SHA-512 hex hashes from text.",
+      "entrypoint": "extractHashesSkill"
+    },
+    {
+      "name": "identify_hash",
+      "category": "parser",
+      "description": "Identify likely hash algorithms from hexadecimal digest length.",
+      "entrypoint": "identifyHashSkill"
+    },
+    {
+      "name": "md5_hash",
+      "category": "transform",
+      "description": "Hash a UTF-8 string with MD5 and return lowercase hexadecimal.",
+      "entrypoint": "md5HashSkill"
+    },
+    {
+      "name": "sha1_hash",
+      "category": "transform",
+      "description": "Hash a UTF-8 string with SHA-1 and return lowercase hexadecimal.",
+      "entrypoint": "sha1HashSkill"
+    },
+    {
+      "name": "sha256_hash",
+      "category": "transform",
+      "description": "Hash a UTF-8 string with SHA-256 and return lowercase hexadecimal.",
+      "entrypoint": "sha256HashSkill"
+    },
+    {
+      "name": "sha512_hash",
+      "category": "transform",
+      "description": "Hash a UTF-8 string with SHA-512 and return lowercase hexadecimal.",
+      "entrypoint": "sha512HashSkill"
+    },
+    {
+      "name": "hex_decode",
+      "category": "transform",
+      "description": "Decode strict even-length hexadecimal into UTF-8 text.",
+      "entrypoint": "hexDecodeSkill"
+    },
+    {
+      "name": "hex_encode",
+      "category": "transform",
+      "description": "Encode a UTF-8 string as lowercase hexadecimal.",
+      "entrypoint": "hexEncodeSkill"
+    },
+    {
+      "name": "html_entity_decode",
+      "category": "transform",
+      "description": "Decode common HTML named and numeric character entities.",
+      "entrypoint": "htmlEntityDecodeSkill"
+    },
+    {
+      "name": "json_format",
+      "category": "transform",
+      "description": "Parse and pretty-print JSON using two-space indentation.",
+      "entrypoint": "jsonFormatSkill"
+    },
+    {
+      "name": "json_parse",
+      "category": "parser",
+      "description": "Parse JSON text into a structured JSON value.",
+      "entrypoint": "jsonParseSkill"
+    },
+    {
+      "name": "trim_lines",
+      "category": "transform",
+      "description": "Trim leading and trailing whitespace from each line.",
+      "entrypoint": "trimLinesSkill"
+    },
+    {
+      "name": "remove_empty_lines",
+      "category": "transform",
+      "description": "Remove empty and whitespace-only lines from multiline text.",
+      "entrypoint": "removeEmptyLinesSkill"
+    },
+    {
+      "name": "dedupe_lines",
+      "category": "transform",
+      "description": "Remove duplicate lines while preserving first-seen order.",
+      "entrypoint": "dedupeLinesSkill"
+    },
+    {
+      "name": "sort_lines",
+      "category": "transform",
+      "description": "Sort lines in deterministic ascending code-unit order.",
+      "entrypoint": "sortLinesSkill"
+    },
+    {
+      "name": "count_lines",
+      "category": "transform",
+      "description": "Count total, empty, and non-empty logical lines.",
+      "entrypoint": "countLinesSkill"
+    },
+    {
+      "name": "normalize_indicators",
+      "category": "transform",
+      "description": "Normalize defanged and delimiter-messy candidate indicators without enrichment or maliciousness claims.",
+      "entrypoint": "normalizeIndicatorsSkill"
+    },
+    {
+      "name": "parse_email_headers",
+      "category": "parser",
+      "description": "Parse an RFC822-style email header block into normalized header fields.",
+      "entrypoint": "parseEmailHeadersSkill"
+    },
+    {
+      "name": "parse_jwt",
+      "category": "parser",
+      "description": "Decode JWT header and payload without verifying the signature or exposing the raw signature.",
+      "entrypoint": "parseJwtSkill"
+    },
+    {
+      "name": "parse_url",
+      "category": "parser",
+      "description": "Parse a URL into structured components without exposing credentials.",
+      "entrypoint": "parseUrlSkill"
+    },
+    {
+      "name": "quoted_printable_decode",
+      "category": "transform",
+      "description": "Decode quoted-printable text with strict malformed escape handling.",
+      "entrypoint": "quotedPrintableDecodeSkill"
+    },
+    {
+      "name": "refang_iocs",
+      "category": "transform",
+      "description": "Refang common defanged IOC patterns in text.",
+      "entrypoint": "refangIocsSkill"
+    },
+    {
+      "name": "rot13",
+      "category": "transform",
+      "description": "Apply ROT13 substitution to ASCII letters while preserving other characters.",
+      "entrypoint": "rot13Skill"
+    },
+    {
+      "name": "string_normalize",
+      "category": "transform",
+      "description": "Normalize Unicode text to NFC without trimming or case folding.",
+      "entrypoint": "stringNormalizeSkill"
+    },
+    {
+      "name": "unicode_escape_decode",
+      "category": "transform",
+      "description": "Decode common JavaScript-style Unicode and character escapes without dynamic evaluation.",
+      "entrypoint": "unicodeEscapeDecodeSkill"
+    },
+    {
+      "name": "url_decode",
+      "category": "transform",
+      "description": "Decode percent-encoded input using decodeURIComponent.",
+      "entrypoint": "urlDecodeSkill"
+    },
+    {
+      "name": "url_encode",
+      "category": "transform",
+      "description": "Percent-encode a string using encodeURIComponent.",
+      "entrypoint": "urlEncodeSkill"
+    }
+  ],
+  "docs": "docs/plugins/core-utilities.md",
+  "owned_paths": [
+    "plugins/core-utilities"
+  ],
+  "dependencies": [
+    "@security-workbench/schemas"
+  ]
+}

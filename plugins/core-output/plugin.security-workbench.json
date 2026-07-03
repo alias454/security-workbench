@@ -1,0 +1,69 @@
+{
+  "manifest_version": "1",
+  "name": "core-output",
+  "package_name": "@security-workbench/core-output",
+  "version": "0.1.0",
+  "description": "Core deterministic local finding and export helpers.",
+  "entrypoint": "dist/index.js",
+  "trust_tier": "official",
+  "capability_modes": [
+    "local"
+  ],
+  "permissions": {
+    "network": "none",
+    "filesystem": "none",
+    "sends": [],
+    "persists": false,
+    "runs_external_binaries": false
+  },
+  "exposure": {
+    "surfaces": [
+      "cli"
+    ],
+    "default_exposure": "enabled",
+    "hosted_default": "allowlist_only",
+    "notes": [
+      "Official local-only workspace plugin.",
+      "Hosted/API/web/MCP exposure remains allowlist-only until exposure policy enforcement is implemented."
+    ]
+  },
+  "skills": [
+    {
+      "name": "export_json",
+      "category": "output",
+      "description": "Export a JSON-compatible value or skill run output as deterministic pretty-printed JSON text.",
+      "entrypoint": "exportJsonSkill"
+    },
+    {
+      "name": "export_markdown",
+      "category": "output",
+      "description": "Export an existing Markdown field, FindingRecord, or JSON-compatible value as local Markdown text.",
+      "entrypoint": "exportMarkdownSkill"
+    },
+    {
+      "name": "generate_browser_extension_finding",
+      "category": "output",
+      "description": "Generate a draft browser extension permission finding and Markdown summary from deterministic browser extension score output.",
+      "entrypoint": "generateBrowserExtensionFindingSkill"
+    },
+    {
+      "name": "generate_finding",
+      "category": "output",
+      "description": "Generate or normalize a generic draft FindingRecord from local analysis output without publishing or enrichment.",
+      "entrypoint": "generateFindingSkill"
+    },
+    {
+      "name": "generate_static_analysis_triage_summary",
+      "category": "output",
+      "description": "Generate a draft static-analysis triage finding and Markdown summary from deterministic static-analysis attention scoring output.",
+      "entrypoint": "generateStaticAnalysisTriageSummarySkill"
+    }
+  ],
+  "docs": "docs/plugins/core-output.md",
+  "owned_paths": [
+    "plugins/core-output"
+  ],
+  "dependencies": [
+    "@security-workbench/schemas"
+  ]
+}

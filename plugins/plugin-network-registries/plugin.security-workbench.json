@@ -1,0 +1,99 @@
+{
+  "manifest_version": "1",
+  "name": "plugin-network-registries",
+  "package_name": "@security-workbench/plugin-network-registries",
+  "version": "0.1.0",
+  "description": "First-party local network registry parsing, normalization, lookup, and review signals.",
+  "entrypoint": "dist/index.js",
+  "trust_tier": "official",
+  "capability_modes": [
+    "local"
+  ],
+  "permissions": {
+    "network": "none",
+    "filesystem": "none",
+    "sends": [],
+    "persists": false,
+    "runs_external_binaries": false
+  },
+  "exposure": {
+    "surfaces": [
+      "cli"
+    ],
+    "default_exposure": "enabled",
+    "hosted_default": "allowlist_only",
+    "notes": [
+      "Official local-only workspace plugin.",
+      "Hosted/API/web/MCP exposure remains allowlist-only until exposure policy enforcement is implemented."
+    ]
+  },
+  "skills": [
+    {
+      "name": "lookup_asn_membership_local",
+      "category": "transform",
+      "description": "Match candidate ASNs against a user-provided normalized local network registry snapshot without enrichment or policy conclusions.",
+      "entrypoint": "lookupAsnMembershipLocalSkill"
+    },
+    {
+      "name": "lookup_ip_prefix_membership_local",
+      "category": "transform",
+      "description": "Match candidate IP addresses or prefixes against a user-provided normalized local network registry snapshot without enrichment or routing assertions.",
+      "entrypoint": "lookupIpPrefixMembershipLocalSkill"
+    },
+    {
+      "name": "normalize_network_registry_snapshot",
+      "category": "transform",
+      "description": "Normalize local IP prefix, BGP prefix, ASN, ASN policy, and ASN observation artifacts into lookup-ready local registry records.",
+      "entrypoint": "normalizeNetworkRegistrySnapshotSkill"
+    },
+    {
+      "name": "parse_asn_allow_deny_list",
+      "category": "parser",
+      "description": "Parse newline-oriented ASN allow/deny policy artifacts into structured observations without enforcement, ASN lookup, reputation, or scoring.",
+      "entrypoint": "parseAsnAllowDenyListSkill"
+    },
+    {
+      "name": "parse_asn_list",
+      "category": "parser",
+      "description": "Parse newline-oriented ASN list artifacts into structured observations without ASN lookup, ownership claims, reputation, or scoring.",
+      "entrypoint": "parseAsnListSkill"
+    },
+    {
+      "name": "parse_asn_observations",
+      "category": "parser",
+      "description": "Parse newline-oriented ASN observation artifacts into structured observations without ASN lookup, reputation, clustering, or scoring.",
+      "entrypoint": "parseAsnObservationsSkill"
+    },
+    {
+      "name": "parse_bgp_prefix_table",
+      "category": "parser",
+      "description": "Parse simple BGP prefix-to-origin ASN table artifacts into structured observations without routing lookup, reputation, or scoring.",
+      "entrypoint": "parseBgpPrefixTableSkill"
+    },
+    {
+      "name": "parse_ip_prefix_list",
+      "category": "parser",
+      "description": "Parse newline-oriented IP address and CIDR prefix lists into structured observations without ASN lookup, ownership claims, or scoring.",
+      "entrypoint": "parseIpPrefixListSkill"
+    },
+    {
+      "name": "review_asn_membership",
+      "category": "reviewer",
+      "description": "Review local ASN membership lookup output for unmatched ASNs, local allow/deny observations, policy conflicts, and local indicator observations.",
+      "entrypoint": "reviewAsnMembershipSkill"
+    },
+    {
+      "name": "review_prefix_membership",
+      "category": "reviewer",
+      "description": "Review local IP prefix membership lookup output for unmatched candidates, ambiguous matches, origin conflicts, and local origin ASN concentration.",
+      "entrypoint": "reviewPrefixMembershipSkill"
+    }
+  ],
+  "docs": "docs/plugins/plugin-network-registries.md",
+  "owned_paths": [
+    "plugins/plugin-network-registries"
+  ],
+  "dependencies": [
+    "@security-workbench/schemas"
+  ]
+}

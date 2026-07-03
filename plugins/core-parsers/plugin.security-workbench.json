@@ -1,0 +1,154 @@
+{
+  "manifest_version": "1",
+  "name": "core-parsers",
+  "package_name": "@security-workbench/core-parsers",
+  "version": "0.1.0",
+  "description": "Core generic artifact parsers and scanner-result normalization transforms.",
+  "entrypoint": "dist/index.js",
+  "trust_tier": "official",
+  "capability_modes": [
+    "local"
+  ],
+  "permissions": {
+    "network": "none",
+    "filesystem": "none",
+    "sends": [],
+    "persists": false,
+    "runs_external_binaries": false
+  },
+  "exposure": {
+    "surfaces": [
+      "cli"
+    ],
+    "default_exposure": "enabled",
+    "hosted_default": "allowlist_only",
+    "notes": [
+      "Official local-only workspace plugin.",
+      "Hosted/API/web/MCP exposure remains allowlist-only until exposure policy enforcement is implemented."
+    ]
+  },
+  "skills": [
+    {
+      "name": "dedupe_scanner_results",
+      "category": "transform",
+      "description": "Deduplicate normalized scanner results by stable observed identifiers while preserving source result references.",
+      "entrypoint": "dedupeScannerResultsSkill"
+    },
+    {
+      "name": "merge_scanner_results",
+      "category": "transform",
+      "description": "Merge normalized or deduplicated scanner-result outputs into one observed scanner-result collection without scoring or finding generation.",
+      "entrypoint": "mergeScannerResultsSkill"
+    },
+    {
+      "name": "normalize_scanner_results",
+      "category": "transform",
+      "description": "Normalize parsed Semgrep, Checkov, or Grype scanner output into a common observational scanner-result shape without scoring or dedupe.",
+      "entrypoint": "normalizeScannerResultsSkill"
+    },
+    {
+      "name": "parse_browser_extension_manifest",
+      "category": "parser",
+      "description": "Parse common WebExtensions-style browser extension manifests across Manifest V2 and V3 without scoring risk.",
+      "entrypoint": "parseBrowserExtensionManifest"
+    },
+    {
+      "name": "parse_checkov_json",
+      "category": "parser",
+      "description": "Parse Checkov native JSON into structured check, resource, path, summary, and parsing-error observations without scoring risk.",
+      "entrypoint": "parseCheckovJsonSkill"
+    },
+    {
+      "name": "parse_csv",
+      "category": "parser",
+      "description": "Parse CSV text into table rows, inferred records, and structural metadata without type coercion or formula evaluation.",
+      "entrypoint": "parseCsvSkill"
+    },
+    {
+      "name": "parse_dockerfile",
+      "category": "parser",
+      "description": "Parse Dockerfile text into structured build-stage and instruction observations without network access or risk scoring.",
+      "entrypoint": "parseDockerfileSkill"
+    },
+    {
+      "name": "parse_github_actions_workflow",
+      "category": "parser",
+      "description": "Parse GitHub Actions workflow YAML into structured trigger, permission, job, and step observations without network access or risk scoring.",
+      "entrypoint": "parseGithubActionsWorkflowSkill"
+    },
+    {
+      "name": "parse_grype_json",
+      "category": "parser",
+      "description": "Parse Grype native JSON into structured vulnerability-match, package, source, distro, and matcher observations without scoring risk.",
+      "entrypoint": "parseGrypeJsonSkill"
+    },
+    {
+      "name": "parse_http_headers",
+      "category": "parser",
+      "description": "Parse HTTP response/header blocks into normalized header observations without network access or risk scoring.",
+      "entrypoint": "parseHttpHeadersSkill"
+    },
+    {
+      "name": "parse_lockfiles",
+      "category": "parser",
+      "description": "Parse npm package-lock, pnpm-lock, or yarn.lock content into structured package and dependency observations without installing packages or scoring risk.",
+      "entrypoint": "parseLockfilesSkill"
+    },
+    {
+      "name": "parse_package_json",
+      "category": "parser",
+      "description": "Parse a package.json manifest into normalized package metadata without installing packages or scoring risk.",
+      "entrypoint": "parsePackageJsonSkill"
+    },
+    {
+      "name": "parse_pem_certificate",
+      "category": "parser",
+      "description": "Parse PEM CERTIFICATE blocks into structured X.509 metadata without chain validation, revocation checks, network access, or risk scoring.",
+      "entrypoint": "parsePemCertificateSkill"
+    },
+    {
+      "name": "parse_sarif",
+      "category": "parser",
+      "description": "Parse SARIF JSON into structured static-analysis run, rule, result, location, and fingerprint observations without scoring risk.",
+      "entrypoint": "parseSarifSkill"
+    },
+    {
+      "name": "parse_sbom",
+      "category": "parser",
+      "description": "Parse CycloneDX or SPDX SBOM JSON into structured package, component, identifier, dependency, and metadata observations.",
+      "entrypoint": "parseSbomSkill"
+    },
+    {
+      "name": "parse_semgrep_json",
+      "category": "parser",
+      "description": "Parse Semgrep native JSON into structured result, path, error, metadata, and warning observations without scoring risk.",
+      "entrypoint": "parseSemgrepJsonSkill"
+    },
+    {
+      "name": "parse_trufflehog_ndjson",
+      "category": "parser",
+      "description": "Parse TruffleHog NDJSON scanner output into structured result observations without exposing raw secrets or scoring risk.",
+      "entrypoint": "parseTrufflehogNdjsonSkill"
+    },
+    {
+      "name": "parse_yaml",
+      "category": "parser",
+      "description": "Parse YAML text into JSON-compatible values and structural metadata without custom tags or remote includes.",
+      "entrypoint": "parseYamlSkill"
+    },
+    {
+      "name": "scanner_summary",
+      "category": "transform",
+      "description": "Summarize normalized, deduplicated, or merged scanner-result observations without scoring risk or generating findings.",
+      "entrypoint": "scannerSummarySkill"
+    }
+  ],
+  "docs": "docs/plugins/core-parsers.md",
+  "owned_paths": [
+    "plugins/core-parsers"
+  ],
+  "dependencies": [
+    "@security-workbench/schemas",
+    "yaml"
+  ]
+}
