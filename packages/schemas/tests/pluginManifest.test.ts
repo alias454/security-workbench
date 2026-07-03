@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   assertValidPluginManifest,
+  findDuplicatePluginSkillNames,
   isPluginCapabilityMode,
   isPluginManifestVersion,
   isPluginState,
@@ -10,6 +11,8 @@ import {
   pluginStateValues,
   pluginTrustTierValues,
   validatePluginManifest,
+  validatePluginManifestEntrypoints,
+  validateUniquePluginSkillNames,
   type PluginManifest,
 } from "../src/index.js";
 
@@ -162,6 +165,67 @@ describe("plugin manifest contracts", () => {
     expect(result.errors).toContain("Plugin owned_paths must be an array of strings.");
     expect(result.errors).toContain("Plugin dependencies must be an array of strings.");
     expect(result.errors).toContain("Plugin docs must be a non-empty string when provided.");
+  });
+
+
+
+  it("validates manifest entrypoint declarations without loading plugin code", () => {
+    expect(validatePluginManifestEntrypoints(baseManifest)).toEqual({ valid: true, errors: [] });
+
+    const result = validatePluginManifestEntrypoints({
+      ...baseManifest,
+      entrypoint: "../dist/index.js",
+      skills: [
+        {
+          name: "parse_example",
+          category: "parser",
+          description: "Parse an example artifact.",
+          entrypoint: "../parseExample",
+        },
+      ],
+      workflows: [
+        {
+          name: "example_review",
+          description: "Review an example artifact.",
+          entrypoint: "example-review",
+        },
+      ],
+    });
+
+    expect(result.valid).toBe(false);
+    expect(result.errors).toContain("Plugin entrypoint must be a relative JavaScript entrypoint path without traversal.");
+    expect(result.errors).toContain("Plugin skills[0].entrypoint must be an exported symbol name.");
+    expect(result.errors).toContain("Plugin workflows[0].entrypoint must be an exported symbol name.");
+  });
+
+  it("detects duplicate skill names across plugin manifests", () => {
+    const duplicateManifest: PluginManifest = {
+      ...baseManifest,
+      name: "plugin-duplicate",
+      package_name: "@security-workbench/plugin-duplicate",
+      skills: [
+        {
+          name: "parse_example",
+          category: "parser",
+          description: "Duplicate parser declaration.",
+          entrypoint: "parseDuplicateExample",
+        },
+      ],
+    };
+
+    expect(findDuplicatePluginSkillNames([baseManifest])).toEqual([]);
+    expect(findDuplicatePluginSkillNames([baseManifest, duplicateManifest])).toEqual([
+      {
+        name: "parse_example",
+        plugins: ["plugin-duplicate", "plugin-example"],
+      },
+    ]);
+
+    expect(validateUniquePluginSkillNames([baseManifest])).toEqual({ valid: true, errors: [] });
+    expect(validateUniquePluginSkillNames([baseManifest, duplicateManifest])).toEqual({
+      valid: false,
+      errors: ["Plugin skill parse_example is declared by multiple plugins: plugin-duplicate, plugin-example."],
+    });
   });
 
   it("fails closed for non-object manifests", () => {

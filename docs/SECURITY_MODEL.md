@@ -375,7 +375,7 @@ Plugin gates:
 official plugin manifests
 manifest schema validation tests
 permission/capability declarations
-entrypoint validation
+entrypoint declaration validation
 duplicate skill detection
 source/integrity/trust-tier metadata
 install/remove/disable tests

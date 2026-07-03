@@ -87,6 +87,43 @@ export interface PluginManifestValidationResult {
   readonly errors: readonly string[];
 }
 
+export interface DuplicatePluginSkillName {
+  readonly name: string;
+  readonly plugins: readonly string[];
+}
+
+function hasUnsafePathSegment(value: string): boolean {
+  return value.split("/").some((segment) => segment.length === 0 || segment === "." || segment === "..");
+}
+
+function isRelativeEntrypointPath(value: string): boolean {
+  return (
+    isNonEmptyString(value) &&
+    !value.startsWith("/") &&
+    !value.startsWith("~") &&
+    !value.includes("://") &&
+    !value.includes("\\") &&
+    !hasUnsafePathSegment(value) &&
+    value.endsWith(".js")
+  );
+}
+
+function isEntrypointExportName(value: string): boolean {
+  return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(value);
+}
+
+function validateEntrypointPath(errors: string[], value: string, path: string): void {
+  if (!isRelativeEntrypointPath(value)) {
+    errors.push(`${path} must be a relative JavaScript entrypoint path without traversal.`);
+  }
+}
+
+function validateEntrypointExport(errors: string[], value: string, path: string): void {
+  if (!isEntrypointExportName(value)) {
+    errors.push(`${path} must be an exported symbol name.`);
+  }
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -332,4 +369,65 @@ export function assertValidPluginManifest(manifest: unknown): asserts manifest i
   if (!result.valid) {
     throw new Error(result.errors.join("\n"));
   }
+}
+
+
+export function validatePluginManifestEntrypoints(manifest: unknown): PluginManifestValidationResult {
+  const shape = validatePluginManifest(manifest);
+  if (!shape.valid) {
+    return shape;
+  }
+
+  const pluginManifest = manifest as PluginManifest;
+  const errors: string[] = [];
+
+  validateEntrypointPath(errors, pluginManifest.entrypoint, "Plugin entrypoint");
+
+  pluginManifest.skills.forEach((skill, index) => {
+    validateEntrypointExport(errors, skill.entrypoint, `Plugin skills[${index}].entrypoint`);
+  });
+
+  pluginManifest.workflows?.forEach((workflow, index) => {
+    validateEntrypointExport(errors, workflow.entrypoint, `Plugin workflows[${index}].entrypoint`);
+  });
+
+  return {
+    valid: errors.length === 0,
+    errors,
+  };
+}
+
+export function findDuplicatePluginSkillNames(
+  manifests: readonly PluginManifest[],
+): readonly DuplicatePluginSkillName[] {
+  const ownersBySkill = new Map<string, Set<string>>();
+
+  for (const manifest of manifests) {
+    for (const skill of manifest.skills) {
+      const owners = ownersBySkill.get(skill.name) ?? new Set<string>();
+      owners.add(manifest.name);
+      ownersBySkill.set(skill.name, owners);
+    }
+  }
+
+  return [...ownersBySkill.entries()]
+    .filter(([, owners]) => owners.size > 1)
+    .map(([name, owners]) => ({
+      name,
+      plugins: [...owners].sort(),
+    }))
+    .sort((left, right) => left.name.localeCompare(right.name));
+}
+
+export function validateUniquePluginSkillNames(
+  manifests: readonly PluginManifest[],
+): PluginManifestValidationResult {
+  const duplicates = findDuplicatePluginSkillNames(manifests);
+
+  return {
+    valid: duplicates.length === 0,
+    errors: duplicates.map(
+      (duplicate) => `Plugin skill ${duplicate.name} is declared by multiple plugins: ${duplicate.plugins.join(", ")}.`,
+    ),
+  };
 }

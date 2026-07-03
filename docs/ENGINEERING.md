@@ -206,7 +206,7 @@ Plugin installation is a trust decision. Manifest metadata is not a sandbox. Val
 
 The shared plugin manifest schema contract lives in `packages/schemas`. It defines the stable shape for future first-party and external plugin manifests, including identity, package name, version, entrypoint declaration, trust tier, capability modes, permissions, exposure declaration, skills, optional workflows, docs, owned paths, and dependencies.
 
-The schema is not a loader. It does not discover packages, import code, verify entrypoints against files, enforce policy, or enable third-party execution. Those remain separate runtime and adapter tasks.
+The schema is not a loader. It does not discover packages, import code, enforce policy, or enable third-party execution. Those remain separate runtime and adapter tasks.
 
 Manifest validation should fail closed:
 
@@ -217,7 +217,7 @@ unsupported capability mode -> plugin capabilities are unavailable
 invalid permissions/exposure declaration -> plugin capabilities are unavailable
 ```
 
-Official first-party workspace plugin manifests use this schema and are validated by schema tests. These manifests are static metadata only; runtime loading, entrypoint file checks, duplicate skill detection, profiles, install commands, and external plugin loading remain separate work.
+Official first-party workspace plugin manifests use this schema and are validated by schema tests. Manifest tests also validate safe entrypoint declaration syntax and duplicate skill-name detection. These manifests are static metadata only; runtime loading, entrypoint file existence checks, profiles, install commands, and external plugin loading remain separate work.
 
 ## Plugin enable/disable direction
 
