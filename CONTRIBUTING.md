@@ -262,6 +262,13 @@ pnpm typecheck:test
 ./security-workbench-full-smoke.sh
 ```
 
+For isolated smoke validation, list and run explicit sections:
+
+```bash
+./security-workbench-full-smoke.sh --list-sections
+./security-workbench-full-smoke.sh --section plugin:network-registries
+```
+
 Package-specific examples:
 
 ```bash

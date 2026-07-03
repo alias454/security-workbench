@@ -271,7 +271,7 @@ enrichment pipeline: parse, approve disclosure, enrich, review, score, export
 
 Keep narrow registered workflows until the first local CLI product shape is stable. Candidate workflows and implementation order are tracked in `docs/ROADMAP.md`.
 
-Smoke selectors should wait until plugin paths exist. The first smoke optimization should be core/plugin-scoped selectors backed by declarative plugin smoke manifests, while preserving full smoke as the default behavior.
+The root smoke runner supports explicit section selectors with `--list-sections` and `--section <name>`. Full smoke remains the default behavior. This is phase-one selectivity only: plugin smoke manifests, plugin-owned smoke fixtures, changed-path detection, and third-party plugin smoke execution remain deferred.
 
 ## Future adapters
 
@@ -294,7 +294,14 @@ pnpm typecheck:test
 ./security-workbench-full-smoke.sh
 ```
 
-For targeted work:
+For targeted smoke work:
+
+```bash
+./security-workbench-full-smoke.sh --list-sections
+./security-workbench-full-smoke.sh --section plugin:network-registries
+```
+
+For targeted package work:
 
 ```bash
 pnpm --filter @security-workbench/core-parsers test

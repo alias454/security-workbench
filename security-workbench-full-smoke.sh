@@ -6,37 +6,112 @@ TIMESTAMP="$(date +%Y%m%d-%H%M%S)"
 START_EPOCH="$(date +%s)"
 VERBOSE=0
 OUT=""
+LIST_SECTIONS=0
+SELECTED_SECTIONS=()
+SMOKE_SECTIONS=(
+  core
+  workflows
+  plugin:core-utilities
+  plugin:core-parsers
+  plugin:network-registries
+  plugin:mac-oui
+  browser-extension
+  plugin:core-scoring
+  plugin:core-output
+  source-audit
+)
 
-for arg in "$@"; do
-  case "$arg" in
+section_known() {
+  local requested="$1"
+  local section
+  for section in "${SMOKE_SECTIONS[@]}"; do
+    if [[ "$section" == "$requested" ]]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+print_sections() {
+  local section
+  for section in "${SMOKE_SECTIONS[@]}"; do
+    printf '%s
+' "$section"
+  done
+}
+
+add_selected_section() {
+  local requested="$1"
+  if [[ -z "$requested" ]]; then
+    printf 'Missing section name.
+' >&2
+    exit 2
+  fi
+  if ! section_known "$requested"; then
+    printf 'Unknown section: %s
+' "$requested" >&2
+    printf 'Known sections:
+' >&2
+    print_sections >&2
+    exit 2
+  fi
+  SELECTED_SECTIONS+=("$requested")
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
     --verbose)
       VERBOSE=1
       ;;
+    --list-sections)
+      LIST_SECTIONS=1
+      ;;
+    --section)
+      shift
+      if [[ $# -eq 0 ]]; then
+        printf 'Missing value for --section.
+' >&2
+        exit 2
+      fi
+      add_selected_section "$1"
+      ;;
+    --section=*)
+      add_selected_section "${1#--section=}"
+      ;;
     --help|-h)
       cat <<'USAGE'
-Usage: ./security-workbench-full-smoke.sh [output-file] [--verbose]
+Usage: ./security-workbench-full-smoke.sh [output-file] [--verbose] [--list-sections] [--section <name>]
 
-Default mode writes the full smoke log to the output file and prints compact
-colored progress to the terminal. Use --verbose to also stream full command
-logs to the terminal.
+Default mode runs every smoke section, writes the full smoke log to the output
+file, and prints compact colored progress to the terminal. Use --verbose to also
+stream full command logs to the terminal.
+
+Section mode runs only the selected section. Repeat --section to run multiple
+sections. Use --list-sections to show supported section names.
 USAGE
       exit 0
       ;;
     --*)
       printf 'Unknown option: %s
-' "$arg" >&2
+' "$1" >&2
       exit 2
       ;;
     *)
       if [[ -n "$OUT" ]]; then
         printf 'Unexpected extra argument: %s
-' "$arg" >&2
+' "$1" >&2
         exit 2
       fi
-      OUT="$arg"
+      OUT="$1"
       ;;
   esac
+  shift
 done
+
+if [[ "$LIST_SECTIONS" -eq 1 ]]; then
+  print_sections
+  exit 0
+fi
 
 OUT="${OUT:-smoke-results-${TIMESTAMP}.txt}"
 TMP_ROOT="$(mktemp -d -t security-workbench-smoke.XXXXXX)"
@@ -90,6 +165,31 @@ log_section() {
   log "================================================================================"
   log "$1"
   log "================================================================================"
+}
+
+CURRENT_SECTION="core"
+
+smoke_section() {
+  CURRENT_SECTION="$1"
+  log_section "SECTION: $CURRENT_SECTION"
+}
+
+section_is_selected() {
+  local section="$1"
+  local selected
+  if [[ "${#SELECTED_SECTIONS[@]}" -eq 0 ]]; then
+    return 0
+  fi
+  for selected in "${SELECTED_SECTIONS[@]}"; do
+    if [[ "$selected" == "$section" ]]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+should_run_current_section() {
+  section_is_selected "$CURRENT_SECTION"
 }
 
 render_command() {
@@ -190,6 +290,9 @@ Duration: %s
 }
 
 run_ok() {
+  if ! should_run_current_section; then
+    return
+  fi
   local name="$1"
   shift
   log_section "RUN: $name"
@@ -214,6 +317,9 @@ run_ok() {
 }
 
 run_expect_fail() {
+  if ! should_run_current_section; then
+    return
+  fi
   local name="$1"
   shift
   log_section "RUN EXPECTED FAILURE: $name"
@@ -238,6 +344,9 @@ run_expect_fail() {
 }
 
 run_ok_reject_output_pattern() {
+  if ! should_run_current_section; then
+    return
+  fi
   local name="$1"
   local pattern="$2"
   shift 2
@@ -273,6 +382,9 @@ run_ok_reject_output_pattern() {
 }
 
 run_ok_require_output_pattern() {
+  if ! should_run_current_section; then
+    return
+  fi
   local name="$1"
   local pattern="$2"
   shift 2
@@ -315,9 +427,16 @@ log "timestamp=$TIMESTAMP"
 log "repo_root=$REPO_ROOT"
 log "tmp_root=$TMP_ROOT"
 log "output_file=$OUT"
+if [[ "${#SELECTED_SECTIONS[@]}" -eq 0 ]]; then
+  log "selected_sections=all"
+else
+  log "selected_sections=${SELECTED_SECTIONS[*]}"
+fi
 log "node_version=$(node --version 2>/dev/null || echo 'node not found')"
 log "pnpm_version=$(pnpm --version 2>/dev/null || echo 'pnpm not found')"
 terminal_header
+
+smoke_section "core"
 
 run_ok_require_output_pattern "cli help shows discovery usage" 'security-workbench list' "${CLI[@]}" help
 run_ok_require_output_pattern "cli list shows registered workflows" 'browser_extension_review' "${CLI[@]}" list
@@ -483,6 +602,8 @@ run_ok_require_output_pattern "transform list includes scanner_summary" '^scanne
 run_ok_require_output_pattern "transform list includes merge_scanner_results" '^merge_scanner_results[[:space:]]' "${CLI[@]}" skills list --category transform --format tsv
 run_ok_require_output_pattern "transform list includes normalize_indicators" '^normalize_indicators[[:space:]]' "${CLI[@]}" skills list --category transform --format tsv
 
+smoke_section "workflows"
+
 run_ok "workflows list" "${CLI[@]}" workflows list
 run_ok "workflows list --format table" "${CLI[@]}" workflows list --format table
 run_ok "workflows list --format json" "${CLI[@]}" workflows list --format json
@@ -518,6 +639,8 @@ run_ok "skills describe parse_jwt --format json" "${CLI[@]}" skills describe par
 run_ok "skills describe parse_jwt --format tsv" "${CLI[@]}" skills describe parse_jwt --format tsv
 run_ok "skills describe parse_email_headers --format table" "${CLI[@]}" skills describe parse_email_headers --format table
 run_ok "skills describe review_email_header --format table" "${CLI[@]}" skills describe review_email_header --format table
+smoke_section "plugin:core-parsers"
+
 run_ok "skills describe parse_http_headers --format table" "${CLI[@]}" skills describe parse_http_headers --format table
 run_ok "skills describe review_security_headers --format table" "${CLI[@]}" skills describe review_security_headers --format table
 run_ok "skills describe review_url --format table" "${CLI[@]}" skills describe review_url --format table
@@ -544,6 +667,8 @@ run_ok "skills describe parse_yaml --format table" "${CLI[@]}" skills describe p
 run_ok "skills describe parse_url --format json" "${CLI[@]}" skills describe parse_url --format json
 run_ok "skills describe base64_decode --format table" "${CLI[@]}" skills describe base64_decode --format table
 run_ok "skills describe extract_hashes --format tsv" "${CLI[@]}" skills describe extract_hashes --format tsv
+
+smoke_section "plugin:core-utilities"
 
 run_ok "base64_encode" "${CLI[@]}" skills run base64_encode --input "Hello Security Workbench"
 run_ok "base64_encode --format json" "${CLI[@]}" skills run base64_encode --input "Hello Security Workbench" --format json
@@ -612,6 +737,8 @@ run_ok "dedupe_lines from file" "${CLI[@]}" skills run dedupe_lines --input-file
 run_ok "sort_lines from file" "${CLI[@]}" skills run sort_lines --input-file "$TMP_ROOT/lines.txt"
 run_ok "count_lines from file" "${CLI[@]}" skills run count_lines --input-file "$TMP_ROOT/lines.txt"
 
+smoke_section "core"
+
 run_expect_fail "skills list rejects bad --format" "${CLI[@]}" skills list --format yaml
 run_expect_fail "skills list rejects bad --category" "${CLI[@]}" skills list --category banana
 run_expect_fail "skills run rejects unsupported --format" "${CLI[@]}" skills run base64_encode --input "Hello" --format table
@@ -625,6 +752,8 @@ run_expect_fail "reject directory as --input-file" "${CLI[@]}" skills run base64
 run_expect_fail "base32_decode rejects bad middle padding" "${CLI[@]}" skills run base32_decode --input "NBS=Y3DP"
 run_expect_fail "base32_decode rejects invalid length" "${CLI[@]}" skills run base32_decode --input "NBSWY3D"
 run_expect_fail "json_parse rejects invalid JSON" "${CLI[@]}" skills run json_parse --input '{bad json}'
+smoke_section "plugin:core-parsers"
+
 run_expect_fail "parse_http_headers rejects no valid headers" "${CLI[@]}" skills run parse_http_headers --input $'HTTP/1.1 200 OK\nnot a header'
 run_expect_fail "parse_dockerfile rejects no valid instructions" "${CLI[@]}" skills run parse_dockerfile --input $'# comment only\n\n# syntax=docker/dockerfile:1'
 run_expect_fail "parse_github_actions_workflow rejects missing jobs" "${CLI[@]}" skills run parse_github_actions_workflow --input $'name: No Jobs\non: push'
@@ -640,6 +769,8 @@ run_expect_fail "parse_package_json rejects arrays" "${CLI[@]}" skills run parse
 run_expect_fail "parse_package_json rejects null" "${CLI[@]}" skills run parse_package_json --input 'null'
 run_expect_fail "parse_csv rejects malformed quoted field" "${CLI[@]}" skills run parse_csv --input $'name,note\nAlice,"unterminated'
 run_expect_fail "parse_yaml rejects malformed YAML" "${CLI[@]}" skills run parse_yaml --input $'name: [unterminated'
+smoke_section "plugin:network-registries"
+
 run_expect_fail "parse_ip_prefix_list rejects no valid entries" "${CLI[@]}" skills run parse_ip_prefix_list --input-file "$FIXTURES_ROOT/ip-prefixes/no-valid-prefixes.txt"
 run_expect_fail "parse_asn_list rejects no valid entries" "${CLI[@]}" skills run parse_asn_list --input-file "$FIXTURES_ROOT/asn/no-valid-asn-list.txt"
 run_expect_fail "parse_asn_allow_deny_list rejects no valid entries" "${CLI[@]}" skills run parse_asn_allow_deny_list --input-file "$FIXTURES_ROOT/asn/no-valid-asn-allow-deny-list.txt"
@@ -652,12 +783,16 @@ run_expect_fail "lookup_ip_prefix_membership_local rejects missing registry" "${
 run_expect_fail "review_prefix_membership rejects raw object" "${CLI[@]}" skills run review_prefix_membership --input '{"artifact":{"type":"asn_membership_lookup"},"observed":{},"results":[]}'
 run_expect_fail "review_asn_membership rejects raw object" "${CLI[@]}" skills run review_asn_membership --input '{"artifact":{"type":"ip_prefix_membership_lookup"},"observed":{},"results":[]}'
 run_expect_fail "lookup_asn_membership_local rejects missing registry" "${CLI[@]}" skills run lookup_asn_membership_local --input '{"asns":"AS64500"}'
+smoke_section "plugin:mac-oui"
+
 run_expect_fail "parse_mac_address_lists rejects no valid entries" "${CLI[@]}" skills run parse_mac_address_lists --input-file "$FIXTURES_ROOT/mac-oui/no-valid-mac-address-list.txt"
 run_expect_fail "parse_oui_registry_snapshots rejects no valid entries" "${CLI[@]}" skills run parse_oui_registry_snapshots --input-file "$FIXTURES_ROOT/mac-oui/no-valid-oui-registry-snapshot.txt"
 run_expect_fail "normalize_oui_registry_snapshot rejects no valid entries" "${CLI[@]}" skills run normalize_oui_registry_snapshot --input-file "$FIXTURES_ROOT/mac-oui/no-valid-oui-registry-snapshot.txt"
 run_expect_fail "lookup_mac_vendor_local rejects missing registry" "${CLI[@]}" skills run lookup_mac_vendor_local --input '{"mac_addresses":"00:11:22:33:44:55"}'
 run_expect_fail "parse_url rejects invalid URL" "${CLI[@]}" skills run parse_url --input "not a url"
 
+
+smoke_section "plugin:core-parsers"
 
 # PR 5C.1 fixture-backed CLI examples
 run_ok "fixture parse_http_headers security headers" "${CLI[@]}" skills run parse_http_headers --input-file "$FIXTURES_ROOT/http-headers/security-headers.txt" --format pretty
@@ -839,6 +974,8 @@ run_ok "fixture parse_csv irregular rows" "${CLI[@]}" skills run parse_csv --inp
 run_ok "fixture parse_yaml app config" "${CLI[@]}" skills run parse_yaml --input-file "$FIXTURES_ROOT/yaml/app-config.yaml" --format pretty
 run_ok "fixture parse_yaml multi-document" "${CLI[@]}" skills run parse_yaml --input-file "$FIXTURES_ROOT/yaml/multi-document.yaml" --format pretty
 run_ok "fixture parse_package_json basic" "${CLI[@]}" skills run parse_package_json --input-file "$FIXTURES_ROOT/package-json/basic-package.json" --format pretty
+smoke_section "plugin:network-registries"
+
 run_ok "fixture parse_ip_prefix_list mixed prefixes" "${CLI[@]}" skills run parse_ip_prefix_list --input-file "$FIXTURES_ROOT/ip-prefixes/mixed-prefixes.txt" --format pretty
 run_ok "fixture parse_ip_prefix_list malformed prefixes" "${CLI[@]}" skills run parse_ip_prefix_list --input-file "$FIXTURES_ROOT/ip-prefixes/malformed-prefixes.txt" --format pretty
 run_ok_require_output_pattern "parse_ip_prefix_list pretty output includes IPv6 count" 'IPv6 entries: 2' "${CLI[@]}" skills run parse_ip_prefix_list --input-file "$FIXTURES_ROOT/ip-prefixes/mixed-prefixes.txt" --format pretty
@@ -905,6 +1042,8 @@ run_ok "fixture review_asn_membership local lookup output" "$ASN_MEMBERSHIP_REVI
 run_ok_require_output_pattern "review_asn_membership pretty output includes deny policy signal" 'network\.asn\.deny_policy_match_observed' "$ASN_MEMBERSHIP_REVIEW_SCRIPT"
 run_ok_require_output_pattern "review_asn_membership pretty output includes policy conflict signal" 'network\.asn\.policy_conflict_observed' "$ASN_MEMBERSHIP_REVIEW_SCRIPT"
 
+smoke_section "plugin:mac-oui"
+
 run_ok "fixture parse_mac_address_lists MAC list" "${CLI[@]}" skills run parse_mac_address_lists --input-file "$FIXTURES_ROOT/mac-oui/mac-address-list.txt" --format pretty
 run_ok "fixture parse_mac_address_lists malformed MAC list" "${CLI[@]}" skills run parse_mac_address_lists --input-file "$FIXTURES_ROOT/mac-oui/malformed-mac-address-list.txt" --format pretty
 run_ok_require_output_pattern "parse_mac_address_lists pretty output includes unique MAC count" 'Unique MACs: 3' "${CLI[@]}" skills run parse_mac_address_lists --input-file "$FIXTURES_ROOT/mac-oui/mac-address-list.txt" --format pretty
@@ -918,6 +1057,8 @@ run_ok_require_output_pattern "normalize_oui_registry_snapshot pretty output inc
 run_ok "fixture lookup_mac_vendor_local local lookup input" "${CLI[@]}" skills run lookup_mac_vendor_local --input-file "$FIXTURES_ROOT/mac-oui/mac-vendor-lookup-input.json" --format pretty
 run_ok_require_output_pattern "lookup_mac_vendor_local pretty output includes matched count" 'Matched MACs: 3' "${CLI[@]}" skills run lookup_mac_vendor_local --input-file "$FIXTURES_ROOT/mac-oui/mac-vendor-lookup-input.json" --format pretty
 run_ok_require_output_pattern "lookup_mac_vendor_local pretty output includes unmatched count" 'Unmatched MACs: 1' "${CLI[@]}" skills run lookup_mac_vendor_local --input-file "$FIXTURES_ROOT/mac-oui/mac-vendor-lookup-input.json" --format pretty
+smoke_section "plugin:core-utilities"
+
 run_ok "fixture extract_iocs mixed" "${CLI[@]}" skills run extract_iocs --input-file "$FIXTURES_ROOT/iocs/mixed-iocs.txt" --format pretty
 run_ok "fixture normalize_indicators defanged" "${CLI[@]}" skills run normalize_indicators --input-file "$FIXTURES_ROOT/iocs/defanged-indicators.txt" --format pretty
 run_ok_require_output_pattern "normalize_indicators fixture output includes email type" 'email_address' "${CLI[@]}" skills run normalize_indicators --input-file "$FIXTURES_ROOT/iocs/defanged-indicators.txt" --format pretty
@@ -942,8 +1083,12 @@ run_ok_reject_output_pattern "extract_iocs pretty output hides raw URLs" 'https:
 run_ok_require_output_pattern "extract_iocs unsafe pretty output allows raw URLs" 'https://evil\.example\.com/path' "${CLI[@]}" skills run extract_iocs --input-file "$FIXTURES_ROOT/iocs/mixed-iocs.txt" --format pretty --unsafe
 run_expect_fail "skills run rejects unsafe with json format" "${CLI[@]}" skills run extract_iocs --input-file "$FIXTURES_ROOT/iocs/mixed-iocs.txt" --format json --unsafe
 
+smoke_section "browser-extension"
+
 run_ok "skills describe parse_browser_extension_manifest --format table" \
   pnpm --filter @security-workbench/cli start skills describe parse_browser_extension_manifest --format table
+
+smoke_section "plugin:network-registries"
 
 run_ok "skills describe parse_ip_prefix_list --format table" \
   pnpm --filter @security-workbench/cli start skills describe parse_ip_prefix_list --format table
@@ -979,6 +1124,8 @@ run_ok "skills describe review_prefix_membership --format table" \
 
 run_ok "skills describe review_asn_membership --format table" \
   pnpm --filter @security-workbench/cli start skills describe review_asn_membership --format table
+
+smoke_section "plugin:mac-oui"
 
 run_ok "skills describe parse_mac_address_lists --format table" \
   pnpm --filter @security-workbench/cli start skills describe parse_mac_address_lists --format table
@@ -1081,6 +1228,8 @@ run_ok "fixture review_browser_extension_permissions v2 broad hosts" "$BROWSER_E
 run_ok_require_output_pattern "review_browser_extension_permissions pretty output includes broad host signal" 'Broad host permissions \(1\)' "$BROWSER_EXT_REVIEW_SCRIPT"
 run_ok_require_output_pattern "review_browser_extension_permissions pretty output includes signal type" 'browser_extension\.broad_host_permissions_present' "$BROWSER_EXT_REVIEW_SCRIPT"
 
+smoke_section "plugin:core-scoring"
+
 run_ok "skills describe score_browser_extension_risk --format table" \
   pnpm --filter @security-workbench/cli start skills describe score_browser_extension_risk --format table
 
@@ -1108,6 +1257,8 @@ run_ok_require_output_pattern "score_browser_extension_risk pretty output includ
 
 run_ok "skills describe generate_browser_extension_finding --format table" \
   pnpm --filter @security-workbench/cli start skills describe generate_browser_extension_finding --format table
+
+smoke_section "plugin:core-output"
 
 run_ok_require_output_pattern "output list includes generate_browser_extension_finding" '^generate_browser_extension_finding[[:space:]]' \
   pnpm --filter @security-workbench/cli start skills list --category output --format tsv
@@ -1158,13 +1309,20 @@ pnpm --filter @security-workbench/cli start skills run export_json --input-file 
 SCRIPT
 chmod +x "$STATIC_EXPORT_SCRIPT"
 
+smoke_section "plugin:core-output"
+
 run_ok "fixture generic output helpers static-analysis workflow" "$STATIC_EXPORT_SCRIPT"
 run_ok_require_output_pattern "generate_finding/export_markdown/export_json output includes generic finding" 'generic_finding' "$STATIC_EXPORT_SCRIPT"
 run_ok_require_output_pattern "export_markdown output includes markdown export" 'markdown_export' "$STATIC_EXPORT_SCRIPT"
 run_ok_require_output_pattern "export_json output includes json export" 'json_export' "$STATIC_EXPORT_SCRIPT"
 
+smoke_section "plugin:core-parsers"
+
 run_ok "fixture parse_jwt alg none" "${CLI[@]}" skills run parse_jwt --input-file "$FIXTURES_ROOT/jwt/alg-none.jwt" --format pretty
 
+smoke_section "source-audit"
+
+if should_run_current_section; then
 log_section "SOURCE AUDIT: suspicious API scan"
 log "Expected hits: bounded readFile/stat in apps/cli/src/args.ts and filesystem helpers in CLI tests."
 log "Expected benign text hit: unicode_escape_decode description contains 'without eval'."
@@ -1200,6 +1358,7 @@ else
   log "SOURCE_AUDIT_RESULT=PASS_NO_UNEXPECTED_HITS"
   ASSERT_PASS_COUNT=$((ASSERT_PASS_COUNT+1))
   terminal_status "PASS" "source audit"
+fi
 fi
 
 TOTAL_FAILS=$((FAIL_COUNT + EXPECTED_FAIL_FAIL_COUNT + ASSERT_FAIL_COUNT))
