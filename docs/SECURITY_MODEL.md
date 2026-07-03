@@ -133,6 +133,7 @@ disabled plugins are not a substitute for permission checks
 third-party plugins should default disabled until explicitly enabled
 manifest metadata helps review but does not sandbox code
 non-CLI exposure still requires explicit exposure metadata and allowlisting
+manifest maintenance must stay aligned with registered runtime skills
 ```
 
 ## Privacy and external disclosure

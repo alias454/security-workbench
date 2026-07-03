@@ -219,6 +219,8 @@ invalid permissions/exposure declaration -> plugin capabilities are unavailable
 
 Official first-party workspace plugin manifests use this schema and are validated by schema tests. Manifest tests also validate safe entrypoint declaration syntax and duplicate skill-name detection. These manifests are static metadata only; runtime loading, entrypoint file existence checks, profiles, install commands, and external plugin loading remain separate work.
 
+When a plugin skill is added, removed, renamed, or materially changes output shape, update the plugin source export, `skills` array, official manifest, plugin docs, central inventory, relevant fixtures, and tests together. Use `docs/plugins/MAINTENANCE.md` as the canonical maintenance checklist.
+
 ## Plugin enable/disable direction
 
 Plugin enablement is runtime registration and exposure control. It is not trust, sandboxing, installation, or permission granting.
