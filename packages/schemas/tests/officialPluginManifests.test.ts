@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   validatePluginManifest,
+  validatePluginManifestEntrypoints,
+  validateUniquePluginSkillNames,
   type PluginManifest,
 } from "../src/index.js";
 
@@ -37,6 +39,14 @@ function assertManifestShape(manifest: unknown): asserts manifest is PluginManif
 
   expect(result.errors).toEqual([]);
   expect(result.valid).toBe(true);
+}
+
+function validatedOfficialManifests(): readonly PluginManifest[] {
+  for (const manifest of officialManifests) {
+    assertManifestShape(manifest);
+  }
+
+  return officialManifests as readonly PluginManifest[];
 }
 
 describe("official plugin manifests", () => {
@@ -90,17 +100,19 @@ describe("official plugin manifests", () => {
     expect(totalSkills).toBe(90);
   });
 
-  it("declares unique skill names across official manifests", () => {
-    const seen = new Map<string, string>();
-
+  it("validates official manifest entrypoint declarations", () => {
     for (const manifest of officialManifests) {
-      assertManifestShape(manifest);
+      const result = validatePluginManifestEntrypoints(manifest);
 
-      for (const skill of manifest.skills) {
-        const existingPlugin = seen.get(skill.name);
-        expect(existingPlugin, `${skill.name} declared by both ${existingPlugin} and ${manifest.name}`).toBeUndefined();
-        seen.set(skill.name, manifest.name);
-      }
+      expect(result.errors).toEqual([]);
+      expect(result.valid).toBe(true);
     }
+  });
+
+  it("declares unique skill names across official manifests", () => {
+    const result = validateUniquePluginSkillNames(validatedOfficialManifests());
+
+    expect(result.errors).toEqual([]);
+    expect(result.valid).toBe(true);
   });
 });
