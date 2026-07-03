@@ -13,12 +13,15 @@ stable workflow definition validation
 full smoke, source audit, and Semgrep validation
 ```
 
-Detailed implemented capability is documented in:
+Detailed implemented capability and user navigation are documented in:
 
 ```text
 README.md
+docs/USE_CASES.md
+docs/recipes/README.md
 docs/plugins/README.md
 docs/plugins/core-*.md
+docs/plugins/plugin-*.md
 docs/SECURITY_MODEL.md
 ```
 
@@ -33,10 +36,21 @@ pnpm typecheck:test
 
 ## Active sequence
 
+Current active phase: user satisfaction and understanding.
+
 ```text
-1. Add runtime entrypoint file existence checks before workspace discovery or profiles.
-2. Keep URL, email-header, security-header, and network-registry chains recipe-level until registered workflows or output helpers are needed.
-3. Use root smoke section selection for isolated validation. Defer declarative plugin smoke manifests, plugin-local smoke fixtures, and changed-path detection until plugin packaging pressure justifies them.
+1. Make existing capability easier to discover before adding large new skill batches.
+2. Add root use-case navigation that maps artifacts to recipes, workflows, and plugin docs.
+3. Add plugin-level common use cases so each plugin explains how its skills are used together.
+4. Add recipes that reuse existing skills before adding new runtime behavior.
+5. Add the external plugin repository template after docs make plugin ownership clear.
+6. Keep network/provider enrichment, dynamic plugin loading, API, web, and MCP work deferred.
+```
+
+Related phase plan:
+
+```text
+docs/NEXT_PHASE_BUILD_PLAN.md
 ```
 
 Sequence rule:
@@ -73,11 +87,25 @@ Manual review chains also exist for URL structure review, email header review, H
 These are candidates for the next small PR stacks after the active sequence starts.
 
 ```text
-phishing_review
-message_link_review / review_phishing_signals scope refinement
-typosquat_review
-vulnerability_prioritization
+add use-case guide for existing capabilities
+add common use cases to plugin docs
+add recipes for network registry and MAC/OUI context
+add external plugin repository template
+add richer skill help / deterministic suggestion design
 ```
+
+Candidate new task IDs:
+
+```yaml
+task_179: add_external_plugin_repository_template
+task_180: add_use_case_guide
+task_181: add_plugin_use_case_sections
+task_182: add_existing_capability_recipes
+task_183: add_skill_discovery_design_note
+task_184: add_profile_visibility_design_note
+```
+
+Domain feature candidates remain parked in `docs/IDEA_POOL.md` until they support a clear user journey.
 
 ## Workflow backlog
 
@@ -241,6 +269,7 @@ Docker image and local Docker Compose
 signed/checksummed release artifacts where practical
 example plugin repository/template
 plugin validation GitHub Action as a future quality signal
+expanded use-case and recipe documentation
 documentation site or expanded docs index
 screenshots/demo data
 ```

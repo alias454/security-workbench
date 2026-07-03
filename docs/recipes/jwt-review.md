@@ -28,7 +28,7 @@ fixtures/jwt/alg-none.jwt
 Run from the repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli start workflows run jwt_review \
+security-workbench workflows run jwt_review \
   --input-file "$PWD/fixtures/jwt/alg-none.jwt" \
   --format pretty
 ```
@@ -37,29 +37,28 @@ pnpm --filter @security-workbench/cli start workflows run jwt_review \
 
 Use the manual chain when debugging intermediate parser or reviewer behavior.
 
-Build the CLI once and capture the repo root for stable paths:
+Install the local CLI once from the repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli build
-REPO_ROOT="$(pwd)"
+pnpm cli:install-local
 ```
 
-The chained JSON steps below run the built CLI directly so redirected files contain only JSON output.
+The chained JSON steps below use the installed CLI so redirected files contain only JSON output.
 
 ### 1. Parse the JWT
 
 ```bash
-(cd apps/cli && node dist/main.js skills run parse_jwt \
-  --input-file "$REPO_ROOT/fixtures/jwt/alg-none.jwt") \
+security-workbench skills run parse_jwt \
+  --input-file fixtures/jwt/alg-none.jwt \
   > /tmp/security-workbench-jwt.parsed.json
 ```
 
 ### 2. Review JWT metadata
 
 ```bash
-(cd apps/cli && node dist/main.js skills run review_jwt \
+security-workbench skills run review_jwt \
   --input-file /tmp/security-workbench-jwt.parsed.json \
-  --format pretty)
+  --format pretty
 ```
 
 ## Expected output

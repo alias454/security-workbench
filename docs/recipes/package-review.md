@@ -35,19 +35,18 @@ fixtures/lockfiles/yarn.lock
 
 ## Run the package manifest workflow
 
-Build the CLI once and capture the repo root for stable paths:
+Install the local CLI once from the repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli build
-REPO_ROOT="$(pwd)"
+pnpm cli:install-local
 ```
 
 Run the explicit `package_manifest_review` workflow:
 
 ```bash
-(cd apps/cli && node dist/main.js workflows run package_manifest_review \
-  --input-file "$REPO_ROOT/fixtures/package-json/basic-package.json" \
-  --format pretty)
+security-workbench workflows run package_manifest_review \
+  --input-file fixtures/package-json/basic-package.json \
+  --format pretty
 ```
 
 ## Run the lockfile workflow
@@ -55,9 +54,9 @@ Run the explicit `package_manifest_review` workflow:
 Run the explicit `lockfile_review` workflow:
 
 ```bash
-(cd apps/cli && node dist/main.js workflows run lockfile_review \
-  --input-file "$REPO_ROOT/fixtures/lockfiles/package-lock.json" \
-  --format pretty)
+security-workbench workflows run lockfile_review \
+  --input-file fixtures/lockfiles/package-lock.json \
+  --format pretty
 ```
 
 ## Manual skill chains
@@ -67,29 +66,29 @@ Use the manual chain when inspecting intermediate parser output.
 Parse `package.json`:
 
 ```bash
-(cd apps/cli && node dist/main.js skills run parse_package_json \
-  --input-file "$REPO_ROOT/fixtures/package-json/basic-package.json") \
+security-workbench skills run parse_package_json \
+  --input-file fixtures/package-json/basic-package.json \
   > /tmp/security-workbench-package.parsed.json
 ```
 
 Review parsed package metadata:
 
 ```bash
-(cd apps/cli && node dist/main.js skills run review_package \
+security-workbench skills run review_package \
   --input-file /tmp/security-workbench-package.parsed.json \
-  --format pretty)
+  --format pretty
 ```
 
 Parse and review a lockfile:
 
 ```bash
-(cd apps/cli && node dist/main.js skills run parse_lockfiles \
-  --input-file "$REPO_ROOT/fixtures/lockfiles/package-lock.json") \
+security-workbench skills run parse_lockfiles \
+  --input-file fixtures/lockfiles/package-lock.json \
   > /tmp/security-workbench-lockfile.parsed.json
 
-(cd apps/cli && node dist/main.js skills run review_package \
+security-workbench skills run review_package \
   --input-file /tmp/security-workbench-lockfile.parsed.json \
-  --format pretty)
+  --format pretty
 ```
 
 ## Expected output

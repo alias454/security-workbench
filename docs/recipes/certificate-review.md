@@ -28,7 +28,7 @@ fixtures/certificates/example-cert.pem
 Run from the repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli start workflows run certificate_review \
+security-workbench workflows run certificate_review \
   --input-file "$PWD/fixtures/certificates/example-cert.pem" \
   --format pretty
 ```
@@ -37,29 +37,28 @@ pnpm --filter @security-workbench/cli start workflows run certificate_review \
 
 Use the manual chain when debugging intermediate parser or reviewer behavior.
 
-Build the CLI once and capture the repo root for stable paths:
+Install the local CLI once from the repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli build
-REPO_ROOT="$(pwd)"
+pnpm cli:install-local
 ```
 
-The chained JSON steps below run the built CLI directly so redirected files contain only JSON output.
+The chained JSON steps below use the installed CLI so redirected files contain only JSON output.
 
 ### 1. Parse the PEM certificate
 
 ```bash
-(cd apps/cli && node dist/main.js skills run parse_pem_certificate \
-  --input-file "$REPO_ROOT/fixtures/certificates/example-cert.pem") \
+security-workbench skills run parse_pem_certificate \
+  --input-file fixtures/certificates/example-cert.pem \
   > /tmp/security-workbench-certificate.parsed.json
 ```
 
 ### 2. Review certificate metadata
 
 ```bash
-(cd apps/cli && node dist/main.js skills run review_certificate \
+security-workbench skills run review_certificate \
   --input-file /tmp/security-workbench-certificate.parsed.json \
-  --format pretty)
+  --format pretty
 ```
 
 ## Expected output

@@ -45,6 +45,41 @@ List input and output schemas, or note why schema coverage is not implemented ye
 
 Document network behavior, external sends, persistence, future API/web/MCP exposure intent, and any redaction behavior.
 
+## Common use cases
+
+### Use case: <plain-English task>
+
+Use this when:
+
+```text
+artifact or situation the user has
+question the user is trying to answer
+```
+
+Start with:
+
+```bash
+security-workbench skills run <skill_name> --input-file <path> --format pretty
+```
+
+Pairs well with:
+
+```text
+related skill, workflow, recipe, or plugin doc
+```
+
+This observes:
+
+```text
+facts the plugin can derive from local input
+```
+
+This does not claim:
+
+```text
+live/provider data, reputation, attribution, exploitability, ownership, or other non-goals
+```
+
 ## Examples
 
 Show one CLI command for the main skill or workflow.

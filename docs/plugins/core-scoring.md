@@ -91,13 +91,13 @@ claim malicious or benign behavior
 ## Example chain
 
 ```bash
-pnpm --filter @security-workbench/cli start skills run parse_browser_extension_manifest \
+security-workbench skills run parse_browser_extension_manifest \
   --input-file "$PWD/fixtures/browser-extension/manifest-v2-broad-hosts.json" > /tmp/manifest.parsed.json
 
-pnpm --filter @security-workbench/cli start skills run review_browser_extension_permissions \
+security-workbench skills run review_browser_extension_permissions \
   --input-file /tmp/manifest.parsed.json > /tmp/manifest.review.json
 
-pnpm --filter @security-workbench/cli start skills run score_browser_extension_risk \
+security-workbench skills run score_browser_extension_risk \
   --input-file /tmp/manifest.review.json \
   --format pretty
 ```

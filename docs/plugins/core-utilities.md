@@ -97,22 +97,22 @@ Exposure annotations can be backfilled before hosted/API/MCP use. Until then, fu
 ## Common commands
 
 ```bash
-pnpm --filter @security-workbench/cli start skills list --category transform --format table
-pnpm --filter @security-workbench/cli start skills list --category parser --format table
-pnpm --filter @security-workbench/cli start skills run extract_iocs --input-file "$PWD/fixtures/iocs/mixed-iocs.txt" --format pretty
-pnpm --filter @security-workbench/cli start skills run normalize_indicators --input-file "$PWD/fixtures/iocs/defanged-indicators.txt" --format pretty
-pnpm --filter @security-workbench/cli start skills run extract_defanged_urls --input-file "$PWD/fixtures/iocs/defanged-indicators.txt" --format pretty
-pnpm --filter @security-workbench/cli start skills run extract_defanged_urls --input-file "$PWD/fixtures/iocs/defanged-indicators.txt" > /tmp/urls.extracted.json
-pnpm --filter @security-workbench/cli start skills run review_url --input-file /tmp/urls.extracted.json --format pretty
-pnpm --filter @security-workbench/cli start skills run parse_jwt --input-file "$PWD/fixtures/jwt/alg-none.jwt" --format pretty
-pnpm --filter @security-workbench/cli start skills run parse_jwt --input-file "$PWD/fixtures/jwt/alg-none.jwt" > /tmp/jwt.parsed.json
-pnpm --filter @security-workbench/cli start skills run review_jwt --input-file /tmp/jwt.parsed.json --format pretty
-pnpm --filter @security-workbench/cli start workflows run jwt_review --input-file "$PWD/fixtures/jwt/alg-none.jwt" --format pretty
-pnpm --filter @security-workbench/cli start workflows run package_manifest_review --input-file "$PWD/fixtures/package-json/basic-package.json" --format pretty
-pnpm --filter @security-workbench/cli start workflows run lockfile_review --input-file "$PWD/fixtures/lockfiles/package-lock.json" --format pretty
-pnpm --filter @security-workbench/cli start skills run parse_email_headers --input-file "$PWD/fixtures/email/sample-headers.txt" --format pretty
-pnpm --filter @security-workbench/cli start skills run parse_email_headers --input-file "$PWD/fixtures/email/auth-results-headers.txt" > /tmp/email-headers.parsed.json
-pnpm --filter @security-workbench/cli start skills run review_email_header --input-file /tmp/email-headers.parsed.json --format pretty
+security-workbench skills list --category transform --format table
+security-workbench skills list --category parser --format table
+security-workbench skills run extract_iocs --input-file "$PWD/fixtures/iocs/mixed-iocs.txt" --format pretty
+security-workbench skills run normalize_indicators --input-file "$PWD/fixtures/iocs/defanged-indicators.txt" --format pretty
+security-workbench skills run extract_defanged_urls --input-file "$PWD/fixtures/iocs/defanged-indicators.txt" --format pretty
+security-workbench skills run extract_defanged_urls --input-file "$PWD/fixtures/iocs/defanged-indicators.txt" > /tmp/urls.extracted.json
+security-workbench skills run review_url --input-file /tmp/urls.extracted.json --format pretty
+security-workbench skills run parse_jwt --input-file "$PWD/fixtures/jwt/alg-none.jwt" --format pretty
+security-workbench skills run parse_jwt --input-file "$PWD/fixtures/jwt/alg-none.jwt" > /tmp/jwt.parsed.json
+security-workbench skills run review_jwt --input-file /tmp/jwt.parsed.json --format pretty
+security-workbench workflows run jwt_review --input-file "$PWD/fixtures/jwt/alg-none.jwt" --format pretty
+security-workbench workflows run package_manifest_review --input-file "$PWD/fixtures/package-json/basic-package.json" --format pretty
+security-workbench workflows run lockfile_review --input-file "$PWD/fixtures/lockfiles/package-lock.json" --format pretty
+security-workbench skills run parse_email_headers --input-file "$PWD/fixtures/email/sample-headers.txt" --format pretty
+security-workbench skills run parse_email_headers --input-file "$PWD/fixtures/email/auth-results-headers.txt" > /tmp/email-headers.parsed.json
+security-workbench skills run review_email_header --input-file /tmp/email-headers.parsed.json --format pretty
 ```
 
 ## Test themes

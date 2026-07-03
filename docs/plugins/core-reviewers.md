@@ -125,7 +125,7 @@ generate findings
 Run the registered workflow from repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli start workflows run sbom_review \
+security-workbench workflows run sbom_review \
   --input-file "$PWD/fixtures/sbom/cyclonedx.json" \
   --format pretty
 ```
@@ -133,8 +133,8 @@ pnpm --filter @security-workbench/cli start workflows run sbom_review \
 Or run the manual skill chain:
 
 ```bash
-pnpm --filter @security-workbench/cli start skills run parse_sbom --input-file "$PWD/fixtures/sbom/cyclonedx.json" > /tmp/sbom.parsed.json
-pnpm --filter @security-workbench/cli start skills run review_sbom --input-file /tmp/sbom.parsed.json --format pretty
+security-workbench skills run parse_sbom --input-file "$PWD/fixtures/sbom/cyclonedx.json" > /tmp/sbom.parsed.json
+security-workbench skills run review_sbom --input-file /tmp/sbom.parsed.json --format pretty
 ```
 
 
@@ -183,11 +183,11 @@ generate findings
 Run the manual skill chain from repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli start skills run parse_email_headers \
+security-workbench skills run parse_email_headers \
   --input-file "$PWD/fixtures/email/auth-results-headers.txt" \
   > /tmp/email-headers.parsed.json
 
-pnpm --filter @security-workbench/cli start skills run review_email_header \
+security-workbench skills run review_email_header \
   --input-file /tmp/email-headers.parsed.json \
   --format pretty
 ```
@@ -238,11 +238,11 @@ generate findings
 Run the manual skill chain from repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli start skills run parse_http_headers \
+security-workbench skills run parse_http_headers \
   --input-file "$PWD/fixtures/http-headers/security-headers.txt" \
   > /tmp/http-headers.parsed.json
 
-pnpm --filter @security-workbench/cli start skills run review_security_headers \
+security-workbench skills run review_security_headers \
   --input-file /tmp/http-headers.parsed.json \
   --format pretty
 ```
@@ -297,11 +297,11 @@ generate findings
 Run the manual skill chain from repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli start skills run extract_defanged_urls \
+security-workbench skills run extract_defanged_urls \
   --input-file "$PWD/fixtures/iocs/defanged-indicators.txt" \
   > /tmp/urls.extracted.json
 
-pnpm --filter @security-workbench/cli start skills run review_url \
+security-workbench skills run review_url \
   --input-file /tmp/urls.extracted.json \
   --format pretty
 ```
@@ -344,18 +344,18 @@ generate findings
 Run explicit registered workflows from repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli start workflows run package_manifest_review --input-file "$PWD/fixtures/package-json/basic-package.json" --format pretty
-pnpm --filter @security-workbench/cli start workflows run lockfile_review --input-file "$PWD/fixtures/lockfiles/package-lock.json" --format pretty
+security-workbench workflows run package_manifest_review --input-file "$PWD/fixtures/package-json/basic-package.json" --format pretty
+security-workbench workflows run lockfile_review --input-file "$PWD/fixtures/lockfiles/package-lock.json" --format pretty
 ```
 
 Or run manual skill chains when inspecting intermediate parser output:
 
 ```bash
-pnpm --filter @security-workbench/cli start skills run parse_package_json --input-file "$PWD/fixtures/package-json/basic-package.json" > /tmp/package.parsed.json
-pnpm --filter @security-workbench/cli start skills run review_package --input-file /tmp/package.parsed.json --format pretty
+security-workbench skills run parse_package_json --input-file "$PWD/fixtures/package-json/basic-package.json" > /tmp/package.parsed.json
+security-workbench skills run review_package --input-file /tmp/package.parsed.json --format pretty
 
-pnpm --filter @security-workbench/cli start skills run parse_lockfiles --input-file "$PWD/fixtures/lockfiles/package-lock.json" > /tmp/lockfile.parsed.json
-pnpm --filter @security-workbench/cli start skills run review_package --input-file /tmp/lockfile.parsed.json --format pretty
+security-workbench skills run parse_lockfiles --input-file "$PWD/fixtures/lockfiles/package-lock.json" > /tmp/lockfile.parsed.json
+security-workbench skills run review_package --input-file /tmp/lockfile.parsed.json --format pretty
 ```
 
 ## Permission declaration
@@ -377,11 +377,11 @@ permissions: {
 Run from repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli start skills run parse_browser_extension_manifest \
+security-workbench skills run parse_browser_extension_manifest \
   --input-file "$PWD/fixtures/browser-extension/manifest-v2-broad-hosts.json" \
   > /tmp/browser-extension.parsed.json
 
-pnpm --filter @security-workbench/cli start skills run review_browser_extension_permissions \
+security-workbench skills run review_browser_extension_permissions \
   --input-file /tmp/browser-extension.parsed.json \
   --format pretty
 ```
@@ -437,11 +437,11 @@ generate findings
 Run from repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli start skills run parse_sarif \
+security-workbench skills run parse_sarif \
   --input-file "$PWD/fixtures/sarif/codeql-results.sarif" \
   > /tmp/static-analysis.parsed.json
 
-pnpm --filter @security-workbench/cli start skills run review_static_analysis_results \
+security-workbench skills run review_static_analysis_results \
   --input-file /tmp/static-analysis.parsed.json \
   --format pretty
 ```
@@ -493,7 +493,7 @@ generate findings
 Run the registered workflow from repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli start workflows run certificate_review \
+security-workbench workflows run certificate_review \
   --input-file "$PWD/fixtures/certificates/example-cert.pem" \
   --format pretty
 ```
@@ -501,11 +501,11 @@ pnpm --filter @security-workbench/cli start workflows run certificate_review \
 Or run the manual skill chain:
 
 ```bash
-pnpm --filter @security-workbench/cli start skills run parse_pem_certificate \
+security-workbench skills run parse_pem_certificate \
   --input-file "$PWD/fixtures/certificates/example-cert.pem" \
   > /tmp/certificate.parsed.json
 
-pnpm --filter @security-workbench/cli start skills run review_certificate \
+security-workbench skills run review_certificate \
   --input-file /tmp/certificate.parsed.json \
   --format pretty
 ```
@@ -557,7 +557,7 @@ generate findings
 Run the registered workflow from repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli start workflows run jwt_review \
+security-workbench workflows run jwt_review \
   --input-file "$PWD/fixtures/jwt/alg-none.jwt" \
   --format pretty
 ```
@@ -565,11 +565,11 @@ pnpm --filter @security-workbench/cli start workflows run jwt_review \
 Or run the manual skill chain:
 
 ```bash
-pnpm --filter @security-workbench/cli start skills run parse_jwt \
+security-workbench skills run parse_jwt \
   --input-file "$PWD/fixtures/jwt/alg-none.jwt" \
   > /tmp/jwt.parsed.json
 
-pnpm --filter @security-workbench/cli start skills run review_jwt \
+security-workbench skills run review_jwt \
   --input-file /tmp/jwt.parsed.json \
   --format pretty
 ```

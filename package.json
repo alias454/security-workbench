@@ -9,7 +9,9 @@
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "clean": "pnpm -r clean",
-    "typecheck:test": "pnpm -r --if-present typecheck:test"
+    "typecheck:test": "pnpm -r --if-present typecheck:test",
+    "sw": "pnpm --filter @security-workbench/cli start",
+    "cli:install-local": "bash ./install-local-cli.sh"
   },
   "devDependencies": {
     "@types/node": "^26.0.0",

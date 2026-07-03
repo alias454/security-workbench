@@ -29,7 +29,7 @@ fixtures/sbom/spdx.json
 Run from the repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli start workflows run sbom_review \
+security-workbench workflows run sbom_review \
   --input-file "$PWD/fixtures/sbom/cyclonedx.json" \
   --format pretty
 ```
@@ -38,29 +38,28 @@ pnpm --filter @security-workbench/cli start workflows run sbom_review \
 
 Use the manual chain when debugging intermediate parser or reviewer behavior.
 
-Build the CLI once and capture the repo root for stable paths:
+Install the local CLI once from the repo root:
 
 ```bash
-pnpm --filter @security-workbench/cli build
-REPO_ROOT="$(pwd)"
+pnpm cli:install-local
 ```
 
-The chained JSON steps below run the built CLI directly so redirected files contain only JSON output.
+The chained JSON steps below use the installed CLI so redirected files contain only JSON output.
 
 ### 1. Parse the SBOM
 
 ```bash
-(cd apps/cli && node dist/main.js skills run parse_sbom \
-  --input-file "$REPO_ROOT/fixtures/sbom/cyclonedx.json") \
+security-workbench skills run parse_sbom \
+  --input-file fixtures/sbom/cyclonedx.json \
   > /tmp/security-workbench-sbom.parsed.json
 ```
 
 ### 2. Review SBOM inventory quality
 
 ```bash
-(cd apps/cli && node dist/main.js skills run review_sbom \
+security-workbench skills run review_sbom \
   --input-file /tmp/security-workbench-sbom.parsed.json \
-  --format pretty)
+  --format pretty
 ```
 
 ## Expected output

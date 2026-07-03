@@ -4,6 +4,20 @@ Recipes are copy/paste workflows for running existing Security Workbench skills 
 
 Recipes document the intended sequence, inputs, outputs, and limits for repeatable local analysis. When a registered workflow exists, the recipe should show the workflow command first and keep manual skill-chain commands as a troubleshooting fallback.
 
+## Running commands from a checkout
+
+Recipe commands assume the local CLI command has been installed:
+
+```bash
+pnpm cli:install-local
+```
+
+For repo-local development without installing the global command, use the `sw` shortcut:
+
+```bash
+pnpm sw workflows list --format table
+```
+
 ## Available recipes
 
 | Recipe | Purpose |
