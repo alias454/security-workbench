@@ -29,6 +29,7 @@ network disabled by default
 persistence disabled by default
 external binaries refused
 skill permission metadata
+plugin manifest schema contract
 redaction enabled by default
 safe JSON parsing helpers
 local transform/parser/reviewer/scoring/output skills
@@ -110,6 +111,29 @@ permissions: {
 ```
 
 `--input-file` is adapter input acquisition, not plugin filesystem permission.
+
+## Plugin enable/disable direction
+
+Plugin enablement is registration control, not a permission grant or sandbox boundary.
+
+Future plugin state rules:
+
+```text
+enabled -> validated skills and workflows may register subject to runtime policy
+disabled -> skills and workflows are not registered
+invalid -> fail closed and do not register affected capabilities
+blocked_by_policy -> capability remains unavailable even if installed or present on disk
+```
+
+Security implications:
+
+```text
+enabled plugins still require policy enforcement
+disabled plugins are not a substitute for permission checks
+third-party plugins should default disabled until explicitly enabled
+manifest metadata helps review but does not sandbox code
+non-CLI exposure still requires explicit exposure metadata and allowlisting
+```
 
 ## Privacy and external disclosure
 
@@ -348,7 +372,7 @@ workflow-level MCP tools before broad raw-skill tools
 Plugin gates:
 
 ```text
-plugin manifest schema
+official plugin manifests
 manifest validation tests
 permission/capability declarations
 entrypoint validation
