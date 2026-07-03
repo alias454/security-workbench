@@ -1,6 +1,6 @@
 # Plugin: plugin-network-registries
 
-Deterministic local network registry artifact parsers, normalizers, and lookup transforms.
+Deterministic local network registry artifact parsers, normalizers, lookup transforms, and evidence-backed reviewers.
 
 Status:
 
@@ -12,7 +12,7 @@ Execution: local-only
 Network: none
 Persistence: none
 External binaries: none
-Implemented skills: 8
+Implemented skills: 10
 ```
 
 ## Purpose
@@ -45,14 +45,15 @@ no malicious/benign ASN conclusions
 | `normalize_network_registry_snapshot` | JSON object containing local prefix/ASN/BGP/policy/observation sources | Deduplicated local prefix and ASN records for local membership lookup |
 | `lookup_ip_prefix_membership_local` | JSON object containing candidate IPs/prefixes and local network registry snapshot | Local most-specific prefix membership matches and unmatched candidates |
 | `lookup_asn_membership_local` | JSON object containing candidate ASNs and local network registry snapshot | Local ASN membership matches, local policy observations, and unmatched candidates |
+| `review_prefix_membership` | `lookup_ip_prefix_membership_local` output or JSON run result | Evidence-backed prefix membership review signals for unmatched candidates, multiple matches, origin conflicts, and origin ASN concentration |
+| `review_asn_membership` | `lookup_asn_membership_local` output or JSON run result | Evidence-backed ASN membership review signals for unmatched ASNs, local allow/deny observations, policy conflicts, and local indicator observations |
 
 ## Planned candidates
 
 ```text
 parse_rir_whois_text
-prefix_membership_review
-asn_cluster_iocs
-asn_denylist_review
+parse_rir_delegated_stats
+parse_routeviews_prefix2as_snapshot
 ```
 
 ## Current package shape
@@ -70,6 +71,8 @@ plugins/plugin-network-registries/src/
   normalizeNetworkRegistrySnapshot.ts
   lookupIpPrefixMembershipLocal.ts
   lookupAsnMembershipLocal.ts
+  reviewPrefixMembership.ts
+  reviewAsnMembership.ts
 plugins/plugin-network-registries/tests/
   parseIpPrefixList.test.ts
   parseAsnList.test.ts
@@ -79,6 +82,8 @@ plugins/plugin-network-registries/tests/
   normalizeNetworkRegistrySnapshot.test.ts
   lookupIpPrefixMembershipLocal.test.ts
   lookupAsnMembershipLocal.test.ts
+  reviewPrefixMembership.test.ts
+  reviewAsnMembership.test.ts
 ```
 
 ## Fixture examples
@@ -93,7 +98,11 @@ pnpm --filter @security-workbench/cli start skills run parse_asn_observations --
 pnpm --filter @security-workbench/cli start skills run parse_bgp_prefix_table --input-file "$PWD/fixtures/asn/bgp-prefix-table.txt" --format pretty
 pnpm --filter @security-workbench/cli start skills run normalize_network_registry_snapshot --input-file "$PWD/fixtures/asn/network-registry-snapshot.json" --format pretty
 pnpm --filter @security-workbench/cli start skills run lookup_ip_prefix_membership_local --input-file "$PWD/fixtures/asn/network-registry-ip-lookup-input.json" --format pretty
+pnpm --filter @security-workbench/cli start skills run lookup_ip_prefix_membership_local --input-file "$PWD/fixtures/asn/network-registry-ip-lookup-input.json" > /tmp/ip-prefix-membership.lookup.json
+pnpm --filter @security-workbench/cli start skills run review_prefix_membership --input-file /tmp/ip-prefix-membership.lookup.json --format pretty
 pnpm --filter @security-workbench/cli start skills run lookup_asn_membership_local --input-file "$PWD/fixtures/asn/network-registry-asn-lookup-input.json" --format pretty
+pnpm --filter @security-workbench/cli start skills run lookup_asn_membership_local --input-file "$PWD/fixtures/asn/network-registry-asn-lookup-input.json" > /tmp/asn-membership.lookup.json
+pnpm --filter @security-workbench/cli start skills run review_asn_membership --input-file /tmp/asn-membership.lookup.json --format pretty
 ```
 
 ## Role in workflows
@@ -105,4 +114,6 @@ parse_asn_allow_deny_list → ASN policy review and local membership workflows
 parse_asn_observations    → ASN concentration/reuse review workflows
 parse_bgp_prefix_table    → prefix/origin ASN review workflows
 normalize_network_registry_snapshot → lookup_ip_prefix_membership_local / lookup_asn_membership_local
+lookup_ip_prefix_membership_local → review_prefix_membership
+lookup_asn_membership_local → review_asn_membership
 ```

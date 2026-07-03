@@ -6,6 +6,8 @@ import { parseBgpPrefixTableSkill } from "./parseBgpPrefixTable.js";
 import { normalizeNetworkRegistrySnapshotSkill } from "./normalizeNetworkRegistrySnapshot.js";
 import { lookupIpPrefixMembershipLocalSkill } from "./lookupIpPrefixMembershipLocal.js";
 import { lookupAsnMembershipLocalSkill } from "./lookupAsnMembershipLocal.js";
+import { reviewPrefixMembershipSkill } from "./reviewPrefixMembership.js";
+import { reviewAsnMembershipSkill } from "./reviewAsnMembership.js";
 
 export { parseIpPrefixList, parseIpPrefixListSkill } from "./parseIpPrefixList.js";
 export { parseAsnList, parseAsnListSkill } from "./parseAsnList.js";
@@ -15,6 +17,8 @@ export { parseBgpPrefixTable, parseBgpPrefixTableSkill } from "./parseBgpPrefixT
 export { normalizeNetworkRegistrySnapshot, normalizeNetworkRegistrySnapshotSkill } from "./normalizeNetworkRegistrySnapshot.js";
 export { lookupIpPrefixMembershipLocal, lookupIpPrefixMembershipLocalSkill } from "./lookupIpPrefixMembershipLocal.js";
 export { lookupAsnMembershipLocal, lookupAsnMembershipLocalSkill } from "./lookupAsnMembershipLocal.js";
+export { reviewPrefixMembership, reviewPrefixMembershipSkill } from "./reviewPrefixMembership.js";
+export { reviewAsnMembership, reviewAsnMembershipSkill } from "./reviewAsnMembership.js";
 
 export type {
   IpPrefixMembershipMatch,
@@ -26,6 +30,12 @@ export type {
   AsnMembershipResult,
   LookupAsnMembershipLocalOutput,
 } from "./lookupAsnMembershipLocal.js";
+export type {
+  PrefixMembershipReviewOutput,
+} from "./reviewPrefixMembership.js";
+export type {
+  AsnMembershipReviewOutput,
+} from "./reviewAsnMembership.js";
 export type {
   NetworkRegistryAsnSourceEntry,
   NetworkRegistryAsnSourceType,
@@ -82,4 +92,6 @@ export const skills = [
   normalizeNetworkRegistrySnapshotSkill,
   lookupIpPrefixMembershipLocalSkill,
   lookupAsnMembershipLocalSkill,
+  reviewPrefixMembershipSkill,
+  reviewAsnMembershipSkill,
 ] as const;

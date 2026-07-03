@@ -804,6 +804,66 @@ function renderAsnMembershipLookup(record: Record<string, unknown>, options: Dis
   ]);
 }
 
+function renderPrefixMembershipReview(record: Record<string, unknown>, options: DisplayOptions): string[] | undefined {
+  const observed = recordValue(record, "observed");
+  if (!observed) {
+    return undefined;
+  }
+
+  const signals = recordArray(record, "signals");
+  const evidence = recordArray(record, "evidence");
+  const signalLines = signals.slice(0, 20).map((signal) => {
+    const type = String(signal.type ?? "unknown");
+    const severity = String(signal.severity ?? "unknown");
+    const refs = Array.isArray(signal.evidence_refs) ? signal.evidence_refs.length : 0;
+    return `${type} severity=${severity} evidence_refs=${refs}`;
+  });
+
+  return section("Prefix Membership Review", [
+    `Reviewed candidates: ${numberValue(observed, "reviewed_candidate_count") ?? "unknown"}`,
+    `Matched candidates: ${numberValue(observed, "matched_candidate_count") ?? "unknown"}`,
+    `Unmatched candidates: ${numberValue(observed, "unmatched_candidate_count") ?? "unknown"}`,
+    `Multiple-match candidates: ${numberValue(observed, "multiple_match_candidate_count") ?? "unknown"}`,
+    `Origin-conflict candidates: ${numberValue(observed, "origin_conflict_candidate_count") ?? "unknown"}`,
+    `Origin ASN concentrations: ${numberValue(observed, "origin_asn_concentration_count") ?? "unknown"}`,
+    `Signals: ${numberValue(observed, "signal_count") ?? signals.length}`,
+    `Evidence records: ${numberValue(observed, "evidence_count") ?? evidence.length}`,
+    `Source warnings: ${numberValue(observed, "source_warning_count") ?? 0}`,
+    ...namedList("Concentrated origin ASNs", stringArray(observed, "concentrated_origin_asns"), options),
+    ...namedList("Signals", signalLines, options),
+  ]);
+}
+
+function renderAsnMembershipReview(record: Record<string, unknown>, options: DisplayOptions): string[] | undefined {
+  const observed = recordValue(record, "observed");
+  if (!observed) {
+    return undefined;
+  }
+
+  const signals = recordArray(record, "signals");
+  const evidence = recordArray(record, "evidence");
+  const signalLines = signals.slice(0, 20).map((signal) => {
+    const type = String(signal.type ?? "unknown");
+    const severity = String(signal.severity ?? "unknown");
+    const refs = Array.isArray(signal.evidence_refs) ? signal.evidence_refs.length : 0;
+    return `${type} severity=${severity} evidence_refs=${refs}`;
+  });
+
+  return section("ASN Membership Review", [
+    `Reviewed ASNs: ${numberValue(observed, "reviewed_asn_count") ?? "unknown"}`,
+    `Matched ASNs: ${numberValue(observed, "matched_asn_count") ?? "unknown"}`,
+    `Unmatched ASNs: ${numberValue(observed, "unmatched_asn_count") ?? "unknown"}`,
+    `Allow/Deny policy matches: ${String(numberValue(observed, "allow_policy_match_count") ?? "unknown")}/${String(numberValue(observed, "deny_policy_match_count") ?? "unknown")}`,
+    `Policy-conflict matches: ${numberValue(observed, "policy_conflict_match_count") ?? "unknown"}`,
+    `ASN indicator observations: ${numberValue(observed, "asn_with_indicator_observation_count") ?? "unknown"}`,
+    `ASN origin-prefix observations: ${numberValue(observed, "asn_with_origin_prefix_count") ?? "unknown"}`,
+    `Signals: ${numberValue(observed, "signal_count") ?? signals.length}`,
+    `Evidence records: ${numberValue(observed, "evidence_count") ?? evidence.length}`,
+    `Source warnings: ${numberValue(observed, "source_warning_count") ?? 0}`,
+    ...namedList("Signals", signalLines, options),
+  ]);
+}
+
 function renderBrowserExtensionPermissionReview(
   record: Record<string, unknown>,
   options: DisplayOptions
@@ -1337,6 +1397,10 @@ function renderSkillAwareOutput(
       return renderIpPrefixMembershipLookup(record, options);
     case "lookup_asn_membership_local":
       return renderAsnMembershipLookup(record, options);
+    case "review_prefix_membership":
+      return renderPrefixMembershipReview(record, options);
+    case "review_asn_membership":
+      return renderAsnMembershipReview(record, options);
     case "parse_http_headers":
       return renderHttpHeaders(record, options);
     default:

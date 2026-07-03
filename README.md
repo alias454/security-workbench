@@ -133,7 +133,11 @@ pnpm --filter @security-workbench/cli start skills run parse_asn_observations --
 pnpm --filter @security-workbench/cli start skills run parse_bgp_prefix_table --input-file "$PWD/fixtures/asn/bgp-prefix-table.txt" --format pretty
 pnpm --filter @security-workbench/cli start skills run normalize_network_registry_snapshot --input-file "$PWD/fixtures/asn/network-registry-snapshot.json" --format pretty
 pnpm --filter @security-workbench/cli start skills run lookup_ip_prefix_membership_local --input-file "$PWD/fixtures/asn/network-registry-ip-lookup-input.json" --format pretty
+pnpm --filter @security-workbench/cli start skills run lookup_ip_prefix_membership_local --input-file "$PWD/fixtures/asn/network-registry-ip-lookup-input.json" > /tmp/ip-prefix-membership.lookup.json
+pnpm --filter @security-workbench/cli start skills run review_prefix_membership --input-file /tmp/ip-prefix-membership.lookup.json --format pretty
 pnpm --filter @security-workbench/cli start skills run lookup_asn_membership_local --input-file "$PWD/fixtures/asn/network-registry-asn-lookup-input.json" --format pretty
+pnpm --filter @security-workbench/cli start skills run lookup_asn_membership_local --input-file "$PWD/fixtures/asn/network-registry-asn-lookup-input.json" > /tmp/asn-membership.lookup.json
+pnpm --filter @security-workbench/cli start skills run review_asn_membership --input-file /tmp/asn-membership.lookup.json --format pretty
 pnpm --filter @security-workbench/cli start skills run parse_mac_address_lists --input-file "$PWD/fixtures/mac-oui/mac-address-list.txt" --format pretty
 pnpm --filter @security-workbench/cli start skills run parse_oui_registry_snapshots --input-file "$PWD/fixtures/mac-oui/oui-registry-snapshot.txt" --format pretty
 pnpm --filter @security-workbench/cli start skills run normalize_oui_registry_snapshot --input-file "$PWD/fixtures/mac-oui/oui-registry-snapshot.txt" --format pretty
@@ -177,6 +181,12 @@ parse_package_json
 
 parse_lockfiles
   → review_package
+
+lookup_ip_prefix_membership_local
+  → review_prefix_membership
+
+lookup_asn_membership_local
+  → review_asn_membership
 ```
 
 Detailed behavior lives in the core parser, reviewer, scoring, and output plugin docs.

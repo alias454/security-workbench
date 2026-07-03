@@ -647,6 +647,8 @@ run_expect_fail "parse_asn_observations rejects no valid entries" "${CLI[@]}" sk
 run_expect_fail "parse_bgp_prefix_table rejects no valid entries" "${CLI[@]}" skills run parse_bgp_prefix_table --input-file "$FIXTURES_ROOT/asn/no-valid-bgp-prefix-table.txt"
 run_expect_fail "normalize_network_registry_snapshot rejects no valid entries" "${CLI[@]}" skills run normalize_network_registry_snapshot --input-file "$FIXTURES_ROOT/asn/no-valid-network-registry-snapshot.json"
 run_expect_fail "lookup_ip_prefix_membership_local rejects missing registry" "${CLI[@]}" skills run lookup_ip_prefix_membership_local --input '{"candidates":"192.0.2.1"}'
+run_expect_fail "review_prefix_membership rejects raw object" "${CLI[@]}" skills run review_prefix_membership --input '{"artifact":{"type":"asn_membership_lookup"},"observed":{},"results":[]}'
+run_expect_fail "review_asn_membership rejects raw object" "${CLI[@]}" skills run review_asn_membership --input '{"artifact":{"type":"ip_prefix_membership_lookup"},"observed":{},"results":[]}'
 run_expect_fail "lookup_asn_membership_local rejects missing registry" "${CLI[@]}" skills run lookup_asn_membership_local --input '{"asns":"AS64500"}'
 run_expect_fail "parse_mac_address_lists rejects no valid entries" "${CLI[@]}" skills run parse_mac_address_lists --input-file "$FIXTURES_ROOT/mac-oui/no-valid-mac-address-list.txt"
 run_expect_fail "parse_oui_registry_snapshots rejects no valid entries" "${CLI[@]}" skills run parse_oui_registry_snapshots --input-file "$FIXTURES_ROOT/mac-oui/no-valid-oui-registry-snapshot.txt"
@@ -859,11 +861,39 @@ run_ok "fixture normalize_network_registry_snapshot registry snapshot" "${CLI[@]
 run_ok_require_output_pattern "normalize_network_registry_snapshot pretty output includes prefix records" 'Prefix records: 5' "${CLI[@]}" skills run normalize_network_registry_snapshot --input-file "$FIXTURES_ROOT/asn/network-registry-snapshot.json" --format pretty
 run_ok_require_output_pattern "normalize_network_registry_snapshot pretty output includes ASN policy conflict count" 'ASN policy conflicts: 1' "${CLI[@]}" skills run normalize_network_registry_snapshot --input-file "$FIXTURES_ROOT/asn/network-registry-snapshot.json" --format pretty
 run_ok "fixture lookup_ip_prefix_membership_local local lookup input" "${CLI[@]}" skills run lookup_ip_prefix_membership_local --input-file "$FIXTURES_ROOT/asn/network-registry-ip-lookup-input.json" --format pretty
-run_ok_require_output_pattern "lookup_ip_prefix_membership_local pretty output includes matched count" 'Matched candidates: 4' "${CLI[@]}" skills run lookup_ip_prefix_membership_local --input-file "$FIXTURES_ROOT/asn/network-registry-ip-lookup-input.json" --format pretty
+run_ok_require_output_pattern "lookup_ip_prefix_membership_local pretty output includes matched count" 'Matched candidates: 5' "${CLI[@]}" skills run lookup_ip_prefix_membership_local --input-file "$FIXTURES_ROOT/asn/network-registry-ip-lookup-input.json" --format pretty
 run_ok_require_output_pattern "lookup_ip_prefix_membership_local pretty output includes unmatched count" 'Unmatched candidates: 1' "${CLI[@]}" skills run lookup_ip_prefix_membership_local --input-file "$FIXTURES_ROOT/asn/network-registry-ip-lookup-input.json" --format pretty
 run_ok "fixture lookup_asn_membership_local local lookup input" "${CLI[@]}" skills run lookup_asn_membership_local --input-file "$FIXTURES_ROOT/asn/network-registry-asn-lookup-input.json" --format pretty
 run_ok_require_output_pattern "lookup_asn_membership_local pretty output includes matched count" 'Matched ASNs: 3' "${CLI[@]}" skills run lookup_asn_membership_local --input-file "$FIXTURES_ROOT/asn/network-registry-asn-lookup-input.json" --format pretty
 run_ok_require_output_pattern "lookup_asn_membership_local pretty output includes unmatched count" 'Unmatched ASNs: 1' "${CLI[@]}" skills run lookup_asn_membership_local --input-file "$FIXTURES_ROOT/asn/network-registry-asn-lookup-input.json" --format pretty
+
+PREFIX_MEMBERSHIP_REVIEW_INPUT="$TMP_ROOT/ip-prefix-membership.lookup.json"
+PREFIX_MEMBERSHIP_REVIEW_SCRIPT="$TMP_ROOT/review-prefix-membership.sh"
+cat >"$PREFIX_MEMBERSHIP_REVIEW_SCRIPT" <<SCRIPT
+#!/usr/bin/env bash
+set -euo pipefail
+pnpm --filter @security-workbench/cli start skills run lookup_ip_prefix_membership_local --input-file "$FIXTURES_ROOT/asn/network-registry-ip-lookup-input.json" > "$PREFIX_MEMBERSHIP_REVIEW_INPUT"
+pnpm --filter @security-workbench/cli start skills run review_prefix_membership --input-file "$PREFIX_MEMBERSHIP_REVIEW_INPUT" --format pretty --unsafe
+SCRIPT
+chmod +x "$PREFIX_MEMBERSHIP_REVIEW_SCRIPT"
+
+run_ok "fixture review_prefix_membership local lookup output" "$PREFIX_MEMBERSHIP_REVIEW_SCRIPT"
+run_ok_require_output_pattern "review_prefix_membership pretty output includes origin conflict signal" 'network\.prefix\.origin_conflict_match_observed' "$PREFIX_MEMBERSHIP_REVIEW_SCRIPT"
+run_ok_require_output_pattern "review_prefix_membership pretty output includes concentration signal" 'network\.prefix\.origin_asn_concentration_observed' "$PREFIX_MEMBERSHIP_REVIEW_SCRIPT"
+
+ASN_MEMBERSHIP_REVIEW_INPUT="$TMP_ROOT/asn-membership.lookup.json"
+ASN_MEMBERSHIP_REVIEW_SCRIPT="$TMP_ROOT/review-asn-membership.sh"
+cat >"$ASN_MEMBERSHIP_REVIEW_SCRIPT" <<SCRIPT
+#!/usr/bin/env bash
+set -euo pipefail
+pnpm --filter @security-workbench/cli start skills run lookup_asn_membership_local --input-file "$FIXTURES_ROOT/asn/network-registry-asn-lookup-input.json" > "$ASN_MEMBERSHIP_REVIEW_INPUT"
+pnpm --filter @security-workbench/cli start skills run review_asn_membership --input-file "$ASN_MEMBERSHIP_REVIEW_INPUT" --format pretty --unsafe
+SCRIPT
+chmod +x "$ASN_MEMBERSHIP_REVIEW_SCRIPT"
+
+run_ok "fixture review_asn_membership local lookup output" "$ASN_MEMBERSHIP_REVIEW_SCRIPT"
+run_ok_require_output_pattern "review_asn_membership pretty output includes deny policy signal" 'network\.asn\.deny_policy_match_observed' "$ASN_MEMBERSHIP_REVIEW_SCRIPT"
+run_ok_require_output_pattern "review_asn_membership pretty output includes policy conflict signal" 'network\.asn\.policy_conflict_observed' "$ASN_MEMBERSHIP_REVIEW_SCRIPT"
 
 run_ok "fixture parse_mac_address_lists MAC list" "${CLI[@]}" skills run parse_mac_address_lists --input-file "$FIXTURES_ROOT/mac-oui/mac-address-list.txt" --format pretty
 run_ok "fixture parse_mac_address_lists malformed MAC list" "${CLI[@]}" skills run parse_mac_address_lists --input-file "$FIXTURES_ROOT/mac-oui/malformed-mac-address-list.txt" --format pretty
@@ -928,6 +958,12 @@ run_ok "skills describe lookup_ip_prefix_membership_local --format table" \
 run_ok "skills describe lookup_asn_membership_local --format table" \
   pnpm --filter @security-workbench/cli start skills describe lookup_asn_membership_local --format table
 
+run_ok "skills describe review_prefix_membership --format table" \
+  pnpm --filter @security-workbench/cli start skills describe review_prefix_membership --format table
+
+run_ok "skills describe review_asn_membership --format table" \
+  pnpm --filter @security-workbench/cli start skills describe review_asn_membership --format table
+
 run_ok "skills describe parse_mac_address_lists --format table" \
   pnpm --filter @security-workbench/cli start skills describe parse_mac_address_lists --format table
 
@@ -963,6 +999,12 @@ run_ok_require_output_pattern "transform list includes lookup_ip_prefix_membersh
 
 run_ok_require_output_pattern "transform list includes lookup_asn_membership_local" '^lookup_asn_membership_local[[:space:]]' \
   pnpm --filter @security-workbench/cli start skills list --category transform --format tsv
+
+run_ok_require_output_pattern "reviewer list includes review_prefix_membership" '^review_prefix_membership[[:space:]]' \
+  pnpm --filter @security-workbench/cli start skills list --category reviewer --format tsv
+
+run_ok_require_output_pattern "reviewer list includes review_asn_membership" '^review_asn_membership[[:space:]]' \
+  pnpm --filter @security-workbench/cli start skills list --category reviewer --format tsv
 
 run_ok_require_output_pattern "parser list includes parse_mac_address_lists" '^parse_mac_address_lists[[:space:]]' \
   pnpm --filter @security-workbench/cli start skills list --category parser --format tsv
