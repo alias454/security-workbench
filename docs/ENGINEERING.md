@@ -152,6 +152,7 @@ Current:
 
 ```text
 official plugins wired directly by CLI
+plugin manifest schema contract exists in packages/schemas
 manifest loader not implemented
 plugin install/search/update not implemented
 third-party plugin execution not enabled
@@ -200,6 +201,23 @@ helpers needed by multiple domain plugins should be promoted, documented as shar
 ```
 
 Plugin installation is a trust decision. Manifest metadata is not a sandbox. Validation checks and future quality labels are signals, not proof that plugin code is safe.
+
+## Plugin manifest schema direction
+
+The shared plugin manifest schema contract lives in `packages/schemas`. It defines the stable shape for future first-party and external plugin manifests, including identity, package name, version, entrypoint declaration, trust tier, capability modes, permissions, exposure declaration, skills, optional workflows, docs, owned paths, and dependencies.
+
+The schema is not a loader. It does not discover packages, import code, verify entrypoints against files, enforce policy, or enable third-party execution. Those remain separate runtime and adapter tasks.
+
+Manifest validation should fail closed:
+
+```text
+invalid manifest -> plugin capabilities are unavailable
+missing required field -> plugin capabilities are unavailable
+unsupported capability mode -> plugin capabilities are unavailable
+invalid permissions/exposure declaration -> plugin capabilities are unavailable
+```
+
+Future official plugin manifests should use this schema before workspace discovery, profile support, install commands, or external plugin loading are added.
 
 ## Plugin enable/disable direction
 

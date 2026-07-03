@@ -29,6 +29,7 @@ network disabled by default
 persistence disabled by default
 external binaries refused
 skill permission metadata
+plugin manifest schema contract
 redaction enabled by default
 safe JSON parsing helpers
 local transform/parser/reviewer/scoring/output skills
@@ -371,7 +372,7 @@ workflow-level MCP tools before broad raw-skill tools
 Plugin gates:
 
 ```text
-plugin manifest schema
+official plugin manifests
 manifest validation tests
 permission/capability declarations
 entrypoint validation
