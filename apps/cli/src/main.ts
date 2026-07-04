@@ -25,6 +25,7 @@ import { formatSkillDescription } from "./describeFormat.js";
 import { formatSkillList } from "./listFormat.js";
 import { formatSkillRunResult } from "./runFormat.js";
 import { workflows } from "./workflows.js";
+import { formatWorkflowDescription } from "./workflowDescribeFormat.js";
 import { formatWorkflowList } from "./workflowListFormat.js";
 import { formatWorkflowRunResult } from "./workflowRunFormat.js";
 
@@ -209,6 +210,17 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
 
     if (command.kind === "workflows_list") {
       const output = formatWorkflowList(workflowRegistry.list(), command.options);
+
+      if (output.length > 0) {
+        console.log(output);
+      }
+
+      return 0;
+    }
+
+    if (command.kind === "workflows_describe") {
+      const workflow = workflowRegistry.get(command.workflowName);
+      const output = formatWorkflowDescription(workflow, command.options);
 
       if (output.length > 0) {
         console.log(output);

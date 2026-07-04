@@ -1,4 +1,5 @@
 import type { SkillCategory, SkillPermissions } from "./index.js";
+import type { DiscoveryMetadata } from "./discovery.js";
 import type { ExposureDefault, ToolSurface } from "./exposure.js";
 
 export const pluginManifestVersionValues = ["1"] as const;
@@ -49,12 +50,14 @@ export interface PluginManifestSkillDeclaration {
   readonly category: SkillCategory;
   readonly description: string;
   readonly entrypoint: string;
+  readonly discovery?: DiscoveryMetadata;
 }
 
 export interface PluginManifestWorkflowDeclaration {
   readonly name: string;
   readonly description: string;
   readonly entrypoint: string;
+  readonly discovery?: DiscoveryMetadata;
 }
 
 export interface PluginManifestExposureDeclaration {
@@ -183,6 +186,30 @@ function validateStringArrayField(
   }
 }
 
+
+function validateDiscoveryMetadata(errors: string[], value: unknown, path: string): void {
+  if (value === undefined) {
+    return;
+  }
+
+  if (!isRecord(value)) {
+    errors.push(`${path} must be an object when provided.`);
+    return;
+  }
+
+  for (const field of ["summary", "about"] as const) {
+    if (value[field] !== undefined && typeof value[field] !== "string") {
+      errors.push(`${path}.${field} must be a string when provided.`);
+    }
+  }
+
+  for (const field of ["use_cases", "limits"] as const) {
+    if (value[field] !== undefined && !isStringArray(value[field])) {
+      errors.push(`${path}.${field} must be an array of strings when provided.`);
+    }
+  }
+}
+
 function validatePermissions(errors: string[], value: unknown): void {
   if (!isRecord(value)) {
     errors.push("Plugin permissions must be an object.");
@@ -264,6 +291,8 @@ function validateSkillDeclarations(errors: string[], value: unknown): void {
     if (!isNonEmptyString(skill.entrypoint)) {
       errors.push(`${path}.entrypoint must be a non-empty string.`);
     }
+
+    validateDiscoveryMetadata(errors, skill.discovery, `${path}.discovery`);
   });
 }
 
@@ -295,6 +324,8 @@ function validateWorkflowDeclarations(errors: string[], value: unknown): void {
     if (!isNonEmptyString(workflow.entrypoint)) {
       errors.push(`${path}.entrypoint must be a non-empty string.`);
     }
+
+    validateDiscoveryMetadata(errors, workflow.discovery, `${path}.discovery`);
   });
 }
 

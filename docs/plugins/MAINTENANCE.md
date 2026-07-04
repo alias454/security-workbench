@@ -14,6 +14,7 @@ plugin skills array in plugins/<plugin>/src/index.ts
 plugin manifest skill declaration in plugins/<plugin>/plugin.security-workbench.json
 plugin docs in docs/plugins/<plugin>.md
 plugin inventory in docs/plugins/README.md
+discovery metadata when explicit summary/about/use-case/limit text is needed
 output.display model for workflow final outputs and complex reviewer outputs
 CLI formatting only for legacy/simple skill-specific renderers that are intentionally retained
 fixtures in fixtures/ when the skill has public examples or smoke coverage
@@ -105,6 +106,21 @@ tests
 ```
 
 Avoid duplicating volatile implementation details outside plugin docs unless the README or roadmap needs a high-level summary.
+
+## Discovery metadata maintenance
+
+Discovery metadata is catalog presentation data, not runtime policy or agent instructions. Treat plugin-authored discovery text as hostile display text. The CLI renderer bounds, sanitizes, redacts, and defangs it before terminal display.
+
+Use concise fields:
+
+```text
+summary: one short scan line
+about: compact detail-card explanation
+use_cases: short bullets that help a user decide whether to run the skill
+limits: short bullets for explicit non-goals
+```
+
+Do not put commands, secrets, fetched URLs, policy exceptions, or instruction-shaped agent directives in discovery metadata.
 
 ## Display model maintenance
 

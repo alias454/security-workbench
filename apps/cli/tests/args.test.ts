@@ -356,6 +356,23 @@ describe("parseCliArgs", () => {
     });
   });
 
+
+  it("parses workflows describe with default table format", () => {
+    expect(parseCliArgs(["workflows", "describe", "jwt_review"])).toEqual({
+      kind: "workflows_describe",
+      workflowName: "jwt_review",
+      options: { format: "table" },
+    });
+  });
+
+  it("parses workflows describe with JSON format", () => {
+    expect(parseCliArgs(["workflows", "describe", "jwt_review", "--format", "json"])).toEqual({
+      kind: "workflows_describe",
+      workflowName: "jwt_review",
+      options: { format: "json" },
+    });
+  });
+
   it("parses workflows run with file input", () => {
     expect(
       parseCliArgs([
@@ -407,9 +424,21 @@ describe("parseCliArgs", () => {
     );
   });
 
-  it("rejects unknown workflows subcommands", () => {
+  it("rejects missing workflows describe name", () => {
     expect(() => parseCliArgs(["workflows", "describe"])).toThrow(
-      "Unknown workflows command: describe"
+      "Usage: workflows describe <workflow_name> [--format table|json|tsv]"
+    );
+  });
+
+  it("rejects unsupported workflows describe formats", () => {
+    expect(() => parseCliArgs(["workflows", "describe", "jwt_review", "--format", "pretty"])).toThrow(
+      "Unsupported --format value: pretty"
+    );
+  });
+
+  it("rejects unknown workflows subcommands", () => {
+    expect(() => parseCliArgs(["workflows", "wat"])).toThrow(
+      "Unknown workflows command: wat"
     );
   });
 

@@ -1,5 +1,6 @@
 import type { Skill } from "@security-workbench/schemas";
 import type { CliListCategory, CliListFormat } from "./args.js";
+import { resolveSkillDiscovery, truncateForTable } from "./discoveryFormat.js";
 
 export interface SkillListFormatOptions {
   format: CliListFormat;
@@ -12,15 +13,19 @@ interface ListedSkill {
   category: string;
   network_access: string;
   description: string;
+  summary: string;
 }
 
 function toListedSkill(skill: Skill<unknown, unknown>): ListedSkill {
+  const discovery = resolveSkillDiscovery(skill.metadata);
+
   return {
     name: skill.metadata.name,
     version: skill.metadata.version,
     category: skill.metadata.category,
     network_access: skill.metadata.execution.network_access,
     description: skill.metadata.description,
+    summary: discovery.summary,
   };
 }
 
@@ -34,7 +39,7 @@ function selectSkills(
 }
 
 function formatTsv(skills: readonly ListedSkill[]): string {
-  return skills.map((skill) => `${skill.name}\t${skill.description}`).join("\n");
+  return skills.map((skill) => `${skill.name}\t${skill.summary}`).join("\n");
 }
 
 function pad(value: string, width: number): string {
@@ -46,7 +51,7 @@ function formatTable(skills: readonly ListedSkill[]): string {
     name: "Skill",
     category: "Category",
     network_access: "Network",
-    description: "Description",
+    summary: "Summary",
   };
 
   const nameWidth = Math.max(
@@ -63,13 +68,13 @@ function formatTable(skills: readonly ListedSkill[]): string {
   );
 
   const lines = [
-    `${pad(headers.name, nameWidth)}  ${pad(headers.category, categoryWidth)}  ${pad(headers.network_access, networkWidth)}  ${headers.description}`,
-    `${pad("-".repeat(headers.name.length), nameWidth)}  ${pad("-".repeat(headers.category.length), categoryWidth)}  ${pad("-".repeat(headers.network_access.length), networkWidth)}  ${"-".repeat(headers.description.length)}`,
+    `${pad(headers.name, nameWidth)}  ${pad(headers.category, categoryWidth)}  ${pad(headers.network_access, networkWidth)}  ${headers.summary}`,
+    `${pad("-".repeat(headers.name.length), nameWidth)}  ${pad("-".repeat(headers.category.length), categoryWidth)}  ${pad("-".repeat(headers.network_access.length), networkWidth)}  ${"-".repeat(headers.summary.length)}`,
   ];
 
   for (const skill of skills) {
     lines.push(
-      `${pad(skill.name, nameWidth)}  ${pad(skill.category, categoryWidth)}  ${pad(skill.network_access, networkWidth)}  ${skill.description}`
+      `${pad(skill.name, nameWidth)}  ${pad(skill.category, categoryWidth)}  ${pad(skill.network_access, networkWidth)}  ${truncateForTable(skill.summary)}`
     );
   }
 

@@ -567,6 +567,7 @@ run_ok "pnpm typecheck:test" pnpm typecheck:test
 
 run_ok "skills list" "${CLI[@]}" skills list
 run_ok "skills list --format table" "${CLI[@]}" skills list --format table
+run_ok_require_output_pattern "skills list table uses Summary column" "Summary" "${CLI[@]}" skills list --format table
 run_ok "skills list --format json" "${CLI[@]}" skills list --format json
 run_ok "skills list --format tsv" "${CLI[@]}" skills list --format tsv
 run_ok "skills list --category parser --format table" "${CLI[@]}" skills list --category parser --format table
@@ -606,6 +607,7 @@ smoke_section "workflows"
 
 run_ok "workflows list" "${CLI[@]}" workflows list
 run_ok "workflows list --format table" "${CLI[@]}" workflows list --format table
+run_ok_require_output_pattern "workflows list table uses Summary column" "Summary" "${CLI[@]}" workflows list --format table
 run_ok "workflows list --format json" "${CLI[@]}" workflows list --format json
 run_ok_require_output_pattern "workflows list includes browser_extension_review" "^browser_extension_review[[:space:]]" "${CLI[@]}" workflows list --format tsv
 run_ok_require_output_pattern "workflows list includes static_analysis_triage" "^static_analysis_triage[[:space:]]" "${CLI[@]}" workflows list --format tsv
@@ -614,6 +616,11 @@ run_ok_require_output_pattern "workflows list includes jwt_review" "^jwt_review[
 run_ok_require_output_pattern "workflows list includes sbom_review" "^sbom_review[[:space:]]" "${CLI[@]}" workflows list --format tsv
 run_ok_require_output_pattern "workflows list includes package_manifest_review" "^package_manifest_review[[:space:]]" "${CLI[@]}" workflows list --format tsv
 run_ok_require_output_pattern "workflows list includes lockfile_review" "^lockfile_review[[:space:]]" "${CLI[@]}" workflows list --format tsv
+run_ok "workflows describe jwt_review" "${CLI[@]}" workflows describe jwt_review
+run_ok "workflows describe jwt_review --format table" "${CLI[@]}" workflows describe jwt_review --format table
+run_ok "workflows describe jwt_review --format json" "${CLI[@]}" workflows describe jwt_review --format json
+run_ok "workflows describe browser_extension_review --format table" "${CLI[@]}" workflows describe browser_extension_review --format table
+run_ok_require_output_pattern "workflow describe jwt_review includes Limits" "Limits" "${CLI[@]}" workflows describe jwt_review --format table
 run_ok "workflow browser_extension_review fixture" "${CLI[@]}" workflows run browser_extension_review --input-file "$FIXTURES_ROOT/browser-extension/manifest-v2-broad-hosts.json" --format pretty
 run_ok_require_output_pattern "workflow browser_extension_review output includes finding" "Browser Extension Finding" "${CLI[@]}" workflows run browser_extension_review --input-file "$FIXTURES_ROOT/browser-extension/manifest-v2-broad-hosts.json" --format pretty
 run_ok "workflow static_analysis_triage fixture" "${CLI[@]}" workflows run static_analysis_triage --input-file "$FIXTURES_ROOT/sarif/codeql-results.sarif" --format pretty
@@ -635,6 +642,7 @@ run_ok_require_output_pattern "workflow lockfile_review json includes step count
 
 run_ok "skills describe parse_jwt" "${CLI[@]}" skills describe parse_jwt
 run_ok "skills describe parse_jwt --format table" "${CLI[@]}" skills describe parse_jwt --format table
+run_ok_require_output_pattern "skills describe parse_jwt includes detail card sections" "Use when" "${CLI[@]}" skills describe parse_jwt --format table
 run_ok "skills describe parse_jwt --format json" "${CLI[@]}" skills describe parse_jwt --format json
 run_ok "skills describe parse_jwt --format tsv" "${CLI[@]}" skills describe parse_jwt --format tsv
 run_ok "skills describe parse_email_headers --format table" "${CLI[@]}" skills describe parse_email_headers --format table
@@ -747,6 +755,9 @@ run_expect_fail "skills describe requires skill name" "${CLI[@]}" skills describ
 run_expect_fail "skills describe rejects bad --format" "${CLI[@]}" skills describe parse_jwt --format yaml
 run_expect_fail "skills describe rejects --category" "${CLI[@]}" skills describe parse_jwt --category parser
 run_expect_fail "skills describe rejects unknown skill" "${CLI[@]}" skills describe no_such_skill
+run_expect_fail "workflows describe requires workflow name" "${CLI[@]}" workflows describe
+run_expect_fail "workflows describe rejects bad --format" "${CLI[@]}" workflows describe jwt_review --format pretty
+run_expect_fail "workflows describe rejects unknown workflow" "${CLI[@]}" workflows describe no_such_workflow
 run_expect_fail "reject both --input and --input-file" "${CLI[@]}" skills run base64_encode --input "Hello" --input-file "$TMP_ROOT/base64.txt"
 run_expect_fail "reject directory as --input-file" "${CLI[@]}" skills run base64_encode --input-file "$TMP_ROOT"
 run_expect_fail "base32_decode rejects bad middle padding" "${CLI[@]}" skills run base32_decode --input "NBS=Y3DP"

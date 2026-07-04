@@ -30,6 +30,10 @@ export interface CliWorkflowsListOptions {
   format: CliListFormat;
 }
 
+export interface CliWorkflowsDescribeOptions {
+  format: CliListFormat;
+}
+
 export interface CliWorkflowsRunOptions {
   format: CliRunFormat;
   unsafe?: boolean;
@@ -53,6 +57,7 @@ export type CliCommand =
     }
   | { kind: "workflows_help" }
   | { kind: "workflows_list"; options: CliWorkflowsListOptions }
+  | { kind: "workflows_describe"; workflowName: string; options: CliWorkflowsDescribeOptions }
   | {
       kind: "workflows_run";
       workflowName: string;
@@ -68,6 +73,8 @@ const SKILLS_DESCRIBE_USAGE =
   "Usage: skills describe <skill_name> [--format table|json|tsv]";
 const WORKFLOWS_LIST_USAGE =
   "Usage: workflows list [--format table|json|tsv]";
+const WORKFLOWS_DESCRIBE_USAGE =
+  "Usage: workflows describe <workflow_name> [--format table|json|tsv]";
 const WORKFLOWS_RUN_USAGE =
   "Usage: workflows run <workflow_name> (--input <value> | --input-file <path>) [--format json|pretty] [--unsafe]";
 
@@ -300,6 +307,41 @@ function parseWorkflowsListArgs(argv: string[]): CliCommand {
   return { kind: "workflows_list", options: { format } };
 }
 
+
+function parseWorkflowsDescribeArgs(argv: string[]): CliCommand {
+  const workflowName = argv[2];
+
+  if (!workflowName || workflowName.startsWith("--")) {
+    throw new UsageError(WORKFLOWS_DESCRIBE_USAGE);
+  }
+
+  let format: CliListFormat = "table";
+  let seenFormat = false;
+
+  for (let index = 3; index < argv.length; index += 1) {
+    const token = argv[index];
+
+    if (token === "--format") {
+      if (seenFormat) {
+        throw new UsageError("Duplicate --format flag");
+      }
+
+      format = parseListFormat(requireFlagValue(argv, index, "--format"));
+      seenFormat = true;
+      index += 1;
+      continue;
+    }
+
+    if (token.startsWith("--")) {
+      throw new UsageError(`Unknown flag: ${token}`);
+    }
+
+    throw new UsageError(`${WORKFLOWS_DESCRIBE_USAGE}. Unexpected argument: ${token}`);
+  }
+
+  return { kind: "workflows_describe", workflowName, options: { format } };
+}
+
 function parseWorkflowsRunArgs(argv: string[]): CliCommand {
   const workflowName = argv[2];
 
@@ -455,6 +497,10 @@ export function parseCliArgs(argv: string[]): CliCommand {
 
     if (subcommand === "list") {
       return parseWorkflowsListArgs(argv);
+    }
+
+    if (subcommand === "describe") {
+      return parseWorkflowsDescribeArgs(argv);
     }
 
     if (subcommand === "run") {

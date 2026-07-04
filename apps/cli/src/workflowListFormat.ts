@@ -1,5 +1,6 @@
 import type { WorkflowDefinition } from "@security-workbench/schemas";
 import type { CliListFormat } from "./args.js";
+import { resolveWorkflowDiscovery, truncateForTable } from "./discoveryFormat.js";
 
 export interface WorkflowListFormatOptions {
   format: CliListFormat;
@@ -10,14 +11,18 @@ interface ListedWorkflow {
   version: string;
   steps: number;
   description: string;
+  summary: string;
 }
 
 function toListedWorkflow(workflow: WorkflowDefinition): ListedWorkflow {
+  const discovery = resolveWorkflowDiscovery(workflow);
+
   return {
     name: workflow.name,
     version: workflow.version,
     steps: workflow.steps.length,
     description: workflow.description,
+    summary: discovery.summary,
   };
 }
 
@@ -30,12 +35,12 @@ function formatTable(workflows: readonly ListedWorkflow[]): string {
     return "";
   }
 
-  const headers = ["Workflow", "Version", "Steps", "Description"] as const;
+  const headers = ["Workflow", "Version", "Steps", "Summary"] as const;
   const rows = workflows.map((workflow) => [
     workflow.name,
     workflow.version,
     String(workflow.steps),
-    workflow.description,
+    truncateForTable(workflow.summary),
   ] as const);
 
   const widths = headers.map((header, index) =>
@@ -64,6 +69,6 @@ export function formatWorkflowList(
   }
 
   return listed
-    .map((workflow) => `${workflow.name}\t${workflow.description}`)
+    .map((workflow) => `${workflow.name}\t${workflow.summary}`)
     .join("\n");
 }

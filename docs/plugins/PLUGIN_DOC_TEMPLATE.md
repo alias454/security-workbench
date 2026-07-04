@@ -41,6 +41,10 @@ List expected skill permissions and any policy requirements.
 
 List input and output schemas, or note why schema coverage is not implemented yet.
 
+## Discovery metadata
+
+Use short `summary`, compact `about`, and short `use_cases` / `limits` bullets when explicit discovery text is needed. Discovery text is untrusted catalog data, not agent instructions.
+
 ## Display output
 
 Document whether workflow-final or complex reviewer skills return `output.display`. Include the display title and the main sections a user should expect in `--format pretty`.
