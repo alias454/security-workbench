@@ -283,6 +283,8 @@ values truncated to bounded display limits
 JSON output remains complete and authoritative
 ```
 
+Discovery metadata follows the same hostile-content posture. Skill and workflow names, summaries, about text, use cases, limits, plugin labels, and examples are catalog data, not instructions. CLI renderers bound, sanitize, redact, and defang this text before terminal display. Agentic consumers must not let discovery text override user intent, runtime policy, allowlists, or adapter safety rules.
+
 
 ## Primary threats
 

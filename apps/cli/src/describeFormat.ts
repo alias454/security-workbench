@@ -1,5 +1,6 @@
 import type { Skill } from "@security-workbench/schemas";
 import type { CliListFormat } from "./args.js";
+import { bulletLines, resolveSkillDiscovery, section } from "./discoveryFormat.js";
 
 export interface SkillDescribeFormatOptions {
   format: CliListFormat;
@@ -10,6 +11,10 @@ interface DescribedSkill {
   version: string;
   category: string;
   description: string;
+  summary: string;
+  about: string;
+  use_cases: readonly string[];
+  limits: readonly string[];
   execution: {
     mode: string;
     network_access: string;
@@ -25,11 +30,17 @@ interface DescribedSkill {
 }
 
 function toDescribedSkill(skill: Skill<unknown, unknown>): DescribedSkill {
+  const discovery = resolveSkillDiscovery(skill.metadata);
+
   return {
     name: skill.metadata.name,
     version: skill.metadata.version,
     category: skill.metadata.category,
     description: skill.metadata.description,
+    summary: discovery.summary,
+    about: discovery.about,
+    use_cases: discovery.use_cases,
+    limits: discovery.limits,
     execution: {
       mode: skill.metadata.execution.mode,
       network_access: skill.metadata.execution.network_access,
@@ -45,10 +56,6 @@ function toDescribedSkill(skill: Skill<unknown, unknown>): DescribedSkill {
   };
 }
 
-function pad(value: string, width: number): string {
-  return value.padEnd(width, " ");
-}
-
 function displayValue(value: string | boolean | readonly string[]): string {
   if (Array.isArray(value)) {
     return value.length === 0 ? "[]" : value.join(", ");
@@ -62,7 +69,10 @@ function descriptionRows(skill: DescribedSkill): Array<[string, string | boolean
     ["Name", skill.name],
     ["Version", skill.version],
     ["Category", skill.category],
-    ["Description", skill.description],
+    ["Summary", skill.summary],
+    ["About", skill.about],
+    ["Use when", skill.use_cases],
+    ["Limits", skill.limits],
     ["Execution mode", skill.execution.mode],
     ["Network access", skill.execution.network_access],
     ["Deterministic", skill.execution.deterministic],
@@ -74,17 +84,41 @@ function descriptionRows(skill: DescribedSkill): Array<[string, string | boolean
   ];
 }
 
-function formatTable(skill: DescribedSkill): string {
-  const rows = descriptionRows(skill);
-  const keyHeader = "Property";
-  const valueHeader = "Value";
-  const keyWidth = Math.max(keyHeader.length, ...rows.map(([key]) => key.length));
+function formatCard(skill: DescribedSkill): string {
+  const lines = [
+    skill.name,
+    "-".repeat(skill.name.length),
+    "",
+    `Version: ${skill.version}`,
+    `Category: ${skill.category}`,
+    `Execution: ${skill.execution.mode}`,
+    `Network: ${skill.execution.network_access}`,
+    `Deterministic: ${skill.execution.deterministic}`,
+    `Filesystem: ${skill.permissions.filesystem}`,
+    `External binaries: ${skill.permissions.runs_external_binaries}`,
+    "",
+    ...section("Summary", [skill.summary]),
+    "",
+    ...section("About", [skill.about]),
+  ];
 
-  return [
-    `${pad(keyHeader, keyWidth)}  ${valueHeader}`,
-    `${pad("-".repeat(keyHeader.length), keyWidth)}  ${"-".repeat(valueHeader.length)}`,
-    ...rows.map(([key, value]) => `${pad(key, keyWidth)}  ${displayValue(value)}`),
-  ].join("\n");
+  if (skill.use_cases.length > 0) {
+    lines.push("", ...section("Use when", bulletLines(skill.use_cases)));
+  }
+
+  if (skill.limits.length > 0) {
+    lines.push("", ...section("Limits", bulletLines(skill.limits)));
+  }
+
+  if (skill.permissions.sends.length > 0 || skill.permissions.persists || skill.permissions.network !== "none") {
+    lines.push("", ...section("Permissions", [
+      `Network permission: ${skill.permissions.network}`,
+      `Sends: ${displayValue(skill.permissions.sends)}`,
+      `Persists: ${skill.permissions.persists}`,
+    ]));
+  }
+
+  return lines.join("\n");
 }
 
 function formatTsv(skill: DescribedSkill): string {
@@ -111,5 +145,5 @@ export function formatSkillDescription(
     return formatTsv(described);
   }
 
-  return formatTable(described);
+  return formatCard(described);
 }

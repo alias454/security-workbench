@@ -1,4 +1,5 @@
 import type { SkillExposurePolicy } from "./exposure.js";
+import type { DiscoveryMetadata } from "./discovery.js";
 export const skillCategoryValues = [
   "transform",
   "parser",
@@ -48,6 +49,7 @@ export interface SkillMetadata {
   execution: SkillExecution;
   permissions?: SkillPermissions;
   exposure?: SkillExposurePolicy;
+  discovery?: DiscoveryMetadata;
 }
 
 export interface Skill<Input = unknown, Output = unknown> {
@@ -98,3 +100,4 @@ export * from "./exposure.js";
 export * from "./workflow.js";
 export * from "./pluginManifest.js";
 export * from "./display.js";
+export * from "./discovery.js";

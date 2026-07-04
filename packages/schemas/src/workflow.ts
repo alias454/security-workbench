@@ -1,3 +1,5 @@
+import type { DiscoveryMetadata } from "./discovery.js";
+
 export type WorkflowStepInputRef = "initial" | string;
 
 export interface WorkflowStep {
@@ -6,11 +8,17 @@ export interface WorkflowStep {
   readonly input_from?: WorkflowStepInputRef;
 }
 
+export interface WorkflowDiscoveryMetadata extends DiscoveryMetadata {
+  readonly inputs?: readonly string[];
+  readonly output?: string;
+}
+
 export interface WorkflowDefinition {
   readonly name: string;
   readonly version: string;
   readonly description: string;
   readonly steps: readonly WorkflowStep[];
+  readonly discovery?: WorkflowDiscoveryMetadata;
 }
 
 export interface WorkflowValidationOptions {
@@ -65,6 +73,48 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+function isStringArray(value: unknown): value is readonly string[] {
+  return Array.isArray(value) && value.every((entry) => typeof entry === "string");
+}
+
+function validateDiscoveryMetadata(
+  errors: string[],
+  value: unknown,
+  path: string,
+  options: { workflow?: boolean } = {},
+): void {
+  if (value === undefined) {
+    return;
+  }
+
+  if (!isRecord(value)) {
+    errors.push(`${path} must be an object when provided.`);
+    return;
+  }
+
+  for (const field of ["summary", "about"] as const) {
+    if (value[field] !== undefined && typeof value[field] !== "string") {
+      errors.push(`${path}.${field} must be a string when provided.`);
+    }
+  }
+
+  for (const field of ["use_cases", "limits"] as const) {
+    if (value[field] !== undefined && !isStringArray(value[field])) {
+      errors.push(`${path}.${field} must be an array of strings when provided.`);
+    }
+  }
+
+  if (options.workflow) {
+    if (value.inputs !== undefined && !isStringArray(value.inputs)) {
+      errors.push(`${path}.inputs must be an array of strings when provided.`);
+    }
+
+    if (value.output !== undefined && typeof value.output !== "string") {
+      errors.push(`${path}.output must be a string when provided.`);
+    }
+  }
+}
+
 function formatWorkflowName(value: unknown): string {
   return isNonEmptyString(value) ? value : "<unknown>";
 }
@@ -95,6 +145,8 @@ export function validateWorkflowDefinition(
   if (!isNonEmptyString(workflow.description)) {
     errors.push(`Workflow '${workflowName}' description must be a non-empty string.`);
   }
+
+  validateDiscoveryMetadata(errors, workflow.discovery, `Workflow '${workflowName}' discovery`, { workflow: true });
 
   if (!Array.isArray(workflow.steps)) {
     errors.push(`Workflow '${workflowName}' steps must be a non-empty array.`);

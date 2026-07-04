@@ -68,3 +68,34 @@ describe("parseCliArgs skills describe", () => {
     ).toThrow("Unexpected argument: extra");
   });
 });
+
+
+describe("parseCliArgs workflows describe", () => {
+  it("parses workflows describe with default table format", () => {
+    expect(parseCliArgs(["workflows", "describe", "jwt_review"])).toEqual({
+      kind: "workflows_describe",
+      workflowName: "jwt_review",
+      options: { format: "table" },
+    });
+  });
+
+  it("parses workflows describe with JSON format", () => {
+    expect(parseCliArgs(["workflows", "describe", "jwt_review", "--format", "json"])).toEqual({
+      kind: "workflows_describe",
+      workflowName: "jwt_review",
+      options: { format: "json" },
+    });
+  });
+
+  it("rejects missing workflow name", () => {
+    expect(() => parseCliArgs(["workflows", "describe"])).toThrow(
+      "Usage: workflows describe <workflow_name> [--format table|json|tsv]"
+    );
+  });
+
+  it("rejects unexpected workflow describe positionals", () => {
+    expect(() =>
+      parseCliArgs(["workflows", "describe", "jwt_review", "extra"])
+    ).toThrow("Unexpected argument: extra");
+  });
+});
