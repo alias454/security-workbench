@@ -27,28 +27,8 @@ interface DisplayOptions {
   unsafe: boolean;
 }
 
-const EMAIL_PATTERN = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
-const IPV4_PATTERN = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
-const DOMAIN_PATTERN = /\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}\b/gi;
-
 function formatJson(result: FormattableSkillRunResult): string {
   return JSON.stringify(result, null, 2);
-}
-
-function replaceDots(value: string): string {
-  return value.replace(/\./g, "[.]");
-}
-
-function defangIocLikeText(value: string): string {
-  let output = value
-    .replace(/\bhttps:\/\//gi, "hxxps://")
-    .replace(/\bhttp:\/\//gi, "hxxp://");
-
-  output = output.replace(EMAIL_PATTERN, (match) => replaceDots(match.replace("@", "[@]")));
-  output = output.replace(IPV4_PATTERN, (match) => replaceDots(match));
-  output = output.replace(DOMAIN_PATTERN, (match) => replaceDots(match));
-
-  return output;
 }
 
 function displayString(value: string, options: DisplayOptions): string {
@@ -1126,46 +1106,6 @@ function renderBrowserExtensionRiskScore(
 }
 
 
-function renderBrowserExtensionFinding(
-  record: Record<string, unknown>,
-  options: DisplayOptions
-): string[] | undefined {
-  const artifact = recordValue(record, "artifact");
-  const observed = recordValue(record, "observed");
-  const finding = recordValue(record, "finding");
-  if (!observed || !finding) {
-    return undefined;
-  }
-
-  const markdown = typeof record.markdown === "string" ? record.markdown : "";
-  const observedBehavior = stringArray(finding, "observed_behavior");
-  const inferredRisk = stringArray(finding, "inferred_risk");
-  const mitigations = stringArray(finding, "mitigations");
-  const openQuestions = stringArray(finding, "open_questions");
-
-  return section("Browser Extension Finding", [
-    `Name: ${displayString(String(artifact?.name ?? "unknown"), options)}`,
-    `Version: ${String(artifact?.version ?? "unknown")}`,
-    `Manifest version: ${String(artifact?.manifest_version ?? "unknown")}`,
-    `Finding ID: ${String(finding.id ?? "unknown")}`,
-    `Status: ${String(finding.status ?? "unknown")}`,
-    `Score: ${String(observed.score ?? "unknown")}/${String(observed.max_score ?? "unknown")}`,
-    `Review attention: ${String(observed.review_attention_level ?? "unknown")}`,
-    `Risk level: ${String(observed.risk_level ?? "unknown")}`,
-    `Confidence: ${String(observed.confidence ?? "unknown")}`,
-    `Finding template: ${String(observed.finding_template ?? "unknown")}`,
-    `Evidence refs: ${numberValue(observed, "evidence_ref_count") ?? 0}`,
-    `Signal refs: ${numberValue(observed, "signal_ref_count") ?? 0}`,
-    `Markdown lines: ${numberValue(observed, "markdown_line_count") ?? (markdown.length > 0 ? markdown.split("\n").length : 0)}`,
-    "",
-    "Summary",
-    displayString(String(finding.summary ?? ""), options),
-    ...namedList("Observed behavior", observedBehavior, options),
-    ...namedList("Inferred risk", inferredRisk, options),
-    ...namedList("Recommended review actions", mitigations, options),
-    ...namedList("Open questions", openQuestions, options),
-  ]);
-}
 
 function renderBrowserExtensionManifest(
   record: Record<string, unknown>,
@@ -1523,8 +1463,6 @@ function renderSkillAwareOutput(
       return renderBrowserExtensionPermissionReview(record, options);
     case "score_browser_extension_risk":
       return renderBrowserExtensionRiskScore(record, options);
-    case "generate_browser_extension_finding":
-      return renderBrowserExtensionFinding(record, options);
     case "parse_dockerfile":
       return renderDockerfile(record, options);
     case "parse_github_actions_workflow":

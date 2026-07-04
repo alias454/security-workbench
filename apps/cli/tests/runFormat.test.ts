@@ -501,6 +501,25 @@ describe("formatSkillRunResult", () => {
           markdown: "# Browser extension permission review: Fixture Extension",
           limitations: ["Finding is generated from scored review output only."],
           warnings: [],
+          display: {
+            version: 1,
+            title: "Browser Extension Finding",
+            summary: [
+              { label: "Finding ID", value: "finding_browser_extension_permission_review" },
+              { label: "Score", value: "56/100" },
+              { label: "Review attention", value: "high" },
+            ],
+            sections: [
+              {
+                title: "Observed behavior (1)",
+                bullets: ["Reviewer produced 4 permission or exposure signal(s)."],
+              },
+              {
+                title: "Recommended review actions (1)",
+                bullets: ["Validate that declared permissions are required."],
+              },
+            ],
+          },
         },
       }),
       { format: "pretty" }

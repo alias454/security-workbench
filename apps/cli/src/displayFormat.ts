@@ -81,6 +81,10 @@ const DEFAULT_LIMITS = {
   maxRenderedChars: 30_000,
 } as const;
 
+const STRUCTURED_SECTION_KEYS = ["artifact", "observed"] as const;
+const STRUCTURED_LIST_KEYS = ["signals", "evidence", "limitations", "warnings", "errors", "summary"] as const;
+const NESTED_LIST_SECTION_KEYS = new Set<string>(["limitations", "warnings", "errors"]);
+
 const DISPLAY_SOURCE_VALUES: readonly DisplaySource[] = ["runtime", "plugin", "artifact", "derived"];
 const DISPLAY_TRUST_VALUES: readonly DisplayTrust[] = [
   "trusted_runtime",
@@ -109,9 +113,6 @@ const PASSWORD_FIELD_PATTERN = /\b(password|passwd|pwd|api[_-]?key|secret|token)
 const URL_CREDENTIAL_PATTERN = /\b([a-z][a-z0-9+.-]*:\/\/)([^\s/@:]+):([^\s/@]+)@/gi;
 const PRIVATE_KEY_PATTERN = /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g;
 
-const STRUCTURED_SECTION_KEYS = ["artifact", "observed", "risk", "finding"] as const;
-const STRUCTURED_LIST_KEYS = ["signals", "evidence", "limitations", "warnings", "errors", "summary"] as const;
-const NESTED_LIST_SECTION_KEYS = new Set<string>(["limitations", "warnings", "errors"]);
 
 function resolvedLimits(options: DisplayRenderOptions): Required<DisplayRenderOptions> {
   return {
@@ -746,28 +747,6 @@ function renderObjectSectionBody(value: Record<string, unknown>, options: Displa
   return lines;
 }
 
-function renderObjectSection(title: string, value: Record<string, unknown>, options: DisplayRenderOptions): string[] {
-  return section(title, renderObjectSectionBody(value, options));
-}
-
-export function renderFlatKeyValueOutput(output: unknown, options: DisplayRenderOptions = {}): string[] | undefined {
-  const value = withoutDisplay(output);
-  if (!isRecord(value)) {
-    return undefined;
-  }
-
-  const entries = objectEntriesWithoutDisplay(value);
-  if (entries.length === 0) {
-    return undefined;
-  }
-
-  if (!entries.every(([, entry]) => primitiveDisplayValue(entry) !== undefined)) {
-    return undefined;
-  }
-
-  return entries.map(([key, entry]) => `${titleCaseKey(key)}: ${summarizeValue(entry, options)}`);
-}
-
 function appendSection(lines: string[], title: string, body: readonly string[]): void {
   if (body.length === 0) {
     return;
@@ -837,6 +816,24 @@ function renderCommonStructuredOutput(output: unknown, options: DisplayRenderOpt
   }
 
   return lines.length > 0 ? lines : undefined;
+}
+
+export function renderFlatKeyValueOutput(output: unknown, options: DisplayRenderOptions = {}): string[] | undefined {
+  const value = withoutDisplay(output);
+  if (!isRecord(value)) {
+    return undefined;
+  }
+
+  const entries = objectEntriesWithoutDisplay(value);
+  if (entries.length === 0) {
+    return undefined;
+  }
+
+  if (!entries.every(([, entry]) => primitiveDisplayValue(entry) !== undefined)) {
+    return undefined;
+  }
+
+  return entries.map(([key, entry]) => `${titleCaseKey(key)}: ${summarizeValue(entry, options)}`);
 }
 
 function safeJson(value: unknown, options: DisplayRenderOptions, seen = new WeakSet<object>()): unknown {
