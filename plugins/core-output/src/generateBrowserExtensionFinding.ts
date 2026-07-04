@@ -1,4 +1,4 @@
-import type { ConfidenceLevel, FindingRecord, RiskAssessment, Skill } from "@security-workbench/schemas";
+import type { ConfidenceLevel, DisplayModel, DisplaySection, FindingRecord, RiskAssessment, Skill } from "@security-workbench/schemas";
 import { localOnlyPermissions } from "./localOnlyPermissions.js";
 
 type OutputRecord = Record<string, unknown>;
@@ -62,7 +62,10 @@ export type BrowserExtensionFindingOutput = {
   markdown: string;
   limitations: string[];
   warnings: string[];
+  display: DisplayModel;
 };
+
+type BrowserExtensionFindingOutputData = Omit<BrowserExtensionFindingOutput, "display">;
 
 function isRecord(value: unknown): value is OutputRecord {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -266,6 +269,85 @@ function renderMarkdown(input: {
   return lines.join("\n");
 }
 
+function browserExtensionFindingDisplay(output: BrowserExtensionFindingOutputData): DisplayModel {
+  const finding = output.finding;
+  const sections: DisplaySection[] = [
+    {
+      title: "Extension",
+      trust: "artifact_derived",
+      rows: [
+        { label: "Name", value: output.artifact.name },
+        { label: "Version", value: output.artifact.version },
+        { label: "Manifest version", value: output.artifact.manifest_version },
+      ],
+    },
+    {
+      title: "Finding",
+      trust: "plugin_generated",
+      rows: [
+        { label: "ID", value: finding.id },
+        { label: "Status", value: finding.status ?? null },
+        { label: "Summary", value: finding.summary },
+        { label: "Risk level", value: finding.risk?.level ?? null },
+        { label: "Confidence", value: finding.confidence ?? null },
+      ],
+    },
+    {
+      title: "Observed Behavior",
+      trust: "plugin_generated",
+      bullets: finding.observed_behavior ?? [],
+    },
+    {
+      title: "Inferred Risk",
+      trust: "plugin_generated",
+      bullets: finding.inferred_risk ?? [],
+    },
+    {
+      title: "Recommended Review Actions",
+      trust: "plugin_generated",
+      bullets: finding.mitigations ?? [],
+    },
+    {
+      title: "Open Questions",
+      trust: "plugin_generated",
+      bullets: finding.open_questions ?? [],
+    },
+    {
+      title: "Detection Opportunities",
+      trust: "plugin_generated",
+      bullets: finding.detection_opportunities ?? [],
+    },
+    {
+      title: "Limitations",
+      trust: "plugin_generated",
+      bullets: [...output.limitations],
+    },
+  ];
+
+  if (output.warnings.length > 0) {
+    sections.push({
+      title: "Warnings",
+      trust: "plugin_generated",
+      bullets: [...output.warnings],
+    });
+  }
+
+  return {
+    version: 1,
+    title: "Browser Extension Finding",
+    summary: [
+      { label: "Score", value: output.observed.score === null || output.observed.max_score === null ? null : `${String(output.observed.score)}/${String(output.observed.max_score)}` },
+      { label: "Review attention", value: output.observed.review_attention_level },
+      { label: "Risk level", value: output.observed.risk_level },
+      { label: "Confidence", value: output.observed.confidence },
+      { label: "Contributions", value: output.observed.contribution_count },
+      { label: "Evidence refs", value: output.observed.evidence_ref_count },
+      { label: "Signal refs", value: output.observed.signal_ref_count },
+    ],
+    sections,
+  };
+}
+
 export function generateBrowserExtensionFinding(input: unknown): BrowserExtensionFindingOutput {
   const scoreOutput = unwrapInput(input);
   const observed = scoreOutput.observed;
@@ -331,7 +413,7 @@ export function generateBrowserExtensionFinding(input: unknown): BrowserExtensio
     limitations,
   });
 
-  return {
+  const output: BrowserExtensionFindingOutputData = {
     artifact: {
       id: "artifact_browser_extension_finding",
       type: "browser_extension_finding",
@@ -362,6 +444,11 @@ export function generateBrowserExtensionFinding(input: unknown): BrowserExtensio
     markdown,
     limitations,
     warnings: [...(scoreOutput.warnings ?? [])],
+  };
+
+  return {
+    ...output,
+    display: browserExtensionFindingDisplay(output),
   };
 }
 

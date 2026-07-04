@@ -1,4 +1,4 @@
-import type { EvidenceRecord, JsonObject, JsonValue, SignalRecord, Skill } from "@security-workbench/schemas";
+import type { DisplayModel, DisplaySection, EvidenceRecord, JsonObject, JsonValue, SignalRecord, Skill } from "@security-workbench/schemas";
 import { localOnlyPermissions } from "./localOnlyPermissions.js";
 
 type ReviewRecord = Record<string, unknown>;
@@ -48,7 +48,10 @@ export interface CertificateReviewOutput {
   readonly evidence: readonly EvidenceRecord[];
   readonly signals: readonly SignalRecord[];
   readonly warnings: readonly string[];
+  readonly display: DisplayModel;
 }
+
+type CertificateReviewOutputData = Omit<CertificateReviewOutput, "display">;
 
 interface ParsedPemCertificateForReview {
   readonly artifact: {
@@ -271,6 +274,94 @@ function certificateLabel(certificate: CertificateReviewCertificateObservation):
   return `certificate ${String(certificate.certificate_index)}`;
 }
 
+function signalBullet(signal: SignalRecord): string {
+  return `${signal.severity}: ${signal.type} — ${signal.summary}`;
+}
+
+function evidenceBullet(evidence: EvidenceRecord): string {
+  const description = typeof evidence.description === "string" && evidence.description.length > 0 ? ` — ${evidence.description}` : "";
+  return `${evidence.id}: ${evidence.type}${description}`;
+}
+
+function certificateDisplayRef(certificate: CertificateReviewCertificateObservation): string {
+  return certificateLabel(certificate);
+}
+
+function certificateReviewDisplay(output: CertificateReviewOutputData): DisplayModel {
+  const observed = output.observed;
+  const sections: DisplaySection[] = [];
+
+  if (output.signals.length > 0) {
+    sections.push({
+      title: "Signals",
+      trust: "plugin_generated",
+      bullets: output.signals.map(signalBullet),
+    });
+  }
+
+  if (observed.certificates.length > 0) {
+    sections.push({
+      title: "Certificate Inventory",
+      trust: "artifact_derived",
+      table: {
+        columns: ["Certificate", "Issuer", "CA", "SANs", "Key", "Validity days"],
+        rows: observed.certificates.map((certificate) => [
+          certificateDisplayRef(certificate),
+          certificate.issuer,
+          certificate.ca,
+          certificate.subject_alt_name_count,
+          certificate.public_key_type === null
+            ? null
+            : `${certificate.public_key_type}${certificate.public_key_size_bits === null ? "" : ` ${String(certificate.public_key_size_bits)}`}`,
+          certificate.validity_window_days,
+        ]),
+      },
+    });
+  }
+
+  if (output.evidence.length > 0) {
+    sections.push({
+      title: "Evidence",
+      trust: "plugin_generated",
+      bullets: output.evidence.map(evidenceBullet),
+    });
+  }
+
+  if (observed.limitations.length > 0) {
+    sections.push({
+      title: "Limitations",
+      trust: "plugin_generated",
+      bullets: [...observed.limitations],
+    });
+  }
+
+  if (output.warnings.length > 0) {
+    sections.push({
+      title: "Warnings",
+      trust: "plugin_generated",
+      bullets: [...output.warnings],
+    });
+  }
+
+  return {
+    version: 1,
+    title: "Certificate Review",
+    summary: [
+      { label: "Reviewed certificates", value: observed.reviewed_certificate_count },
+      { label: "Valid certificates", value: observed.valid_certificate_count },
+      { label: "Invalid PEM blocks", value: observed.invalid_certificate_block_count },
+      { label: "CA certificates", value: observed.ca_certificate_count },
+      { label: "Self-issued certificates", value: observed.self_issued_certificate_count },
+      { label: "Missing subjectAltName", value: observed.missing_subject_alt_name_count },
+      { label: "Weak public keys", value: observed.weak_public_key_count },
+      { label: "Long validity windows", value: observed.long_validity_window_count },
+      { label: "Signals", value: observed.signal_count },
+      { label: "Evidence", value: observed.evidence_count },
+    ],
+    sections,
+  };
+}
+
 function addCertificateSignals(
   certificates: readonly CertificateReviewCertificateObservation[],
   addEvidence: (type: string, path: string, value: unknown, description: string) => string,
@@ -461,7 +552,7 @@ export function reviewCertificate(input: unknown): CertificateReviewOutput {
   const weakPublicKeyCount = certificates.filter(isWeakPublicKey).length;
   const longValidityWindowCount = certificates.filter(hasLongValidityWindow).length;
 
-  return {
+  const output: CertificateReviewOutputData = {
     artifact: {
       id: "artifact_certificate_review",
       type: "certificate_review",
@@ -496,6 +587,11 @@ export function reviewCertificate(input: unknown): CertificateReviewOutput {
     evidence,
     signals,
     warnings,
+  };
+
+  return {
+    ...output,
+    display: certificateReviewDisplay(output),
   };
 }
 

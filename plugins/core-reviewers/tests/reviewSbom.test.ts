@@ -104,6 +104,10 @@ describe("review_sbom", () => {
     ]);
     expect(output.signals.every((signal) => signal.evidence_refs.length > 0)).toBe(true);
     expect(output.observed.limitations).toContain("Does not perform network lookups or external enrichment.");
+    expect(output.display.title).toBe("SBOM Review");
+    expect(output.display.summary?.some((row) => row.label === "Reviewed components" && row.value === 3)).toBe(true);
+    expect(output.display.sections?.some((section) => section.title === "Inventory Quality")).toBe(true);
+    expect(output.display.sections?.some((section) => section.title === "Component Inventory")).toBe(true);
   });
 
   it("accepts a JSON run result from parse_sbom", () => {
