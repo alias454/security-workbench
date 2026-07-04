@@ -267,6 +267,23 @@ embedded credentials
 
 Markdown/HTML/Web exports must escape rendered content and avoid making refanged URLs clickable by default.
 
+Pretty output uses the shared display model renderer when `output.display` is present. The display model is a declarative presentation contract, not executable rendering logic. The CLI validates the model and applies safe terminal rendering controls.
+
+Display model rules:
+
+```text
+versioned schema only
+rows, bullets, and bounded tables only
+no callbacks, templates, dynamic imports, raw HTML, clickable links, file reads, network fetches, or shell commands
+artifact-derived text treated as hostile display content
+terminal control sequences stripped
+obvious secrets redacted
+IOC-like values defanged by default
+values truncated to bounded display limits
+JSON output remains complete and authoritative
+```
+
+
 ## Primary threats
 
 ### Malicious or overbroad plugin

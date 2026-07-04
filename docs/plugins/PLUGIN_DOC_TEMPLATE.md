@@ -41,6 +41,18 @@ List expected skill permissions and any policy requirements.
 
 List input and output schemas, or note why schema coverage is not implemented yet.
 
+## Display output
+
+Document whether workflow-final or complex reviewer skills return `output.display`. Include the display title and the main sections a user should expect in `--format pretty`.
+
+```text
+workflow final outputs provide output.display: yes/no/not applicable
+complex reviewer outputs provide output.display: yes/no/not applicable
+legacy CLI renderer retained: yes/no/not applicable
+```
+
+Display models should be declarative rows, bullets, and tables. They must not contain executable rendering instructions, raw HTML, callbacks, files to read, URLs to fetch, or shell commands. Artifact-derived text should be marked with source/trust/treatment where useful.
+
 ## Privacy and exposure
 
 Document network behavior, external sends, persistence, future API/web/MCP exposure intent, and any redaction behavior.

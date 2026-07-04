@@ -40,6 +40,7 @@ runtime policy enforcement
 safe bounded --input-file handling
 runtime redaction helpers
 shared safe pretty-output rendering
+first-party workflow display models
 fixture-backed smoke script
 ```
 
@@ -171,9 +172,32 @@ Security Workbench supports both machine-readable and human-readable output.
 --format pretty  bounded human-readable view for CLI review and manual QA
 ```
 
-Pretty output is rendered through a shared output-view path. Skills and workflows may expose structured domain output, optional display models, or existing legacy renderers; the CLI normalizes those into readable sections instead of dumping large raw JSON objects whenever a safer view is available.
+JSON output is the authoritative contract for automation, chaining, tests, and future API/web/MCP adapters. It preserves the complete run envelope, runtime metadata, skill output, warnings, and errors.
 
-Display content is treated as untrusted presentation data. The renderer does not execute commands, read files, fetch URLs, expand templates, import callbacks, render raw HTML, or create clickable links. Rendered strings are bounded, sanitized, redacted, and defanged before they are written to the terminal.
+Pretty output is presentation only. It is rendered through the shared output-view path in this order:
+
+```text
+1. plugin-provided output.display model
+2. existing skill-specific CLI renderer for retained legacy/simple skills
+3. flat key/value fallback for simple primitive outputs
+4. sanitized compact JSON fallback
+```
+
+Registered workflow final outputs should provide authored `output.display` models so humans do not have to read raw nested JSON. The current registered workflows are covered by first-party display models:
+
+```text
+browser_extension_review     -> generate_browser_extension_finding
+static_analysis_triage       -> generate_static_analysis_triage_summary
+certificate_review           -> review_certificate
+jwt_review                   -> review_jwt
+sbom_review                  -> review_sbom
+package_manifest_review      -> review_package
+lockfile_review              -> review_package
+```
+
+Display models are declarative presentation data. Plugins return rows, bullet sections, and bounded tables; the CLI validates and renders them safely. Display content is treated as untrusted. The renderer does not execute commands, read files, fetch URLs, expand templates, import callbacks, render raw HTML, or create clickable links. Rendered strings are bounded, sanitized, redacted, and defanged before they are written to the terminal.
+
+For plugin author guidance, see `docs/plugins/README.md` and `docs/plugins/MAINTENANCE.md`.
 
 ## Current completed chains
 
@@ -212,7 +236,11 @@ parse_package_json
 
 parse_lockfiles
   → review_package
+```
 
+Additional local chain examples are available as individual skill runs:
+
+```text
 lookup_ip_prefix_membership_local
   → review_prefix_membership
 
