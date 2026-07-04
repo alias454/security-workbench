@@ -817,11 +817,11 @@ run_ok "fixture parse_sarif minimal" "${CLI[@]}" skills run parse_sarif --input-
 run_ok_require_output_pattern "parse_sarif pretty output includes result levels" 'Result levels \(2\)' "${CLI[@]}" skills run parse_sarif --input-file "$FIXTURES_ROOT/sarif/codeql-results.sarif" --format pretty
 run_ok_require_output_pattern "parse_sarif pretty output includes location refs" 'src/app\[.\]ts:42' "${CLI[@]}" skills run parse_sarif --input-file "$FIXTURES_ROOT/sarif/codeql-results.sarif" --format pretty
 run_ok "fixture parse_semgrep_json results" "${CLI[@]}" skills run parse_semgrep_json --input-file "$FIXTURES_ROOT/scanners/semgrep-results.json" --format pretty
-run_ok_require_output_pattern "parse_semgrep_json pretty output includes result count" '"result_count": 2' "${CLI[@]}" skills run parse_semgrep_json --input-file "$FIXTURES_ROOT/scanners/semgrep-results.json" --format pretty
+run_ok_require_output_pattern "parse_semgrep_json pretty output includes result count" 'Result count: 2' "${CLI[@]}" skills run parse_semgrep_json --input-file "$FIXTURES_ROOT/scanners/semgrep-results.json" --format pretty
 run_ok "fixture parse_checkov_json results" "${CLI[@]}" skills run parse_checkov_json --input-file "$FIXTURES_ROOT/scanners/checkov-results.json" --format pretty
-run_ok_require_output_pattern "parse_checkov_json pretty output includes failed count" '"failed_count": 1' "${CLI[@]}" skills run parse_checkov_json --input-file "$FIXTURES_ROOT/scanners/checkov-results.json" --format pretty
+run_ok_require_output_pattern "parse_checkov_json pretty output includes failed count" 'Failed count: 1' "${CLI[@]}" skills run parse_checkov_json --input-file "$FIXTURES_ROOT/scanners/checkov-results.json" --format pretty
 run_ok "fixture parse_grype_json results" "${CLI[@]}" skills run parse_grype_json --input-file "$FIXTURES_ROOT/scanners/grype-results.json" --format pretty
-run_ok_require_output_pattern "parse_grype_json pretty output includes match count" '"match_count": 1' "${CLI[@]}" skills run parse_grype_json --input-file "$FIXTURES_ROOT/scanners/grype-results.json" --format pretty
+run_ok_require_output_pattern "parse_grype_json pretty output includes match count" 'Match count: 1' "${CLI[@]}" skills run parse_grype_json --input-file "$FIXTURES_ROOT/scanners/grype-results.json" --format pretty
 
 SCANNER_NORMALIZE_INPUT="$TMP_ROOT/semgrep.parsed.json"
 SCANNER_DEDUPE_INPUT="$TMP_ROOT/semgrep.normalized.json"
@@ -843,12 +843,12 @@ SCRIPT
 chmod +x "$SCANNER_DEDUPE_SCRIPT"
 
 run_ok "fixture normalize/dedupe scanner results" "$SCANNER_DEDUPE_SCRIPT"
-run_ok_require_output_pattern "normalize_scanner_results pretty output includes normalized count" '"normalized_result_count": 2' "$SCANNER_DEDUPE_SCRIPT"
-run_ok_require_output_pattern "dedupe_scanner_results pretty output includes unique count" '"unique_result_count": 2' "$SCANNER_DEDUPE_SCRIPT"
-run_ok_require_output_pattern "scanner_summary pretty output includes summarized count" '"summarized_result_count": 2' "$SCANNER_DEDUPE_SCRIPT"
-run_ok_require_output_pattern "merge_scanner_results pretty output includes merged count" '"merged_result_count": 2' "$SCANNER_DEDUPE_SCRIPT"
+run_ok_require_output_pattern "normalize_scanner_results pretty output includes normalized count" 'Normalized result count: 2' "$SCANNER_DEDUPE_SCRIPT"
+run_ok_require_output_pattern "dedupe_scanner_results pretty output includes unique count" 'Unique result count: 2' "$SCANNER_DEDUPE_SCRIPT"
+run_ok_require_output_pattern "scanner_summary pretty output includes summarized count" 'Summarized result count: 2' "$SCANNER_DEDUPE_SCRIPT"
+run_ok_require_output_pattern "merge_scanner_results pretty output includes merged count" 'Merged result count: 2' "$SCANNER_DEDUPE_SCRIPT"
 run_ok "fixture parse_pem_certificate example cert" "${CLI[@]}" skills run parse_pem_certificate --input-file "$FIXTURES_ROOT/certificates/example-cert.pem" --format pretty
-run_ok_require_output_pattern "parse_pem_certificate pretty output includes certificate count" '"valid_certificate_count": 1' "${CLI[@]}" skills run parse_pem_certificate --input-file "$FIXTURES_ROOT/certificates/example-cert.pem" --format pretty
+run_ok_require_output_pattern "parse_pem_certificate pretty output includes certificate count" 'Valid certificate count: 1' "${CLI[@]}" skills run parse_pem_certificate --input-file "$FIXTURES_ROOT/certificates/example-cert.pem" --format pretty
 
 run_ok "skills describe review_certificate --format table" "${CLI[@]}" skills describe review_certificate --format table
 run_ok_require_output_pattern "reviewer list includes review_certificate" '^review_certificate[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
@@ -906,15 +906,15 @@ SCRIPT
 chmod +x "$SBOM_REVIEW_SCRIPT"
 
 run_ok "fixture parse_sbom CycloneDX" "${CLI[@]}" skills run parse_sbom --input-file "$FIXTURES_ROOT/sbom/cyclonedx.json" --format pretty
-run_ok_require_output_pattern "parse_sbom CycloneDX pretty output includes component count" '"component_count": 3' "${CLI[@]}" skills run parse_sbom --input-file "$FIXTURES_ROOT/sbom/cyclonedx.json" --format pretty
+run_ok_require_output_pattern "parse_sbom CycloneDX pretty output includes component count" 'Component count: 3' "${CLI[@]}" skills run parse_sbom --input-file "$FIXTURES_ROOT/sbom/cyclonedx.json" --format pretty
 run_ok "fixture parse_sbom SPDX" "${CLI[@]}" skills run parse_sbom --input-file "$FIXTURES_ROOT/sbom/spdx.json" --format pretty
-run_ok_require_output_pattern "parse_sbom SPDX pretty output includes relationship count" '"relationship_count": 2' "${CLI[@]}" skills run parse_sbom --input-file "$FIXTURES_ROOT/sbom/spdx.json" --format pretty
+run_ok_require_output_pattern "parse_sbom SPDX pretty output includes relationship count" 'Relationship count: 2' "${CLI[@]}" skills run parse_sbom --input-file "$FIXTURES_ROOT/sbom/spdx.json" --format pretty
 run_ok "fixture review_sbom CycloneDX" "$SBOM_REVIEW_SCRIPT"
 run_ok_require_output_pattern "review_sbom pretty output includes missing version signal" 'sbom\.component_version_not_observed' "$SBOM_REVIEW_SCRIPT"
 run_ok "fixture parse_lockfiles package lock" "${CLI[@]}" skills run parse_lockfiles --input-file "$FIXTURES_ROOT/lockfiles/package-lock.json" --format pretty
 run_ok "fixture parse_lockfiles pnpm lock" "${CLI[@]}" skills run parse_lockfiles --input-file "$FIXTURES_ROOT/lockfiles/pnpm-lock.yaml" --format pretty
 run_ok "fixture parse_lockfiles yarn lock" "${CLI[@]}" skills run parse_lockfiles --input-file "$FIXTURES_ROOT/lockfiles/yarn.lock" --format pretty
-run_ok_require_output_pattern "parse_lockfiles pretty output includes package count" '"package_count": 2' "${CLI[@]}" skills run parse_lockfiles --input-file "$FIXTURES_ROOT/lockfiles/package-lock.json" --format pretty
+run_ok_require_output_pattern "parse_lockfiles pretty output includes package count" 'Package count: 2' "${CLI[@]}" skills run parse_lockfiles --input-file "$FIXTURES_ROOT/lockfiles/package-lock.json" --format pretty
 
 PACKAGE_REVIEW_MANIFEST_INPUT="$TMP_ROOT/package.parsed.json"
 PACKAGE_REVIEW_LOCKFILE_INPUT="$TMP_ROOT/lockfile.parsed.json"

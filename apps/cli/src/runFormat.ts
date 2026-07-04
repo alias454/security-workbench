@@ -1,4 +1,5 @@
 import type { CliRunFormat } from "./args.js";
+import { renderGenericOutputView, renderOutputDisplayFromOutput, safeDisplayString } from "./displayFormat.js";
 
 export interface SkillRunFormatOptions {
   format: CliRunFormat;
@@ -51,7 +52,7 @@ function defangIocLikeText(value: string): string {
 }
 
 function displayString(value: string, options: DisplayOptions): string {
-  return options.unsafe ? value : defangIocLikeText(value);
+  return safeDisplayString(value, options);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -1586,16 +1587,29 @@ function formatPretty(result: FormattableSkillRunResult, options: DisplayOptions
     ])
   );
 
-  const renderedOutput = renderSkillAwareOutput(result, options);
-  lines.push(
-    "",
-    ...(renderedOutput
-      ? section("Output", renderedOutput)
-      : section("Output", [formatOutput(result.output, options)]))
-  );
+  const outputWarnings: string[] = [];
+  const displayOutput = renderOutputDisplayFromOutput(result.output, options);
+  outputWarnings.push(...displayOutput.warnings);
 
-  if (result.warnings.length > 0) {
-    lines.push("", ...section("Warnings", result.warnings.map((warning) => `- ${displayString(warning, options)}`)));
+  let renderedOutput: string[];
+  if (displayOutput.status === "rendered") {
+    renderedOutput = displayOutput.lines;
+  } else {
+    const legacyOutput = renderSkillAwareOutput(result, options);
+    if (legacyOutput) {
+      renderedOutput = legacyOutput;
+    } else {
+      const genericOutput = renderGenericOutputView(result.output, options);
+      renderedOutput = genericOutput.lines;
+      outputWarnings.push(...genericOutput.warnings);
+    }
+  }
+
+  lines.push("", ...section("Output", renderedOutput));
+
+  const warnings = [...result.warnings, ...outputWarnings];
+  if (warnings.length > 0) {
+    lines.push("", ...section("Warnings", warnings.map((warning) => `- ${displayString(warning, options)}`)));
   }
 
   if (result.errors.length > 0) {
