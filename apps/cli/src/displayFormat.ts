@@ -111,6 +111,7 @@ const PRIVATE_KEY_PATTERN = /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END 
 
 const STRUCTURED_SECTION_KEYS = ["artifact", "observed", "risk", "finding"] as const;
 const STRUCTURED_LIST_KEYS = ["signals", "evidence", "limitations", "warnings", "errors", "summary"] as const;
+const NESTED_LIST_SECTION_KEYS = new Set<string>(["limitations", "warnings", "errors"]);
 
 function resolvedLimits(options: DisplayRenderOptions): Required<DisplayRenderOptions> {
   return {
@@ -623,7 +624,30 @@ function objectEntriesWithoutDisplay(value: Record<string, unknown>): [string, u
   return Object.entries(value).filter(([key]) => key !== "display");
 }
 
+function isPrimitiveSummaryValue(value: unknown): boolean {
+  return primitiveDisplayValue(value) !== undefined;
+}
+
+function summarizePrimitiveArray(value: readonly unknown[], options: DisplayRenderOptions): string | undefined {
+  if (!value.every(isPrimitiveSummaryValue)) {
+    return undefined;
+  }
+
+  if (value.length === 0) {
+    return "0 items";
+  }
+
+  const limits = resolvedLimits(options);
+  const shown = value.slice(0, 8).map((entry) => safeDisplayString(primitiveDisplayValue(entry) ?? "", options));
+  const suffix = value.length > shown.length ? `; +${value.length - shown.length} more` : "";
+  return truncate(`${shown.join("; ")}${suffix}`, limits.maxValueChars);
+}
+
 function summarizeArray(value: readonly unknown[], options: DisplayRenderOptions): string[] {
+  if (value.length === 0) {
+    return [];
+  }
+
   const limits = resolvedLimits(options);
   const shown = value.slice(0, limits.maxTableRows);
   const lines = shown.map((entry) => `- ${singleLine(summarizeValue(entry, options))}`);
@@ -698,7 +722,7 @@ function summarizeValue(value: unknown, options: DisplayRenderOptions): string {
   }
 
   if (Array.isArray(value)) {
-    return `${value.length} item${value.length === 1 ? "" : "s"}`;
+    return summarizePrimitiveArray(value, options) ?? `${value.length} item${value.length === 1 ? "" : "s"}`;
   }
 
   if (isRecord(value)) {
@@ -708,10 +732,10 @@ function summarizeValue(value: unknown, options: DisplayRenderOptions): string {
   return safeDisplayString(String(value), options);
 }
 
-function renderObjectSection(title: string, value: Record<string, unknown>, options: DisplayRenderOptions): string[] {
-  const entries = objectEntriesWithoutDisplay(value);
+function renderObjectSectionBody(value: Record<string, unknown>, options: DisplayRenderOptions): string[] {
+  const entries = objectEntriesWithoutDisplay(value).filter(([key]) => !NESTED_LIST_SECTION_KEYS.has(key));
   if (entries.length === 0) {
-    return section(title, ["(empty)"]);
+    return ["(empty)"];
   }
 
   const lines = entries.slice(0, 40).map(([key, entry]) => `${titleCaseKey(key)}: ${summarizeValue(entry, options)}`);
@@ -719,7 +743,11 @@ function renderObjectSection(title: string, value: Record<string, unknown>, opti
     lines.push(`+${entries.length - lines.length} more`);
   }
 
-  return section(title, lines);
+  return lines;
+}
+
+function renderObjectSection(title: string, value: Record<string, unknown>, options: DisplayRenderOptions): string[] {
+  return section(title, renderObjectSectionBody(value, options));
 }
 
 export function renderFlatKeyValueOutput(output: unknown, options: DisplayRenderOptions = {}): string[] | undefined {
@@ -740,6 +768,29 @@ export function renderFlatKeyValueOutput(output: unknown, options: DisplayRender
   return entries.map(([key, entry]) => `${titleCaseKey(key)}: ${summarizeValue(entry, options)}`);
 }
 
+function appendSection(lines: string[], title: string, body: readonly string[]): void {
+  if (body.length === 0) {
+    return;
+  }
+
+  if (lines.length > 0) {
+    lines.push("");
+  }
+
+  lines.push(...section(title, body));
+}
+
+function appendNestedListSections(lines: string[], parent: Record<string, unknown>, options: DisplayRenderOptions): void {
+  for (const key of NESTED_LIST_SECTION_KEYS) {
+    const entry = parent[key];
+    if (!Array.isArray(entry)) {
+      continue;
+    }
+
+    appendSection(lines, titleCaseKey(key), summarizeArray(entry, options));
+  }
+}
+
 function renderCommonStructuredOutput(output: unknown, options: DisplayRenderOptions): string[] | undefined {
   const value = withoutDisplay(output);
   if (!isRecord(value)) {
@@ -752,10 +803,8 @@ function renderCommonStructuredOutput(output: unknown, options: DisplayRenderOpt
   for (const key of STRUCTURED_SECTION_KEYS) {
     const entry = value[key];
     if (isRecord(entry)) {
-      if (lines.length > 0) {
-        lines.push("");
-      }
-      lines.push(...renderObjectSection(titleCaseKey(key), entry, options));
+      appendSection(lines, titleCaseKey(key), renderObjectSectionBody(entry, options));
+      appendNestedListSections(lines, entry, options);
       renderedKeys.add(key);
     }
   }
@@ -763,10 +812,13 @@ function renderCommonStructuredOutput(output: unknown, options: DisplayRenderOpt
   for (const key of STRUCTURED_LIST_KEYS) {
     const entry = value[key];
     if (Array.isArray(entry)) {
-      if (lines.length > 0) {
-        lines.push("");
+      const body = summarizeArray(entry, options);
+      if (body.length === 0) {
+        renderedKeys.add(key);
+        continue;
       }
-      lines.push(...section(titleCaseKey(key), summarizeArray(entry, options)));
+
+      appendSection(lines, titleCaseKey(key), body);
       renderedKeys.add(key);
     }
   }
@@ -776,10 +828,12 @@ function renderCommonStructuredOutput(output: unknown, options: DisplayRenderOpt
       continue;
     }
 
-    if (lines.length > 0) {
-      lines.push("");
+    const body = summarizeArray(entry, options);
+    if (body.length === 0) {
+      continue;
     }
-    lines.push(...section(titleCaseKey(key), summarizeArray(entry, options)));
+
+    appendSection(lines, titleCaseKey(key), body);
   }
 
   return lines.length > 0 ? lines : undefined;

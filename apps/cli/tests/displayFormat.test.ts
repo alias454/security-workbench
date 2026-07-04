@@ -189,4 +189,24 @@ describe("displayFormat", () => {
     expect(output).toContain("Indicator type: email_address");
   });
 
+  it("skips empty generic list sections and summarizes scalar arrays", () => {
+    const rendered = renderGenericOutputView({
+      artifact: { type: "package_review" },
+      observed: {
+        manifest_script_names: ["build", "test"],
+        manifest_lifecycle_script_names: [],
+        limitations: ["No package install", "No vulnerability lookup"],
+      },
+      warnings: [],
+    });
+
+    const output = rendered.lines.join("\n");
+    expect(output).toContain("Manifest script names: build; test");
+    expect(output).toContain("Manifest lifecycle script names: 0 items");
+    expect(output).toContain("Limitations\n-----------\n- No package install\n- No vulnerability lookup");
+    expect(output).not.toContain("Limitations: No package install; No vulnerability lookup");
+    expect(output).not.toContain("Warnings\n--------");
+  });
+
+
 });
