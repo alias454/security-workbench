@@ -74,6 +74,18 @@ describe("generate_static_analysis_triage_summary", () => {
     expect(output.finding.signal_refs).toEqual(["signal_static_analysis_001"]);
     expect(output.markdown).toContain("# Static\\-analysis triage summary");
     expect(output.markdown).toContain("## Recommended triage actions");
+    expect(output.display.title).toBe("Static-analysis triage summary");
+    expect(output.display.sections?.map((section) => section.title)).toEqual(
+      expect.arrayContaining([
+        "Finding",
+        "Observed Behavior",
+        "Inferred Risk",
+        "Recommended Triage Actions",
+        "Open Questions",
+        "Detection Opportunities",
+        "Limitations",
+      ]),
+    );
   });
 
   it("accepts a JSON run result from score_static_analysis_attention", () => {
