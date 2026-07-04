@@ -167,6 +167,11 @@ describe("review_package", () => {
     expect(output.observed.limitations).toContain(
       "Does not perform vulnerability lookup, package reputation checks, maintainer trust review, or registry enrichment.",
     );
+    expect(output.display.title).toBe("Package Review");
+    expect(output.display.summary?.map((row) => row.label)).toContain("Package");
+    expect(output.display.sections?.map((section) => section.title)).toEqual(
+      expect.arrayContaining(["Signals", "Evidence", "Manifest Scripts", "Dependency Sections", "Limitations"]),
+    );
   });
 
   it("emits evidence-backed lockfile signals", () => {
@@ -187,6 +192,10 @@ describe("review_package", () => {
       "package.root_dev_dependencies_observed",
     ]);
     expect(output.signals.every((signal) => signal.evidence_refs.length > 0)).toBe(true);
+    expect(output.display.title).toBe("Lockfile Review");
+    expect(output.display.sections?.map((section) => section.title)).toEqual(
+      expect.arrayContaining(["Signals", "Evidence", "Lockfile Packages", "Limitations"]),
+    );
   });
 
   it("accepts a JSON run result from parse_lockfiles", () => {

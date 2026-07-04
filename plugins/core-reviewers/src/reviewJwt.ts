@@ -1,4 +1,4 @@
-import type { EvidenceRecord, JsonObject, JsonValue, SignalRecord, Skill } from "@security-workbench/schemas";
+import type { DisplayModel, DisplaySection, EvidenceRecord, JsonObject, JsonValue, SignalRecord, Skill } from "@security-workbench/schemas";
 import { localOnlyPermissions } from "./localOnlyPermissions.js";
 
 type ReviewRecord = Record<string, unknown>;
@@ -35,7 +35,10 @@ export interface JwtReviewOutput {
   readonly evidence: readonly EvidenceRecord[];
   readonly signals: readonly SignalRecord[];
   readonly warnings: readonly string[];
+  readonly display: DisplayModel;
 }
+
+type JwtReviewOutputData = Omit<JwtReviewOutput, "display">;
 
 interface ParsedJwtForReview {
   readonly artifact: {
@@ -520,6 +523,82 @@ function addJwtSignals(parsed: ParsedJwtForReview, addEvidence: ReturnType<typeo
   }
 }
 
+
+function signalBullet(signal: SignalRecord): string {
+  return `${signal.severity}: ${signal.type} — ${signal.summary}`;
+}
+
+function evidenceBullet(evidence: EvidenceRecord): string {
+  const description = typeof evidence.description === "string" && evidence.description.length > 0 ? ` — ${evidence.description}` : "";
+  return `${evidence.id}: ${evidence.type}${description}`;
+}
+
+function jwtReviewDisplay(output: JwtReviewOutputData): DisplayModel {
+  const observed = output.observed;
+  const sections: DisplaySection[] = [];
+
+  if (output.signals.length > 0) {
+    sections.push({
+      title: "Signals",
+      trust: "plugin_generated",
+      bullets: output.signals.map(signalBullet),
+    });
+  }
+
+  if (observed.header_parameter_names.length > 0 || observed.claim_names.length > 0) {
+    sections.push({
+      title: "JWT Metadata",
+      trust: "artifact_derived",
+      rows: [
+        { label: "Header parameters", value: observed.header_parameter_names.join("; ") || null },
+        { label: "Claim names", value: observed.claim_names.join("; ") || null },
+        { label: "Registered claims present", value: observed.registered_claims_present.join("; ") || null },
+        { label: "Registered claims missing", value: observed.registered_claims_missing.join("; ") || null },
+      ],
+    });
+  }
+
+  if (output.evidence.length > 0) {
+    sections.push({
+      title: "Evidence",
+      trust: "plugin_generated",
+      bullets: output.evidence.map(evidenceBullet),
+    });
+  }
+
+  if (observed.limitations.length > 0) {
+    sections.push({
+      title: "Limitations",
+      trust: "plugin_generated",
+      bullets: [...observed.limitations],
+    });
+  }
+
+  if (output.warnings.length > 0) {
+    sections.push({
+      title: "Warnings",
+      trust: "plugin_generated",
+      bullets: [...output.warnings],
+    });
+  }
+
+  return {
+    version: 1,
+    title: "JWT Review",
+    summary: [
+      { label: "Algorithm", value: observed.algorithm },
+      { label: "Type", value: observed.type },
+      { label: "Signature present", value: observed.signature_present },
+      { label: "Signature verified", value: observed.signature_verified },
+      { label: "Claims", value: observed.claim_count },
+      { label: "Sensitive claim names", value: observed.sensitive_claim_name_count },
+      { label: "Remote key reference headers", value: observed.remote_key_reference_header_count },
+      { label: "Signals", value: observed.signal_count },
+    ],
+    sections,
+  };
+}
+
 export function reviewJwt(input: unknown): JwtReviewOutput {
   const parsed = unwrapInput(input);
   const sourceArtifactId = stringOrNull(parsed.artifact.id);
@@ -534,7 +613,7 @@ export function reviewJwt(input: unknown): JwtReviewOutput {
     warnings.push(`Source parser emitted ${parsed.warnings?.length ?? 0} warning(s); review output preserves source_warning_count only.`);
   }
 
-  return {
+  const output: JwtReviewOutputData = {
     artifact: {
       id: "artifact_jwt_review",
       type: "jwt_review",
@@ -570,6 +649,11 @@ export function reviewJwt(input: unknown): JwtReviewOutput {
     evidence,
     signals,
     warnings,
+  };
+
+  return {
+    ...output,
+    display: jwtReviewDisplay(output),
   };
 }
 

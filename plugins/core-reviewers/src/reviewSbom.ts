@@ -1,4 +1,4 @@
-import type { EvidenceRecord, JsonObject, JsonValue, SignalRecord, Skill } from "@security-workbench/schemas";
+import type { DisplayModel, DisplaySection, EvidenceRecord, JsonObject, JsonValue, SignalRecord, Skill } from "@security-workbench/schemas";
 import { localOnlyPermissions } from "./localOnlyPermissions.js";
 
 type ReviewRecord = Record<string, unknown>;
@@ -54,7 +54,10 @@ export interface SbomReviewOutput {
   readonly evidence: readonly EvidenceRecord[];
   readonly signals: readonly SignalRecord[];
   readonly warnings: readonly string[];
+  readonly display: DisplayModel;
 }
+
+type SbomReviewOutputData = Omit<SbomReviewOutput, "display">;
 
 interface ParsedSbomForReview {
   readonly artifact: {
@@ -234,6 +237,105 @@ function addSignal(
   });
 }
 
+function signalBullet(signal: SignalRecord): string {
+  return `${signal.severity}: ${signal.type} — ${signal.summary}`;
+}
+
+function evidenceBullet(evidence: EvidenceRecord): string {
+  const description = typeof evidence.description === "string" && evidence.description.length > 0 ? ` — ${evidence.description}` : "";
+  return `${evidence.id}: ${evidence.type}${description}`;
+}
+
+function componentDisplayRef(component: SbomReviewComponentObservation): string {
+  return componentRef(component);
+}
+
+function sbomReviewDisplay(output: SbomReviewOutputData): DisplayModel {
+  const observed = output.observed;
+  const sections: DisplaySection[] = [];
+
+  if (output.signals.length > 0) {
+    sections.push({
+      title: "Signals",
+      trust: "plugin_generated",
+      bullets: output.signals.map(signalBullet),
+    });
+  }
+
+  sections.push({
+    title: "Inventory Quality",
+    trust: "plugin_generated",
+    rows: [
+      { label: "Components without versions", value: observed.components_without_version_count },
+      { label: "Components without licenses", value: observed.components_without_license_count },
+      { label: "Components without suppliers", value: observed.components_without_supplier_count },
+      { label: "Unresolved download locations", value: observed.unresolved_download_location_count },
+    ],
+  });
+
+  if (observed.components.length > 0) {
+    sections.push({
+      title: "Component Inventory",
+      trust: "artifact_derived",
+      table: {
+        columns: ["Component", "Type", "Version", "Supplier", "Licenses", "External refs"],
+        rows: observed.components.map((component) => [
+          componentDisplayRef(component),
+          component.type,
+          component.version_present,
+          component.supplier_present,
+          component.license_count,
+          component.external_reference_count,
+        ]),
+      },
+    });
+  }
+
+  if (output.evidence.length > 0) {
+    sections.push({
+      title: "Evidence",
+      trust: "plugin_generated",
+      bullets: output.evidence.map(evidenceBullet),
+    });
+  }
+
+  if (observed.limitations.length > 0) {
+    sections.push({
+      title: "Limitations",
+      trust: "plugin_generated",
+      bullets: [...observed.limitations],
+    });
+  }
+
+  if (output.warnings.length > 0) {
+    sections.push({
+      title: "Warnings",
+      trust: "plugin_generated",
+      bullets: [...output.warnings],
+    });
+  }
+
+  return {
+    version: 1,
+    title: "SBOM Review",
+    summary: [
+      { label: "Format", value: observed.format },
+      { label: "Spec version", value: observed.spec_version },
+      { label: "Reviewed components", value: observed.reviewed_component_count },
+      { label: "Packages", value: observed.package_count },
+      { label: "Services", value: observed.service_count },
+      { label: "Dependency edges", value: observed.dependency_edge_count },
+      { label: "Relationships", value: observed.relationship_count },
+      { label: "PURLs", value: observed.purl_count },
+      { label: "CPEs", value: observed.cpe_count },
+      { label: "External references", value: observed.external_reference_count },
+      { label: "Signals", value: observed.signal_count },
+      { label: "Evidence", value: observed.evidence_count },
+    ],
+    sections,
+  };
+}
+
 function addAggregateSignal(
   input: {
     components: readonly SbomReviewComponentObservation[];
@@ -396,7 +498,7 @@ export function reviewSbom(input: unknown): SbomReviewOutput {
     warnings.push(`Source parser emitted ${parsed.warnings?.length ?? 0} warning(s); review output preserves source_warning_count only.`);
   }
 
-  return {
+  const output: SbomReviewOutputData = {
     artifact: {
       id: "artifact_sbom_review",
       type: "sbom_review",
@@ -436,6 +538,11 @@ export function reviewSbom(input: unknown): SbomReviewOutput {
     evidence,
     signals,
     warnings,
+  };
+
+  return {
+    ...output,
+    display: sbomReviewDisplay(output),
   };
 }
 

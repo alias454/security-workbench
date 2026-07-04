@@ -1,4 +1,4 @@
-import type { EvidenceRecord, JsonObject, JsonValue, SignalRecord, Skill } from "@security-workbench/schemas";
+import type { DisplayModel, DisplaySection, EvidenceRecord, JsonObject, JsonValue, SignalRecord, Skill } from "@security-workbench/schemas";
 import { localOnlyPermissions } from "./localOnlyPermissions.js";
 
 type ReviewRecord = Record<string, unknown>;
@@ -69,7 +69,10 @@ export interface PackageReviewOutput {
   readonly evidence: readonly EvidenceRecord[];
   readonly signals: readonly SignalRecord[];
   readonly warnings: readonly string[];
+  readonly display: DisplayModel;
 }
+
+type PackageReviewOutputData = Omit<PackageReviewOutput, "display">;
 
 interface ParsedPackageForReview {
   readonly artifact: {
@@ -617,6 +620,123 @@ function addLockfileSignals(input: {
   }
 }
 
+
+function signalBullet(signal: SignalRecord): string {
+  return `${signal.severity}: ${signal.type} — ${signal.summary}`;
+}
+
+function evidenceBullet(evidence: EvidenceRecord): string {
+  const description = typeof evidence.description === "string" && evidence.description.length > 0 ? ` — ${evidence.description}` : "";
+  return `${evidence.id}: ${evidence.type}${description}`;
+}
+
+function optionalSummary(value: string | null): string | null {
+  return value && value.length > 0 ? value : null;
+}
+
+function packageReviewDisplay(output: PackageReviewOutputData): DisplayModel {
+  const observed = output.observed;
+  const packageLabel = observed.package_name
+    ? `${observed.package_name}${observed.package_version ? `@${observed.package_version}` : ""}`
+    : null;
+  const sections: DisplaySection[] = [];
+
+  if (output.signals.length > 0) {
+    sections.push({
+      title: "Signals",
+      trust: "plugin_generated",
+      bullets: output.signals.map(signalBullet),
+    });
+  }
+
+  if (output.evidence.length > 0) {
+    sections.push({
+      title: "Evidence",
+      trust: "plugin_generated",
+      bullets: output.evidence.map(evidenceBullet),
+    });
+  }
+
+  if (observed.manifest_script_names.length > 0) {
+    sections.push({
+      title: "Manifest Scripts",
+      trust: "artifact_derived",
+      bullets: observed.manifest_script_names.map((name) => ({
+        value: name,
+        source: "artifact",
+        trust: "artifact_derived",
+        treatment: "metadata",
+      })),
+    });
+  }
+
+  const presentDependencySections = observed.dependency_sections.filter((section) => section.present || section.count > 0);
+  if (presentDependencySections.length > 0) {
+    sections.push({
+      title: "Dependency Sections",
+      trust: "plugin_generated",
+      table: {
+        columns: ["Section", "Present", "Count", "Non-string versions"],
+        rows: presentDependencySections.map((section) => [
+          section.section,
+          section.present,
+          section.count,
+          section.non_string_version_count,
+        ]),
+      },
+    });
+  }
+
+  if (observed.lockfile_packages.length > 0) {
+    sections.push({
+      title: "Lockfile Packages",
+      trust: "plugin_generated",
+      table: {
+        columns: ["Package", "Version", "Path", "Dependencies"],
+        rows: observed.lockfile_packages.map((entry) => [
+          packageRef(entry),
+          entry.version_present,
+          entry.path_present,
+          entry.dependency_count + entry.dev_dependency_count + entry.optional_dependency_count + entry.peer_dependency_count,
+        ]),
+      },
+    });
+  }
+
+  if (observed.limitations.length > 0) {
+    sections.push({
+      title: "Limitations",
+      trust: "plugin_generated",
+      bullets: [...observed.limitations],
+    });
+  }
+
+  if (output.warnings.length > 0) {
+    sections.push({
+      title: "Warnings",
+      trust: "plugin_generated",
+      bullets: [...output.warnings],
+    });
+  }
+
+  return {
+    version: 1,
+    title: observed.source_parser === "parse_lockfiles" ? "Lockfile Review" : "Package Review",
+    summary: [
+      { label: "Source parser", value: observed.source_parser },
+      { label: "Package", value: optionalSummary(packageLabel) },
+      { label: "Lockfile format", value: optionalSummary(observed.lockfile_format) },
+      { label: "Dependencies", value: observed.dependency_count },
+      { label: "Dev dependencies", value: observed.dev_dependency_count },
+      { label: "Lifecycle scripts", value: observed.manifest_lifecycle_script_count },
+      { label: "Lockfile packages", value: observed.lockfile_package_count },
+      { label: "Signals", value: observed.signal_count },
+      { label: "Evidence", value: observed.evidence_count },
+    ],
+    sections,
+  };
+}
+
 export function reviewPackage(input: unknown): PackageReviewOutput {
   const parsed = unwrapInput(input);
   const observed = parsed.observed;
@@ -647,7 +767,7 @@ export function reviewPackage(input: unknown): PackageReviewOutput {
     warnings.push(`Source parser emitted ${parsed.warnings?.length ?? 0} warning(s); review output preserves source_warning_count only.`);
   }
 
-  return {
+  const output: PackageReviewOutputData = {
     artifact: {
       id: "artifact_package_review",
       type: "package_review",
@@ -696,6 +816,11 @@ export function reviewPackage(input: unknown): PackageReviewOutput {
     evidence,
     signals,
     warnings,
+  };
+
+  return {
+    ...output,
+    display: packageReviewDisplay(output),
   };
 }
 

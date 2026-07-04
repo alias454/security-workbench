@@ -14,7 +14,8 @@ plugin skills array in plugins/<plugin>/src/index.ts
 plugin manifest skill declaration in plugins/<plugin>/plugin.security-workbench.json
 plugin docs in docs/plugins/<plugin>.md
 plugin inventory in docs/plugins/README.md
-CLI formatting in apps/cli/src/runFormat.ts when pretty output is supported
+output.display model for workflow final outputs and complex reviewer outputs
+CLI formatting only for legacy/simple skill-specific renderers that are intentionally retained
 fixtures in fixtures/ when the skill has public examples or smoke coverage
 unit tests in plugins/<plugin>/tests/
 malformed-input tests for parsers and strict JSON-input transforms
@@ -50,7 +51,8 @@ official plugin manifest
 plugin docs and central plugin inventory
 fixtures and smoke assertions
 recipes or workflows that call the skill
-pretty output renderer when output shape changes
+display model tests when authored pretty output changes
+legacy pretty renderer tests only when retained CLI-specific renderers change
 tests that depend on exact output shape
 ```
 
@@ -103,6 +105,28 @@ tests
 ```
 
 Avoid duplicating volatile implementation details outside plugin docs unless the README or roadmap needs a high-level summary.
+
+## Display model maintenance
+
+Use `output.display` for authored pretty output. Do not add new workflow-specific branches to the CLI renderer when a skill can return a display model.
+
+Display model checklist:
+
+```text
+import DisplayModel or DisplaySection from packages/schemas
+construct display from already-computed output data
+keep JSON output complete and authoritative
+mark artifact-derived text with source/trust/treatment when useful
+prefer rows for scalar facts
+prefer bullet sections for lists of signals, evidence, limitations, actions, and questions
+prefer tables for bounded repeated records
+do not include callbacks, templates, raw HTML, markdown-as-instructions, files to read, URLs to fetch, or shell commands
+do not rely on plugin code for rendering safety; the CLI validates and sanitizes
+add unit tests for display.title, summary labels, and important section titles
+run the owning package test and typecheck gates
+```
+
+Registered workflow final outputs are expected to have first-party display models. Simple transform or utility skills with primitive object output may use the flat fallback. Existing parser-specific CLI renderers may remain until intentionally migrated.
 
 ## Smoke-test maintenance
 

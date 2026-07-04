@@ -1,4 +1,4 @@
-import type { ConfidenceLevel, FindingRecord, RiskAssessment, Skill } from "@security-workbench/schemas";
+import type { ConfidenceLevel, DisplayModel, DisplaySection, FindingRecord, RiskAssessment, Skill } from "@security-workbench/schemas";
 import { localOnlyPermissions } from "./localOnlyPermissions.js";
 
 type OutputRecord = Record<string, unknown>;
@@ -58,7 +58,10 @@ export interface StaticAnalysisTriageSummaryOutput {
   readonly markdown: string;
   readonly limitations: readonly string[];
   readonly warnings: readonly string[];
+  readonly display: DisplayModel;
 }
+
+type StaticAnalysisTriageSummaryOutputData = Omit<StaticAnalysisTriageSummaryOutput, "display">;
 
 function isRecord(value: unknown): value is OutputRecord {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -247,6 +250,76 @@ function renderMarkdown(input: {
   return lines.join("\n");
 }
 
+
+function staticAnalysisTriageSummaryDisplay(output: StaticAnalysisTriageSummaryOutputData): DisplayModel {
+  const finding = output.finding;
+  const sections: DisplaySection[] = [
+    {
+      title: "Finding",
+      trust: "plugin_generated",
+      rows: [
+        { label: "ID", value: finding.id },
+        { label: "Status", value: finding.status ?? null },
+        { label: "Summary", value: finding.summary },
+        { label: "Risk level", value: finding.risk?.level ?? null },
+        { label: "Confidence", value: finding.confidence ?? null },
+      ],
+    },
+    {
+      title: "Observed Behavior",
+      trust: "plugin_generated",
+      bullets: finding.observed_behavior ?? [],
+    },
+    {
+      title: "Inferred Risk",
+      trust: "plugin_generated",
+      bullets: finding.inferred_risk ?? [],
+    },
+    {
+      title: "Recommended Triage Actions",
+      trust: "plugin_generated",
+      bullets: finding.mitigations ?? [],
+    },
+    {
+      title: "Open Questions",
+      trust: "plugin_generated",
+      bullets: finding.open_questions ?? [],
+    },
+    {
+      title: "Detection Opportunities",
+      trust: "plugin_generated",
+      bullets: finding.detection_opportunities ?? [],
+    },
+    {
+      title: "Limitations",
+      trust: "plugin_generated",
+      bullets: [...output.limitations],
+    },
+  ];
+
+  if (output.warnings.length > 0) {
+    sections.push({
+      title: "Warnings",
+      trust: "plugin_generated",
+      bullets: [...output.warnings],
+    });
+  }
+
+  return {
+    version: 1,
+    title: "Static-analysis triage summary",
+    summary: [
+      { label: "Score", value: output.observed.score === null || output.observed.max_score === null ? null : `${String(output.observed.score)}/${String(output.observed.max_score)}` },
+      { label: "Review attention", value: output.observed.review_attention_level },
+      { label: "Risk level", value: output.observed.risk_level },
+      { label: "Confidence", value: output.observed.confidence },
+      { label: "Evidence refs", value: output.observed.evidence_ref_count },
+      { label: "Signal refs", value: output.observed.signal_ref_count },
+    ],
+    sections,
+  };
+}
+
 export function generateStaticAnalysisTriageSummary(input: unknown): StaticAnalysisTriageSummaryOutput {
   const scoreOutput = unwrapInput(input);
   const score = numberOrNull(scoreOutput.observed.score);
@@ -310,7 +383,7 @@ export function generateStaticAnalysisTriageSummary(input: unknown): StaticAnaly
     limitations,
   });
 
-  return {
+  const output: StaticAnalysisTriageSummaryOutputData = {
     artifact: {
       id: "artifact_static_analysis_triage_summary",
       type: "static_analysis_triage_summary",
@@ -339,6 +412,11 @@ export function generateStaticAnalysisTriageSummary(input: unknown): StaticAnaly
     markdown,
     limitations,
     warnings: [...scoreOutput.warnings],
+  };
+
+  return {
+    ...output,
+    display: staticAnalysisTriageSummaryDisplay(output),
   };
 }
 

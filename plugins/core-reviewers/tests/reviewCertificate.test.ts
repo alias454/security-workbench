@@ -91,6 +91,10 @@ describe("review_certificate", () => {
       "certificate.long_validity_window_observed",
     ]);
     expect(output.signals.every((signal) => signal.evidence_refs.length > 0)).toBe(true);
+    expect(output.display.title).toBe("Certificate Review");
+    expect(output.display.summary?.some((row) => row.label === "Reviewed certificates" && row.value === 2)).toBe(true);
+    expect(output.display.sections?.some((section) => section.title === "Certificate Inventory")).toBe(true);
+    expect(output.display.sections?.some((section) => section.title === "Signals")).toBe(true);
   });
 
   it("accepts a JSON run result from parse_pem_certificate", () => {

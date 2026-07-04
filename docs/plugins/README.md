@@ -191,6 +191,70 @@ Registered workflows are runtime definitions that chain existing skills. Workflo
 | `package_manifest_review` | `parse_package_json` → `review_package` | Review parsed package manifest metadata. |
 | `lockfile_review` | `parse_lockfiles` → `review_package` | Review parsed package lockfile inventory metadata. |
 
+## First-party display models
+
+Pretty output is rendered through the shared output-view path. JSON output remains complete and may include the optional `output.display` presentation model returned by a skill.
+
+Registered workflow final outputs should provide first-party display models so workflow results are readable without CLI hardcoded workflow-specific renderers. Current coverage:
+
+| Workflow | Final skill | Display title |
+|---|---|---|
+| `browser_extension_review` | `generate_browser_extension_finding` | `Browser Extension Finding` |
+| `static_analysis_triage` | `generate_static_analysis_triage_summary` | `Static-analysis triage summary` |
+| `certificate_review` | `review_certificate` | `Certificate Review` |
+| `jwt_review` | `review_jwt` | `JWT Review` |
+| `sbom_review` | `review_sbom` | `SBOM Review` |
+| `package_manifest_review` | `review_package` | `Package Review` |
+| `lockfile_review` | `review_package` | `Lockfile Review` |
+
+Use this rule of thumb when adding plugins:
+
+```text
+workflow final output    -> provide output.display
+complex reviewer output  -> provide output.display
+simple primitive output  -> flat pretty fallback is acceptable
+legacy parser view       -> existing CLI renderer is acceptable until migrated
+```
+
+Display models are data, not rendering code. A skill should return a declarative `DisplayModel` with bounded summary rows, sections, bullets, and tables. The CLI owns validation, terminal sanitization, redaction, defanging, truncation, and final formatting. Do not add plugin-specific renderer branches in `apps/cli/src/runFormat.ts` for new workflow outputs.
+
+A minimal display model looks like:
+
+```ts
+import type { DisplayModel } from "@security-workbench/schemas";
+
+const display: DisplayModel = {
+  version: 1,
+  title: "Example Review",
+  summary: [
+    { label: "Status", value: "review" },
+    { label: "Signals", value: 2 },
+  ],
+  sections: [
+    {
+      title: "Signals",
+      bullets: ["High-risk observation", "Missing expected metadata"],
+    },
+  ],
+};
+```
+
+Use `DisplayText` values when content is artifact-derived or needs explicit treatment:
+
+```ts
+{
+  label: "Observed value",
+  value: {
+    value: artifactValue,
+    source: "artifact",
+    trust: "untrusted_artifact_content",
+    treatment: "quoted",
+  },
+}
+```
+
+Do not put raw secrets, executable markup, terminal escape sequences, callbacks, templates, file paths to read, URLs to fetch, or rendering instructions in a display model.
+
 ## Ownership rules
 
 ```text

@@ -67,6 +67,13 @@ describe("review_jwt", () => {
     ]);
     expect(output.signals.every((signal) => signal.evidence_refs.length > 0)).toBe(true);
     expect(JSON.stringify(output)).not.toContain("should-not-be-copied-to-evidence");
+    expect(output.display.title).toBe("JWT Review");
+    expect(output.display.summary?.map((row) => row.label)).toEqual(
+      expect.arrayContaining(["Algorithm", "Signature present", "Claims", "Signals"]),
+    );
+    expect(output.display.sections?.map((section) => section.title)).toEqual(
+      expect.arrayContaining(["Signals", "JWT Metadata", "Evidence", "Limitations", "Warnings"]),
+    );
   });
 
   it("accepts a JSON run result from parse_jwt", () => {
