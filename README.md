@@ -89,79 +89,25 @@ Discovery:
 ```bash
 security-workbench help
 security-workbench list
-security-workbench skills help
-security-workbench workflows help
-```
-
-Skills and workflows:
-
-```bash
 security-workbench skills list
-security-workbench skills describe parse_sarif
-security-workbench skills run json_parse --input '{"ok":true}'
 security-workbench workflows list --format table
-security-workbench workflows run browser_extension_review --input-file fixtures/browser-extension/manifest-v2-broad-hosts.json --format pretty
-security-workbench workflows run static_analysis_triage --input-file fixtures/sarif/codeql-results.sarif --format pretty
-security-workbench workflows run certificate_review --input-file fixtures/certificates/example-cert.pem --format pretty
-security-workbench workflows run jwt_review --input-file fixtures/jwt/alg-none.jwt --format pretty
-security-workbench workflows run sbom_review --input-file fixtures/sbom/cyclonedx.json --format pretty
-security-workbench workflows run package_manifest_review --input-file fixtures/package-json/basic-package.json --format pretty
-security-workbench workflows run lockfile_review --input-file fixtures/lockfiles/package-lock.json --format pretty
 ```
 
-Fixture examples run from the repo root:
+Run a single skill:
 
 ```bash
-security-workbench skills run parse_sarif --input-file fixtures/sarif/codeql-results.sarif --format pretty
-security-workbench skills run parse_trufflehog_ndjson --input-file fixtures/trufflehog/git-results.ndjson --format pretty
-security-workbench skills run parse_semgrep_json --input-file fixtures/scanners/semgrep-results.json --format pretty
-security-workbench skills run parse_checkov_json --input-file fixtures/scanners/checkov-results.json --format pretty
-security-workbench skills run parse_grype_json --input-file fixtures/scanners/grype-results.json --format pretty
-security-workbench skills run parse_semgrep_json --input-file fixtures/scanners/semgrep-results.json > /tmp/semgrep.parsed.json
-security-workbench skills run normalize_scanner_results --input-file /tmp/semgrep.parsed.json --format pretty
-security-workbench skills run normalize_scanner_results --input-file /tmp/semgrep.parsed.json > /tmp/semgrep.normalized.json
-security-workbench skills run dedupe_scanner_results --input-file /tmp/semgrep.normalized.json > /tmp/semgrep.deduped.json
-security-workbench skills run scanner_summary --input-file /tmp/semgrep.deduped.json --format pretty
-security-workbench skills run parse_pem_certificate --input-file fixtures/certificates/example-cert.pem --format pretty
-security-workbench skills run parse_pem_certificate --input-file fixtures/certificates/example-cert.pem > /tmp/certificate.parsed.json
-security-workbench skills run review_certificate --input-file /tmp/certificate.parsed.json --format pretty
-security-workbench skills run parse_jwt --input-file fixtures/jwt/alg-none.jwt > /tmp/jwt.parsed.json
-security-workbench skills run review_jwt --input-file /tmp/jwt.parsed.json --format pretty
-security-workbench skills run parse_sbom --input-file fixtures/sbom/cyclonedx.json > /tmp/sbom.parsed.json
-security-workbench skills run review_sbom --input-file /tmp/sbom.parsed.json --format pretty
-security-workbench skills run parse_lockfiles --input-file fixtures/lockfiles/package-lock.json > /tmp/lockfile.parsed.json
-security-workbench skills run review_package --input-file /tmp/lockfile.parsed.json --format pretty
-security-workbench skills run parse_package_json --input-file fixtures/package-json/basic-package.json > /tmp/package.parsed.json
-security-workbench skills run review_package --input-file /tmp/package.parsed.json --format pretty
-security-workbench skills run parse_email_headers --input-file fixtures/email/auth-results-headers.txt > /tmp/email-headers.parsed.json
-security-workbench skills run review_email_header --input-file /tmp/email-headers.parsed.json --format pretty
-security-workbench skills run parse_http_headers --input-file fixtures/http-headers/security-headers.txt > /tmp/http-headers.parsed.json
-security-workbench skills run review_security_headers --input-file /tmp/http-headers.parsed.json --format pretty
-security-workbench skills run normalize_indicators --input-file fixtures/iocs/defanged-indicators.txt --format pretty
-security-workbench skills run extract_defanged_urls --input-file fixtures/iocs/defanged-indicators.txt --format pretty
-security-workbench skills run extract_defanged_urls --input-file fixtures/iocs/defanged-indicators.txt > /tmp/urls.extracted.json
-security-workbench skills run review_url --input-file /tmp/urls.extracted.json --format pretty
-security-workbench skills run parse_browser_extension_manifest --input-file fixtures/browser-extension/manifest-v3-basic.json --format pretty
-security-workbench skills run parse_ip_prefix_list --input-file fixtures/ip-prefixes/mixed-prefixes.txt --format pretty
-security-workbench skills run parse_asn_list --input-file fixtures/asn/asn-list.txt --format pretty
-security-workbench skills run parse_asn_allow_deny_list --input-file fixtures/asn/asn-allow-deny-list.txt --format pretty
-security-workbench skills run parse_asn_observations --input-file fixtures/asn/asn-observations.txt --format pretty
-security-workbench skills run parse_bgp_prefix_table --input-file fixtures/asn/bgp-prefix-table.txt --format pretty
-security-workbench skills run parse_rir_delegated_stats --input-file fixtures/asn/rir-delegated-stats.txt --format pretty
-security-workbench skills run parse_routeviews_prefix2as_snapshot --input-file fixtures/asn/routeviews-prefix2as-snapshot.txt --format pretty
-security-workbench skills run normalize_network_registry_snapshot --input-file fixtures/asn/network-registry-snapshot.json --format pretty
-security-workbench skills run lookup_ip_prefix_membership_local --input-file fixtures/asn/network-registry-ip-lookup-input.json --format pretty
-security-workbench skills run lookup_ip_prefix_membership_local --input-file fixtures/asn/network-registry-ip-lookup-input.json > /tmp/ip-prefix-membership.lookup.json
-security-workbench skills run review_prefix_membership --input-file /tmp/ip-prefix-membership.lookup.json --format pretty
-security-workbench skills run lookup_asn_membership_local --input-file fixtures/asn/network-registry-asn-lookup-input.json --format pretty
-security-workbench skills run lookup_asn_membership_local --input-file fixtures/asn/network-registry-asn-lookup-input.json > /tmp/asn-membership.lookup.json
-security-workbench skills run review_asn_membership --input-file /tmp/asn-membership.lookup.json --format pretty
-security-workbench skills run parse_mac_address_lists --input-file fixtures/mac-oui/mac-address-list.txt --format pretty
-security-workbench skills run parse_oui_registry_snapshots --input-file fixtures/mac-oui/oui-registry-snapshot.txt --format pretty
-security-workbench skills run normalize_oui_registry_snapshot --input-file fixtures/mac-oui/oui-registry-snapshot.txt --format pretty
-security-workbench skills run lookup_mac_vendor_local --input-file fixtures/mac-oui/mac-vendor-lookup-input.json --format pretty
+security-workbench skills run json_parse --input '{"ok":true}'
 ```
 
+Run a registered workflow:
+
+```bash
+security-workbench workflows run jwt_review \
+  --input-file fixtures/jwt/alg-none.jwt \
+  --format pretty
+```
+
+For task-oriented commands, see `docs/USE_CASES.md` and `docs/recipes/README.md`.
 
 ## Output formats
 
@@ -179,8 +125,9 @@ Pretty output is presentation only. It is rendered through the shared output-vie
 ```text
 1. plugin-provided output.display model
 2. existing skill-specific CLI renderer for retained legacy/simple skills
-3. flat key/value fallback for simple primitive outputs
-4. sanitized compact JSON fallback
+3. common structured fallback for artifact/observed/signal shapes
+4. flat key/value fallback for simple primitive outputs
+5. sanitized compact JSON fallback
 ```
 
 Registered workflow final outputs should provide authored `output.display` models so humans do not have to read raw nested JSON. The current registered workflows are covered by first-party display models:
@@ -274,15 +221,14 @@ See `docs/SECURITY_MODEL.md` for the Semgrep command, expected result, and exclu
 
 ## Documentation
 
-```text
-docs/ENGINEERING.md          runtime, repo layout, implementation rules
-docs/ROADMAP.md              current backlog and implementation order
-docs/SECURITY_MODEL.md       trust boundaries, privacy, exposure, output safety
-docs/FIXTURES.md             fixture policy and inventory
-docs/recipes/README.md       copy/paste workflow recipes
-docs/plugins/README.md       plugin and skill inventory
-docs/plugins/*.md            per-plugin behavior and limits
-```
+- [`docs/ENGINEERING.md`](docs/ENGINEERING.md) — runtime, repo layout, implementation rules
+- [`docs/ROADMAP.md`](docs/ROADMAP.md) — current backlog and implementation order
+- [`docs/SECURITY_MODEL.md`](docs/SECURITY_MODEL.md) — trust boundaries, privacy, exposure, output safety
+- [`docs/FIXTURES.md`](docs/FIXTURES.md) — fixture policy and inventory
+- [`docs/USE_CASES.md`](docs/USE_CASES.md) — quick map from artifact to command
+- [`docs/recipes/README.md`](docs/recipes/README.md) — copy/paste workflow recipes
+- [`docs/plugins/README.md`](docs/plugins/README.md) — plugin and skill inventory
+- [`docs/plugins/*.md`](docs/plugins/) — per-plugin behavior and limits
 
 ## Security posture
 
