@@ -1,47 +1,8 @@
-# Package review recipe
+# Package review
 
-Review parsed package manifest or lockfile artifacts for observed package metadata and inventory-quality signals.
+Use this when you have `package.json` or an npm, pnpm, or Yarn lockfile and want local package metadata review.
 
-This recipe documents two registered workflow variants because `review_package` has two valid parser entry points.
-
-## Goal
-
-Turn a package manifest or lockfile into evidence-backed package review signals through deterministic local steps.
-
-Manifest chain:
-
-```text
-parse_package_json
-  -> review_package
-```
-
-Lockfile chain:
-
-```text
-parse_lockfiles
-  -> review_package
-```
-
-## Input
-
-Supported artifact examples:
-
-```text
-fixtures/package-json/basic-package.json
-fixtures/lockfiles/package-lock.json
-fixtures/lockfiles/pnpm-lock.yaml
-fixtures/lockfiles/yarn.lock
-```
-
-## Run the package manifest workflow
-
-Install the local CLI once from the repo root:
-
-```bash
-pnpm cli:install-local
-```
-
-Run the explicit `package_manifest_review` workflow:
+## Package manifest command
 
 ```bash
 security-workbench workflows run package_manifest_review \
@@ -49,9 +10,7 @@ security-workbench workflows run package_manifest_review \
   --format pretty
 ```
 
-## Run the lockfile workflow
-
-Run the explicit `lockfile_review` workflow:
+## Lockfile command
 
 ```bash
 security-workbench workflows run lockfile_review \
@@ -59,99 +18,53 @@ security-workbench workflows run lockfile_review \
   --format pretty
 ```
 
-## Manual skill chains
+## Review the output
 
-Use the manual chain when inspecting intermediate parser output.
+Look at:
 
-Parse `package.json`:
+```text
+Package Review
+Package name/version
+Script names
+Dependency counts
+Lockfile package count
+Signals
+Evidence
+Limitations
+```
+
+## Export JSON
+
+```bash
+security-workbench workflows run package_manifest_review \
+  --input-file fixtures/package-json/basic-package.json \
+  --format json
+
+security-workbench workflows run lockfile_review \
+  --input-file fixtures/lockfiles/package-lock.json \
+  --format json
+```
+
+## Limits
+
+This does not install packages, execute scripts, inspect package tarballs, query vulnerability feeds, check maintainer reputation, validate provenance, score risk, or generate findings.
+
+## Debug chains
 
 ```bash
 security-workbench skills run parse_package_json \
   --input-file fixtures/package-json/basic-package.json \
-  > /tmp/security-workbench-package.parsed.json
-```
+  > /tmp/sw-package.parsed.json
 
-Review parsed package metadata:
-
-```bash
 security-workbench skills run review_package \
-  --input-file /tmp/security-workbench-package.parsed.json \
+  --input-file /tmp/sw-package.parsed.json \
   --format pretty
-```
 
-Parse and review a lockfile:
-
-```bash
 security-workbench skills run parse_lockfiles \
   --input-file fixtures/lockfiles/package-lock.json \
-  > /tmp/security-workbench-lockfile.parsed.json
+  > /tmp/sw-lockfile.parsed.json
 
 security-workbench skills run review_package \
-  --input-file /tmp/security-workbench-lockfile.parsed.json \
+  --input-file /tmp/sw-lockfile.parsed.json \
   --format pretty
 ```
-
-## Expected output
-
-The final command should print a package review object that includes:
-
-```text
-source parser
-package or lockfile metadata
-observed dependency sections
-lockfile package inventory counts
-signals
-evidence
-limitations
-```
-
-## What this recipe observes
-
-This recipe can surface package metadata signals such as:
-
-```text
-missing observed license
-missing observed repository
-missing observed package manager
-missing observed engines
-lifecycle scripts observed
-optional dependencies observed
-bundled dependencies observed
-empty lockfile inventory observed
-lockfile package version not observed
-lockfile dependency graph observed
-root dev, optional, or peer dependencies observed
-```
-
-## What this recipe does not do
-
-This recipe intentionally does not:
-
-```text
-install packages
-execute lifecycle scripts
-inspect package tarballs
-query package registries
-perform vulnerability lookup
-perform package reputation lookup
-validate maintainer trust
-claim malicious or benign behavior
-claim exploitability
-claim dependency reachability
-score risk
-generate findings
-persist results
-send data externally
-```
-
-## Security posture
-
-All skills in this recipe are local-only:
-
-```text
-Network: none
-Persistence: none
-External binaries: none
-```
-
-File reading occurs only at the CLI `--input-file` acquisition boundary. Plugin skills receive bounded text or JSON input from the runtime.

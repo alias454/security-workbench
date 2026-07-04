@@ -1,107 +1,35 @@
-# Email header review recipe
+# Email header review
 
-Review email headers for observed routing, authentication-result, and identity-mismatch metadata using the current local CLI skill chain.
+Use this when you have raw email headers and want local routing, authentication-result, and identity-mismatch review.
 
-This recipe documents the manual chain. There is no registered `email_header_review` workflow yet.
+There is no registered email-header workflow yet, so use the manual chain.
 
-## Goal
-
-Turn email header text into evidence-backed header review signals through deterministic local steps:
-
-```text
-parse_email_headers
-  -> review_email_header
-```
-
-## Input
-
-An email header block copied from a message or saved as a text file.
-
-Example fixture:
-
-```text
-fixtures/email/auth-results-headers.txt
-```
-
-## Run the manual skill chain
-
-Install the local CLI once from the repo root:
+## Command
 
 ```bash
-pnpm cli:install-local
+security-workbench skills run parse_email_headers \
+  --input-file fixtures/email/auth-results-headers.txt \
+  > /tmp/sw-email.parsed.json
+
+security-workbench skills run review_email_header \
+  --input-file /tmp/sw-email.parsed.json \
+  --format pretty
 ```
 
-The chained JSON steps below use the installed CLI so redirected files contain only JSON output.
+## Review the output
 
-### 1. Parse email headers
-
-```bash
-security-workbench skills run parse_email_headers --input-file fixtures/email/auth-results-headers.txt > /tmp/security-workbench-email-headers.parsed.json
-```
-
-### 2. Review email header observations
-
-```bash
-security-workbench skills run review_email_header --input-file /tmp/security-workbench-email-headers.parsed.json --format pretty
-```
-
-## Expected output
-
-The final command should print an email header review object that includes:
+Look at:
 
 ```text
-source parser
-header count
-duplicate header observations
-Received header count
+Header counts
+From/Return-Path/Reply-To observations
+Received chain observations
 Authentication-Results observations
-From/To/Subject/Date/Message-ID presence
-Reply-To, Return-Path, and Sender domain observations
-signals
-evidence
-limitations
+SPF/DKIM/DMARC signals
+Evidence
+Limitations
 ```
 
-## What this recipe observes
+## Limits
 
-This recipe can surface header-derived signals such as:
-
-```text
-duplicate header names
-missing Authentication-Results
-failed or error authentication-result text
-missing Received chain
-missing Message-ID
-missing Date
-Reply-To and From domain mismatch
-Return-Path and From domain mismatch
-Sender and From domain mismatch
-```
-
-## What this recipe does not do
-
-This recipe intentionally does not:
-
-```text
-perform DNS lookup
-validate SPF, DKIM, DMARC, ARC, or BIMI
-perform reputation checks
-inspect message body, attachments, links, or landing pages
-classify a message as phishing, spam, malicious, benign, delivered, or blocked
-score risk
-generate findings
-persist results
-send data externally
-```
-
-## Security posture
-
-All skills in this recipe are local-only:
-
-```text
-Network: none
-Persistence: none
-External binaries: none
-```
-
-File reading occurs only at the CLI `--input-file` acquisition boundary. Plugin skills receive bounded text or JSON input from the runtime.
+This does not query DNS, validate SPF/DKIM/DMARC live records, inspect message body content, check reputation, or decide whether a message is phishing.
