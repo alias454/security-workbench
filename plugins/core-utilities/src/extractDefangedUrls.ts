@@ -145,16 +145,26 @@ function safeUrlString(url: URL): string {
   return clone.href;
 }
 
-function lineNumberForIndex(input: string, index: number): number {
-  return input.slice(0, index).split(/\n/).length;
+function advanceLineNumber(input: string, fromIndex: number, toIndex: number, currentLine: number): number {
+  let line = currentLine;
+  for (let index = fromIndex; index < toIndex; index += 1) {
+    if (input.charCodeAt(index) === 10) {
+      line += 1;
+    }
+  }
+  return line;
 }
 
 function candidateFromRawText(input: string): UrlCandidate[] {
   const candidates: UrlCandidate[] = [];
+  let currentLine = 1;
+  let lastScannedIndex = 0;
 
   for (const match of input.matchAll(URL_TOKEN_PATTERN)) {
     const rawValue = trimCandidate(match[0]);
     const matchIndex = match.index ?? 0;
+    currentLine = advanceLineNumber(input, lastScannedIndex, matchIndex, currentLine);
+    lastScannedIndex = matchIndex;
     const { normalizedValue, transformations } = normalizeUrlCandidate(rawValue);
 
     candidates.push({
@@ -162,7 +172,7 @@ function candidateFromRawText(input: string): UrlCandidate[] {
       normalizedValue,
       transformations,
       source: "raw_text",
-      firstSeenLine: lineNumberForIndex(input, matchIndex),
+      firstSeenLine: currentLine,
       occurrenceCount: 1,
     });
   }

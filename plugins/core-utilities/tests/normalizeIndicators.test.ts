@@ -95,6 +95,17 @@ SHA256: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
     );
   });
 
+  it("tracks first seen lines without repeated prefix scans", async () => {
+    const input = Array.from({ length: 1000 }, (_, index) =>
+      index === 999 ? "hxxps://deep[.]example/path" : "noise"
+    ).join("\n");
+
+    const result = await normalizeIndicatorsSkill.run(input);
+    const url = result.indicators.find((indicator) => indicator.normalized_value === "https://deep.example/path");
+
+    expect(url?.first_seen_line).toBe(1000);
+  });
+
   it("rejects non-string input", async () => {
     await expect(async () => await normalizeIndicatorsSkill.run(123 as unknown as string)).rejects.toThrow(
       "normalize_indicators input must be a string"

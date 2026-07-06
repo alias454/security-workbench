@@ -82,6 +82,19 @@ Mirror: hxxp://downloads<dot>example(.)net:8080/file.
     expect(result.observed.credentialed_url_count).toBe(1);
   });
 
+  it("tracks raw URL line numbers without repeated prefix scans", async () => {
+    const input = Array.from({ length: 1000 }, (_, index) =>
+      index === 999 ? "hxxps://deep[.]example/path" : "noise"
+    ).join("\n");
+
+    const result = await extractDefangedUrlsSkill.run(input);
+
+    expect(result.urls[0]).toMatchObject({
+      normalized_url: "https://deep.example/path",
+      first_seen_line: 1000,
+    });
+  });
+
   it("returns a warning when no URL candidates are observed", async () => {
     const result = await extractDefangedUrlsSkill.run("admin<at>example<dot>com example[.]com");
 
