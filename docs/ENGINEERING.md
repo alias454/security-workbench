@@ -119,9 +119,11 @@ Current file controls:
 ```text
 reject both --input and --input-file together
 reject neither
-stat before read
-reject directories
-enforce max size before and after read
+open file before measuring
+fstat the opened file handle
+reject non-regular files
+read at most maxBytes + 1 from the opened handle
+reject oversize files before or during read
 valid UTF-8 only
 no globbing
 no recursive reads
@@ -217,7 +219,7 @@ unsupported capability mode -> plugin capabilities are unavailable
 invalid permissions/exposure declaration -> plugin capabilities are unavailable
 ```
 
-Official first-party workspace plugin manifests use this schema and are validated by schema tests. Manifest tests also validate safe entrypoint declaration syntax and duplicate skill-name detection. These manifests are static metadata only; runtime loading, entrypoint file existence checks, profiles, install commands, and external plugin loading remain separate work.
+Official first-party workspace plugin manifests use this schema and are validated by schema tests. Manifest tests also validate safe entrypoint declaration syntax, scheme/URL-like entrypoint rejection, and duplicate skill-name detection. These manifests are static metadata only; runtime loading, entrypoint file existence checks, profiles, install commands, and external plugin loading remain separate work.
 
 When a plugin skill is added, removed, renamed, or materially changes output shape, update the plugin source export, `skills` array, official manifest, plugin docs, central inventory, relevant fixtures, and tests together. Use `docs/plugins/MAINTENANCE.md` as the canonical maintenance checklist.
 
@@ -259,7 +261,7 @@ External or third-party plugins should default disabled until explicitly enabled
 
 ## Pipeline direction
 
-The current workflow runner supports narrow registered workflows. Workflow definitions are validated at registration for required fields, duplicate step IDs, known skill names, and `input_from` references. General pipeline/DAG execution is not implemented.
+The current workflow runner supports narrow registered workflows. Workflow definitions are validated at registration for required fields, duplicate step IDs, known skill names, and `input_from` references. A step linked to a previous step receives that previous step's `output`, not the full `SkillRunResult` wrapper. General pipeline/DAG execution is not implemented.
 
 Pipeline classes:
 
@@ -318,7 +320,9 @@ keep skills deterministic unless explicitly declared otherwise
 keep parser output free of risk claims
 preserve observed vs inferred separation
 redact obvious secrets by default
-add malformed-input tests for parsers
+add malformed-input and worst-case input tests for parsers
+avoid direct `JSON.stringify` on arbitrary untrusted runtime outputs; use graph-safe serializers
+avoid parser hot paths that rescan whole artifacts per match; prefer linear scans or precomputed indexes
 update owning plugin docs when skill behavior changes
 update roadmap when implementation priority changes
 move completed roadmap detail into README/plugin docs instead of leaving stale task lists

@@ -81,6 +81,7 @@ text decoders do not execute decoded content
 calculate_entropy does not classify secrets
 string_normalize performs NFC only
 line utilities operate on one multiline string
+indicator extractors maintain source line metadata without per-match whole-prefix slicing
 normalize_indicators, extract_defanged_urls, and extractors are pattern-based, not intelligence lookups
 parse_url redacts credentials
 parse_jwt does not verify signatures and does not expose the raw signature segment
@@ -126,6 +127,7 @@ index registration coverage
 redaction-sensitive URL/JWT behavior
 email header folding behavior
 indicator normalization, defanged URL extraction, IOC extraction, and deduplication
+worst-case line-number tracking behavior
 line utility behavior
 CLI input-file behavior through CLI tests
 ```

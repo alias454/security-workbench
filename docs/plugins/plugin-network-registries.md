@@ -31,6 +31,7 @@ no external binaries
 no live RIR/RDAP/DNS/BGP lookups
 no reputation claims
 no malicious/benign ASN conclusions
+lookup outputs avoid shared object references so downstream redaction/export does not replace repeated match objects with duplicate-reference placeholders
 ```
 
 ## Implemented skills

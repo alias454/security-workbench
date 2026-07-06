@@ -149,6 +149,15 @@ security-workbench workflows run static_analysis_triage \
 
 `generate_finding`, `export_markdown`, and `export_json` provide small generic output helpers for workflow outputs.
 
+Output safety notes:
+
+```text
+Markdown export escapes raw HTML characters before Markdown control characters
+JSON export normalizes circular and duplicate object references before serialization
+export helpers enforce depth, node, array-item, and object-key budgets before JSON.stringify
+export_json is deterministic for normal JSON-compatible data but is not a lossless serializer for arbitrary object graphs
+```
+
 They intentionally do not:
 
 ```text
