@@ -398,18 +398,28 @@ function normalizeRecordPrefix(record: NormalizedNetworkPrefixRecord): Normalize
   };
 }
 
+function cloneMatch(match: IpPrefixMembershipMatch): IpPrefixMembershipMatch {
+  return {
+    ...match,
+    source_types: [...match.source_types],
+    origin_asns: [...match.origin_asns],
+    origin_asn_numbers: [...match.origin_asn_numbers],
+    source_entries: match.source_entries.map((sourceEntry) => ({ ...sourceEntry })),
+  };
+}
+
 function toMatch(record: NormalizedNetworkPrefixRecord): IpPrefixMembershipMatch {
   const normalized = normalizeRecordPrefix(record);
   return {
     normalized_prefix: normalized.normalized_prefix,
     ip_version: normalized.ip_version,
     prefix_length: normalized.prefix_length,
-    source_types: normalized.source_types,
-    origin_asns: normalized.origin_asns,
-    origin_asn_numbers: normalized.origin_asn_numbers,
+    source_types: [...normalized.source_types],
+    origin_asns: [...normalized.origin_asns],
+    origin_asn_numbers: [...normalized.origin_asn_numbers],
     origin_conflict: normalized.origin_conflict,
     entry_count: normalized.entry_count,
-    source_entries: normalized.source_entries,
+    source_entries: normalized.source_entries.map((sourceEntry) => ({ ...sourceEntry })),
   };
 }
 
@@ -435,7 +445,7 @@ function membershipResult(entry: IpPrefixListEntry, registryRecords: readonly No
     prefix_length: entry.prefix_length ?? hostBits(entry.ip_version),
     matched: matches.length > 0,
     match_count: matches.length,
-    most_specific_match: matches[0] ?? null,
+    most_specific_match: matches[0] === undefined ? null : cloneMatch(matches[0]),
     matches,
     comment: entry.comment,
   };
