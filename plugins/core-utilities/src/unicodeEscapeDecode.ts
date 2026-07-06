@@ -15,7 +15,7 @@ function isHex(value: string): boolean {
 }
 
 function codePointFromHex(value: string): string {
-  if (value.length === 0 || !isHex(value)) {
+  if (value.length === 0 || value.length > 6 || !isHex(value)) {
     throw new Error("unicode_escape_decode invalid Unicode escape");
   }
 
@@ -29,18 +29,18 @@ function codePointFromHex(value: string): string {
 }
 
 function decodeUnicodeEscapes(input: string): string {
-  let output = "";
+  const output: string[] = [];
 
   for (let i = 0; i < input.length; i += 1) {
     const char = input[i];
 
     if (char !== "\\") {
-      output += char;
+      output.push(char ?? "");
       continue;
     }
 
     if (i + 1 >= input.length) {
-      output += char;
+      output.push(char ?? "");
       continue;
     }
 
@@ -48,43 +48,43 @@ function decodeUnicodeEscapes(input: string): string {
 
     switch (next) {
       case "n":
-        output += "\n";
+        output.push("\n");
         i += 1;
         break;
       case "r":
-        output += "\r";
+        output.push("\r");
         i += 1;
         break;
       case "t":
-        output += "\t";
+        output.push("\t");
         i += 1;
         break;
       case "b":
-        output += "\b";
+        output.push("\b");
         i += 1;
         break;
       case "f":
-        output += "\f";
+        output.push("\f");
         i += 1;
         break;
       case "v":
-        output += "\v";
+        output.push("\v");
         i += 1;
         break;
       case "0":
-        output += "\0";
+        output.push("\0");
         i += 1;
         break;
       case "\\":
-        output += "\\";
+        output.push("\\");
         i += 1;
         break;
       case '"':
-        output += '"';
+        output.push('"');
         i += 1;
         break;
       case "'":
-        output += "'";
+        output.push("'");
         i += 1;
         break;
       case "x": {
@@ -92,7 +92,7 @@ function decodeUnicodeEscapes(input: string): string {
         if (value.length !== 2 || !isHex(value)) {
           throw new Error("unicode_escape_decode invalid hex escape");
         }
-        output += String.fromCharCode(Number.parseInt(value, 16));
+        output.push(String.fromCharCode(Number.parseInt(value, 16)));
         i += 3;
         break;
       }
@@ -104,7 +104,7 @@ function decodeUnicodeEscapes(input: string): string {
           }
 
           const value = input.slice(i + 3, end);
-          output += codePointFromHex(value);
+          output.push(codePointFromHex(value));
           i = end;
           break;
         }
@@ -114,19 +114,19 @@ function decodeUnicodeEscapes(input: string): string {
           throw new Error("unicode_escape_decode invalid Unicode escape");
         }
 
-        output += String.fromCharCode(Number.parseInt(value, 16));
+        output.push(String.fromCharCode(Number.parseInt(value, 16)));
         i += 5;
         break;
       }
       default:
         // Unknown backslash escapes are preserved to avoid changing unrelated text.
-        output += char + next;
+        output.push(`${char ?? ""}${next ?? ""}`);
         i += 1;
         break;
     }
   }
 
-  return output;
+  return output.join("");
 }
 
 export const unicodeEscapeDecodeSkill: Skill<string, UnicodeEscapeDecodeOutput> = {

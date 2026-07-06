@@ -17,13 +17,13 @@ function isHexByte(value: string): boolean {
   return /^[0-9a-fA-F]{2}$/.test(value);
 }
 
-function flushBytes(bytes: number[], output: string): string {
+function flushBytes(bytes: number[], output: string[]): void {
   if (bytes.length === 0) {
-    return output;
+    return;
   }
 
   try {
-    return output + UTF8_DECODER.decode(Uint8Array.from(bytes));
+    output.push(UTF8_DECODER.decode(Uint8Array.from(bytes)));
   } catch {
     throw new Error("quoted_printable_decode invalid UTF-8 byte sequence");
   } finally {
@@ -32,15 +32,15 @@ function flushBytes(bytes: number[], output: string): string {
 }
 
 function decodeQuotedPrintable(input: string): string {
-  let output = "";
+  const output: string[] = [];
   const bytes: number[] = [];
 
   for (let i = 0; i < input.length; i += 1) {
     const char = input[i];
 
     if (char !== "=") {
-      output = flushBytes(bytes, output);
-      output += char;
+      flushBytes(bytes, output);
+      output.push(char ?? "");
       continue;
     }
 
@@ -68,7 +68,8 @@ function decodeQuotedPrintable(input: string): string {
     i += 2;
   }
 
-  return flushBytes(bytes, output);
+  flushBytes(bytes, output);
+  return output.join("");
 }
 
 export const quotedPrintableDecodeSkill: Skill<string, QuotedPrintableDecodeOutput> = {
