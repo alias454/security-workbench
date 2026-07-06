@@ -59,6 +59,9 @@ const TEMPORAL_CLAIMS = ["exp", "nbf", "iat"] as const;
 const REMOTE_KEY_REFERENCE_HEADERS = ["jku", "x5u"] as const;
 const LONG_VALIDITY_WINDOW_SECONDS = 90 * 24 * 60 * 60;
 const SENSITIVE_CLAIM_NAME_PATTERN = /(^|[_-])(password|passwd|pwd|secret|api[_-]?key|private[_-]?key|client[_-]?secret|access[_-]?token|refresh[_-]?token|id[_-]?token|token)([_-]|$)/i;
+const MAX_SENSITIVE_CLAIM_DEPTH = 64;
+const MAX_SENSITIVE_CLAIM_NODES = 20_000;
+const MAX_SENSITIVE_CLAIM_PATHS = 1_000;
 
 function isRecord(value: unknown): value is ReviewRecord {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -193,26 +196,54 @@ function temporalClaimsPresent(payload: ReviewRecord): string[] {
   return TEMPORAL_CLAIMS.filter((claimName) => Object.prototype.hasOwnProperty.call(payload, claimName));
 }
 
-function collectSensitiveClaimPaths(value: unknown, prefix = "payload"): string[] {
+function collectSensitiveClaimPaths(value: unknown): string[] {
   if (!isRecord(value)) {
     return [];
   }
 
   const paths: string[] = [];
-  for (const [key, child] of Object.entries(value)) {
-    const path = `${prefix}.${key}`;
-    if (SENSITIVE_CLAIM_NAME_PATTERN.test(key)) {
-      paths.push(path);
+  const seen = new WeakSet<object>();
+  const stack: { value: ReviewRecord; prefix: string; depth: number }[] = [{ value, prefix: "payload", depth: 0 }];
+  let visitedNodes = 0;
+
+  while (stack.length > 0) {
+    const current = stack.pop();
+    if (!current) {
+      continue;
     }
-    if (isRecord(child)) {
-      paths.push(...collectSensitiveClaimPaths(child, path));
+
+    if (seen.has(current.value)) {
+      continue;
     }
-    if (Array.isArray(child)) {
-      child.forEach((entry, index) => {
-        if (isRecord(entry)) {
-          paths.push(...collectSensitiveClaimPaths(entry, `${path}[${String(index)}]`));
+    seen.add(current.value);
+
+    visitedNodes += 1;
+    if (visitedNodes > MAX_SENSITIVE_CLAIM_NODES || current.depth > MAX_SENSITIVE_CLAIM_DEPTH) {
+      break;
+    }
+
+    for (const [key, child] of Object.entries(current.value)) {
+      const path = `${current.prefix}.${key}`;
+      if (SENSITIVE_CLAIM_NAME_PATTERN.test(key)) {
+        paths.push(path);
+        if (paths.length >= MAX_SENSITIVE_CLAIM_PATHS) {
+          return uniqueSorted(paths);
         }
-      });
+      }
+
+      if (isRecord(child)) {
+        stack.push({ value: child, prefix: path, depth: current.depth + 1 });
+        continue;
+      }
+
+      if (Array.isArray(child)) {
+        for (let index = child.length - 1; index >= 0; index -= 1) {
+          const entry = child[index];
+          if (isRecord(entry)) {
+            stack.push({ value: entry, prefix: `${path}[${String(index)}]`, depth: current.depth + 1 });
+          }
+        }
+      }
     }
   }
 
@@ -275,10 +306,14 @@ function addSignal(
   });
 }
 
-function addJwtSignals(parsed: ParsedJwtForReview, addEvidence: ReturnType<typeof createEvidenceBuilder>["addEvidence"], signals: SignalRecord[]): void {
+function addJwtSignals(
+  parsed: ParsedJwtForReview,
+  addEvidence: ReturnType<typeof createEvidenceBuilder>["addEvidence"],
+  signals: SignalRecord[],
+  sensitiveClaimPaths: readonly string[],
+): void {
   const algorithm = parsed.algorithm?.toLowerCase() ?? null;
   const remoteHeaders = remoteKeyReferenceHeaders(parsed.header);
-  const sensitiveClaimPaths = collectSensitiveClaimPaths(parsed.payload);
   const windowSeconds = validityWindowSeconds(parsed.payload);
   const expiresAt = unixSeconds(parsed.payload.exp);
   const notBefore = unixSeconds(parsed.payload.nbf);
@@ -607,7 +642,7 @@ export function reviewJwt(input: unknown): JwtReviewOutput {
   const warnings: string[] = [];
   const sensitiveClaimPaths = collectSensitiveClaimPaths(parsed.payload);
 
-  addJwtSignals(parsed, addEvidence, signals);
+  addJwtSignals(parsed, addEvidence, signals, sensitiveClaimPaths);
 
   if ((parsed.warnings?.length ?? 0) > 0) {
     warnings.push(`Source parser emitted ${parsed.warnings?.length ?? 0} warning(s); review output preserves source_warning_count only.`);

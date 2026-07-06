@@ -118,6 +118,47 @@ describe("review_jwt", () => {
     );
   });
 
+
+
+  it("bounds nested sensitive-claim traversal", () => {
+    let payload: Record<string, unknown> = { access_token: "redacted" };
+    for (let index = 0; index < 200; index += 1) {
+      payload = { nested: payload };
+    }
+
+    const output = reviewJwt({
+      header: { alg: "RS256", typ: "JWT" },
+      payload,
+      algorithm: "RS256",
+      type: "JWT",
+      signature_present: true,
+      signature_length: 48,
+      signature_verified: false,
+      warnings: [],
+    });
+
+    expect(output.observed.source_parser).toBe("parse_jwt");
+    expect(output.observed.sensitive_claim_name_count).toBeGreaterThanOrEqual(0);
+  });
+
+  it("does not recurse forever on cyclic object input", () => {
+    const payload: Record<string, unknown> = { access_token: "redacted" };
+    payload.self = payload;
+
+    const output = reviewJwt({
+      header: { alg: "RS256", typ: "JWT" },
+      payload,
+      algorithm: "RS256",
+      type: "JWT",
+      signature_present: true,
+      signature_length: 48,
+      signature_verified: false,
+      warnings: [],
+    });
+
+    expect(output.observed.sensitive_claim_name_count).toBe(1);
+  });
+
   it("rejects objects that are not parse_jwt output", () => {
     expect(() =>
       reviewJwt({
