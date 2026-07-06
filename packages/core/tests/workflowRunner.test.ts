@@ -43,11 +43,11 @@ function buildRunner(workflow: WorkflowDefinition, skills: readonly Skill<unknow
 }
 
 describe("WorkflowRunner", () => {
-  it("runs steps in order and passes prior step results", async () => {
+  it("runs steps in order and passes prior step outputs", async () => {
     const first = skill("first", (input) => ({ received: input, value: "one" }));
     const second = skill("second", (input) => {
-      const record = input as { output?: { value?: string } };
-      return { previous: record.output?.value, value: "two" };
+      const record = input as { value?: string };
+      return { previous: record.value, value: "two" };
     });
 
     const runner = buildRunner(
@@ -105,4 +105,33 @@ describe("WorkflowRunner", () => {
     expect(result.errors[0]).toContain("stopped at step 'fail'");
     expect(result.errors[0]).toContain("boom");
   });
+
+  it("passes only prior step output to downstream steps", async () => {
+    const first = skill("first", () => ({ value: "safe" }));
+    const second = skill("second", (input) => ({
+      sawWrapperErrors: typeof input === "object" && input !== null && "errors" in input,
+      input,
+    }));
+
+    const runner = buildRunner(
+      {
+        name: "output_only",
+        version: "0.1.0",
+        description: "Output-only workflow.",
+        steps: [
+          { id: "first", skill: "first" },
+          { id: "second", skill: "second", input_from: "first" },
+        ],
+      },
+      [first, second],
+    );
+
+    const result = await runner.run("output_only", "hello");
+
+    expect(result.output).toEqual({
+      sawWrapperErrors: false,
+      input: { value: "safe" },
+    });
+  });
+
 });

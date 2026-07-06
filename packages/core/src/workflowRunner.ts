@@ -77,7 +77,7 @@ export class WorkflowRunner {
 
       for (const step of workflow.steps) {
         const source = step.input_from ?? "initial";
-        const stepInput = source === "initial" ? input : stepResults.get(source);
+        const stepInput = source === "initial" ? input : stepResults.get(source)?.output;
 
         if (stepInput === undefined) {
           throw new Error(`Workflow '${workflow.name}' step '${step.id}' references unknown input_from step: ${source}`);

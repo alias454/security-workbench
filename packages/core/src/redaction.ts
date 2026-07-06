@@ -73,15 +73,38 @@ export function isSensitiveRedactionKey(key: string): boolean {
 
 const CIRCULAR_REFERENCE = "[CIRCULAR]";
 const REDACTION_DEPTH_LIMIT = "[REDACTION_DEPTH_LIMIT]";
+const REDACTION_NODE_LIMIT = "[REDACTION_NODE_LIMIT]";
+const REDACTION_ARRAY_LIMIT = "[REDACTION_ARRAY_LIMIT]";
+const REDACTION_OBJECT_KEY_LIMIT = "[REDACTION_OBJECT_KEY_LIMIT]";
+const REDACTION_STRING_LIMIT = "[REDACTION_STRING_LIMIT]";
+const DUPLICATE_REFERENCE = "[DUPLICATE_REFERENCE]";
 const MAX_REDACTION_DEPTH = 32;
+const MAX_REDACTION_NODES = 50_000;
+const MAX_REDACTION_ARRAY_ITEMS = 5_000;
+const MAX_REDACTION_OBJECT_KEYS = 5_000;
+const MAX_REDACTION_STRING_CHARS = 1_000_000;
+
+interface RedactionState {
+  nodes: number;
+  readonly ancestors: WeakSet<object>;
+  readonly seen: WeakSet<object>;
+}
+
+function redactBoundedString(value: string): string {
+  if (value.length <= MAX_REDACTION_STRING_CHARS) {
+    return redactString(value);
+  }
+
+  return `${redactString(value.slice(0, MAX_REDACTION_STRING_CHARS))} ${REDACTION_STRING_LIMIT}`;
+}
 
 function redactValueInternal<T>(
   value: T,
   depth: number,
-  seen: WeakSet<object>
+  state: RedactionState
 ): T {
   if (typeof value === "string") {
-    return redactString(value) as T;
+    return redactBoundedString(value) as T;
   }
 
   if (value === null || typeof value !== "object") {
@@ -92,37 +115,59 @@ function redactValueInternal<T>(
     return REDACTION_DEPTH_LIMIT as T;
   }
 
+  if (state.nodes >= MAX_REDACTION_NODES) {
+    return REDACTION_NODE_LIMIT as T;
+  }
+
+  state.nodes += 1;
   const objectValue = value as object;
 
-  if (seen.has(objectValue)) {
+  if (state.ancestors.has(objectValue)) {
     return CIRCULAR_REFERENCE as T;
   }
 
-  seen.add(objectValue);
-
-  if (Array.isArray(value)) {
-    const redactedArray = value.map((item) =>
-      redactValueInternal(item, depth + 1, seen)
-    ) as T;
-    seen.delete(objectValue);
-    return redactedArray;
+  if (state.seen.has(objectValue)) {
+    return DUPLICATE_REFERENCE as T;
   }
 
-  const redactedObject = Object.fromEntries(
-    Object.entries(value as Record<string, unknown>).map(([key, nestedValue]) => [
-      key,
-      isSensitiveRedactionKey(key)
-        ? REDACTED
-        : redactValueInternal(nestedValue, depth + 1, seen),
-    ]),
-  ) as T;
+  state.seen.add(objectValue);
+  state.ancestors.add(objectValue);
 
-  seen.delete(objectValue);
-  return redactedObject;
+  try {
+    if (Array.isArray(value)) {
+      const redactedArray = value
+        .slice(0, MAX_REDACTION_ARRAY_ITEMS)
+        .map((item) => redactValueInternal(item, depth + 1, state));
+
+      if (value.length > MAX_REDACTION_ARRAY_ITEMS) {
+        redactedArray.push(REDACTION_ARRAY_LIMIT);
+      }
+
+      return redactedArray as T;
+    }
+
+    const entries = Object.entries(value as Record<string, unknown>).slice(0, MAX_REDACTION_OBJECT_KEYS);
+    const redactedObject = Object.fromEntries(
+      entries.map(([key, nestedValue]) => [
+        key,
+        isSensitiveRedactionKey(key)
+          ? REDACTED
+          : redactValueInternal(nestedValue, depth + 1, state),
+      ]),
+    ) as Record<string, unknown>;
+
+    if (Object.keys(value as Record<string, unknown>).length > MAX_REDACTION_OBJECT_KEYS) {
+      redactedObject.__redaction_limit__ = REDACTION_OBJECT_KEY_LIMIT;
+    }
+
+    return redactedObject as T;
+  } finally {
+    state.ancestors.delete(objectValue);
+  }
 }
 
 export function redactValue<T>(value: T): T {
-  return redactValueInternal(value, 0, new WeakSet<object>());
+  return redactValueInternal(value, 0, { nodes: 0, ancestors: new WeakSet<object>(), seen: new WeakSet<object>() });
 }
 
 export function toRedactedJson(value: unknown): JsonLike {

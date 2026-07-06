@@ -1,4 +1,4 @@
-import { readFile, stat } from "node:fs/promises";
+import { open, type FileHandle } from "node:fs/promises";
 import { TextDecoder } from "node:util";
 import { UsageError } from "@security-workbench/core";
 import { skillCategoryValues, type SkillCategory } from "@security-workbench/schemas";
@@ -554,45 +554,72 @@ export async function readBoundedUtf8File(
     throw new UsageError("Input file byte limit must be a positive safe integer");
   }
 
-  let fileStat;
+  let fileHandle: FileHandle;
 
   try {
-    fileStat = await stat(filePath);
+    fileHandle = await open(filePath, "r");
   } catch (error) {
     throw new UsageError(
-      `Unable to stat input file: ${error instanceof Error ? error.message : String(error)}`
+      `Unable to open input file: ${error instanceof Error ? error.message : String(error)}`
     );
   }
 
-  if (!fileStat.isFile()) {
-    throw new UsageError("--input-file must point to a regular file");
-  }
-
-  if (fileStat.size > maxBytes) {
-    throw new UsageError(
-      `Input file exceeds maximum size of ${maxBytes} bytes before read`
-    );
-  }
-
-  let content: Buffer;
-
   try {
-    content = await readFile(filePath);
+    const fileStat = await fileHandle.stat();
+
+    if (!fileStat.isFile()) {
+      throw new UsageError("--input-file must point to a regular file");
+    }
+
+    if (fileStat.size > maxBytes) {
+      throw new UsageError(
+        `Input file exceeds maximum size of ${maxBytes} bytes before read`
+      );
+    }
+
+    const chunks: Buffer[] = [];
+    const scratch = Buffer.allocUnsafe(Math.min(64 * 1024, maxBytes + 1));
+    let totalBytes = 0;
+
+    while (totalBytes <= maxBytes) {
+      const bytesToRead = Math.min(scratch.byteLength, maxBytes + 1 - totalBytes);
+
+      if (bytesToRead <= 0) {
+        break;
+      }
+
+      const { bytesRead } = await fileHandle.read(scratch, 0, bytesToRead, null);
+
+      if (bytesRead === 0) {
+        break;
+      }
+
+      totalBytes += bytesRead;
+      chunks.push(Buffer.from(scratch.subarray(0, bytesRead)));
+
+      if (totalBytes > maxBytes) {
+        throw new UsageError(
+          `Input file exceeds maximum size of ${maxBytes} bytes during read`
+        );
+      }
+    }
+
+    const content = Buffer.concat(chunks, totalBytes);
+
+    try {
+      return new TextDecoder("utf-8", { fatal: true }).decode(content);
+    } catch {
+      throw new UsageError("Input file must be valid UTF-8");
+    }
   } catch (error) {
+    if (error instanceof UsageError) {
+      throw error;
+    }
+
     throw new UsageError(
       `Unable to read input file: ${error instanceof Error ? error.message : String(error)}`
     );
-  }
-
-  if (content.byteLength > maxBytes) {
-    throw new UsageError(
-      `Input file exceeds maximum size of ${maxBytes} bytes after read`
-    );
-  }
-
-  try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(content);
-  } catch {
-    throw new UsageError("Input file must be valid UTF-8");
+  } finally {
+    await fileHandle.close();
   }
 }

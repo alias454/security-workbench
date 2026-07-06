@@ -27,6 +27,16 @@ interface DisplayOptions {
   unsafe: boolean;
 }
 
+const MAX_DISPLAY_JSON_DEPTH = 32;
+const MAX_DISPLAY_JSON_NODES = 20_000;
+const MAX_DISPLAY_ARRAY_ITEMS = 1_000;
+const MAX_DISPLAY_OBJECT_KEYS = 1_000;
+
+interface DisplaySanitizationState {
+  nodes: number;
+  readonly ancestors: WeakSet<object>;
+}
+
 function formatJson(result: FormattableSkillRunResult): string {
   return JSON.stringify(result, null, 2);
 }
@@ -42,30 +52,68 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function sanitizedForDisplay(
   value: unknown,
   options: DisplayOptions,
-  seen = new WeakSet<object>()
+  state: DisplaySanitizationState = { nodes: 0, ancestors: new WeakSet<object>() },
+  depth = 0,
 ): unknown {
   if (typeof value === "string") {
     return displayString(value, options);
   }
 
+  if (value === null || typeof value !== "object") {
+    return value;
+  }
+
+  if (depth >= MAX_DISPLAY_JSON_DEPTH) {
+    return "[DISPLAY_DEPTH_LIMIT]";
+  }
+
+  if (state.nodes >= MAX_DISPLAY_JSON_NODES) {
+    return "[DISPLAY_NODE_LIMIT]";
+  }
+
+  state.nodes += 1;
+
   if (Array.isArray(value)) {
-    if (seen.has(value)) {
+    if (state.ancestors.has(value)) {
       return "[CIRCULAR]";
     }
 
-    seen.add(value);
-    return value.map((entry) => sanitizedForDisplay(entry, options, seen));
+    state.ancestors.add(value);
+    try {
+      const entries = value
+        .slice(0, MAX_DISPLAY_ARRAY_ITEMS)
+        .map((entry) => sanitizedForDisplay(entry, options, state, depth + 1));
+
+      if (value.length > MAX_DISPLAY_ARRAY_ITEMS) {
+        entries.push("[DISPLAY_ARRAY_LIMIT]");
+      }
+
+      return entries;
+    } finally {
+      state.ancestors.delete(value);
+    }
   }
 
   if (isRecord(value)) {
-    if (seen.has(value)) {
+    if (state.ancestors.has(value)) {
       return "[CIRCULAR]";
     }
 
-    seen.add(value);
-    return Object.fromEntries(
-      Object.entries(value).map(([key, entry]) => [key, sanitizedForDisplay(entry, options, seen)])
-    );
+    state.ancestors.add(value);
+    try {
+      const entries = Object.entries(value).slice(0, MAX_DISPLAY_OBJECT_KEYS);
+      const rendered = Object.fromEntries(
+        entries.map(([key, entry]) => [key, sanitizedForDisplay(entry, options, state, depth + 1)])
+      );
+
+      if (Object.keys(value).length > MAX_DISPLAY_OBJECT_KEYS) {
+        rendered.__display_limit__ = "[DISPLAY_OBJECT_KEY_LIMIT]";
+      }
+
+      return rendered;
+    } finally {
+      state.ancestors.delete(value);
+    }
   }
 
   return value;

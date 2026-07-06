@@ -12,6 +12,11 @@ export interface DisplayRenderOptions {
   readonly maxTableColumns?: number;
   readonly maxTableRows?: number;
   readonly maxRenderedChars?: number;
+  readonly maxJsonDepth?: number;
+  readonly maxJsonNodes?: number;
+  readonly maxArrayItems?: number;
+  readonly maxObjectKeys?: number;
+  readonly maxStringSanitizeChars?: number;
 }
 
 export interface RenderedOutputView {
@@ -79,6 +84,11 @@ const DEFAULT_LIMITS = {
   maxTableColumns: 8,
   maxTableRows: 25,
   maxRenderedChars: 30_000,
+  maxJsonDepth: 32,
+  maxJsonNodes: 20_000,
+  maxArrayItems: 1_000,
+  maxObjectKeys: 1_000,
+  maxStringSanitizeChars: 64 * 1024,
 } as const;
 
 const STRUCTURED_SECTION_KEYS = ["artifact", "observed"] as const;
@@ -127,6 +137,11 @@ function resolvedLimits(options: DisplayRenderOptions): Required<DisplayRenderOp
     maxTableColumns: options.maxTableColumns ?? DEFAULT_LIMITS.maxTableColumns,
     maxTableRows: options.maxTableRows ?? DEFAULT_LIMITS.maxTableRows,
     maxRenderedChars: options.maxRenderedChars ?? DEFAULT_LIMITS.maxRenderedChars,
+    maxJsonDepth: options.maxJsonDepth ?? DEFAULT_LIMITS.maxJsonDepth,
+    maxJsonNodes: options.maxJsonNodes ?? DEFAULT_LIMITS.maxJsonNodes,
+    maxArrayItems: options.maxArrayItems ?? DEFAULT_LIMITS.maxArrayItems,
+    maxObjectKeys: options.maxObjectKeys ?? DEFAULT_LIMITS.maxObjectKeys,
+    maxStringSanitizeChars: options.maxStringSanitizeChars ?? DEFAULT_LIMITS.maxStringSanitizeChars,
   };
 }
 
@@ -185,11 +200,15 @@ function singleLine(value: string): string {
 export function safeDisplayString(value: unknown, options: DisplayRenderOptions = {}): string {
   const limits = resolvedLimits(options);
   const stringValue = typeof value === "string" ? value : String(value);
-  const stripped = stripControlSequences(stringValue).replace(/\r\n?/g, "\n");
+  const sanitizeLimit = Math.max(1, limits.maxStringSanitizeChars);
+  const preTruncated = stringValue.length > sanitizeLimit;
+  const boundedValue = preTruncated ? stringValue.slice(0, sanitizeLimit) : stringValue;
+  const stripped = stripControlSequences(boundedValue).replace(/\r\n?/g, "\n");
   const redacted = redactText(stripped);
   const defanged = limits.unsafe ? redacted : defangIocLikeText(redacted);
+  const marked = preTruncated ? `${defanged}\n[truncated before display sanitization]` : defanged;
 
-  return truncate(defanged, limits.maxValueChars);
+  return truncate(marked, limits.maxValueChars);
 }
 
 function safeLabel(value: unknown, options: DisplayRenderOptions): string {
@@ -836,27 +855,76 @@ export function renderFlatKeyValueOutput(output: unknown, options: DisplayRender
   return entries.map(([key, entry]) => `${titleCaseKey(key)}: ${summarizeValue(entry, options)}`);
 }
 
-function safeJson(value: unknown, options: DisplayRenderOptions, seen = new WeakSet<object>()): unknown {
+interface SafeJsonState {
+  nodes: number;
+  readonly ancestors: WeakSet<object>;
+}
+
+function safeJson(
+  value: unknown,
+  options: DisplayRenderOptions,
+  state: SafeJsonState = { nodes: 0, ancestors: new WeakSet<object>() },
+  depth = 0,
+): unknown {
+  const limits = resolvedLimits(options);
+
   if (typeof value === "string") {
     return safeDisplayString(value, options);
   }
 
+  if (value === null || typeof value !== "object") {
+    return value;
+  }
+
+  if (depth >= limits.maxJsonDepth) {
+    return "[DISPLAY_DEPTH_LIMIT]";
+  }
+
+  if (state.nodes >= limits.maxJsonNodes) {
+    return "[DISPLAY_NODE_LIMIT]";
+  }
+
+  state.nodes += 1;
+
   if (Array.isArray(value)) {
-    if (seen.has(value)) {
+    if (state.ancestors.has(value)) {
       return "[CIRCULAR]";
     }
 
-    seen.add(value);
-    return value.map((entry) => safeJson(entry, options, seen));
+    state.ancestors.add(value);
+    try {
+      const entries = value
+        .slice(0, limits.maxArrayItems)
+        .map((entry) => safeJson(entry, options, state, depth + 1));
+
+      if (value.length > limits.maxArrayItems) {
+        entries.push("[DISPLAY_ARRAY_LIMIT]");
+      }
+
+      return entries;
+    } finally {
+      state.ancestors.delete(value);
+    }
   }
 
   if (isRecord(value)) {
-    if (seen.has(value)) {
+    if (state.ancestors.has(value)) {
       return "[CIRCULAR]";
     }
 
-    seen.add(value);
-    return Object.fromEntries(objectEntriesWithoutDisplay(value).map(([key, entry]) => [key, safeJson(entry, options, seen)]));
+    state.ancestors.add(value);
+    try {
+      const entries = objectEntriesWithoutDisplay(value).slice(0, limits.maxObjectKeys);
+      const rendered = Object.fromEntries(entries.map(([key, entry]) => [key, safeJson(entry, options, state, depth + 1)]));
+
+      if (objectEntriesWithoutDisplay(value).length > limits.maxObjectKeys) {
+        rendered.__display_limit__ = "[DISPLAY_OBJECT_KEY_LIMIT]";
+      }
+
+      return rendered;
+    } finally {
+      state.ancestors.delete(value);
+    }
   }
 
   return value;

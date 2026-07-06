@@ -198,6 +198,26 @@ describe("plugin manifest contracts", () => {
     expect(result.errors).toContain("Plugin workflows[0].entrypoint must be an exported symbol name.");
   });
 
+  it("rejects URL-like and scheme-bearing plugin entrypoint paths", () => {
+    for (const entrypoint of [
+      "data:text/javascript,export default {}.js",
+      "file:/tmp/plugin.js",
+      "node:test.js",
+      "C:/plugin.js",
+      "https://example.invalid/plugin.js",
+    ]) {
+      const result = validatePluginManifestEntrypoints({
+        ...baseManifest,
+        entrypoint,
+      });
+
+      expect(result.valid).toBe(false);
+      expect(result.errors).toContain(
+        "Plugin entrypoint must be a relative JavaScript entrypoint path without traversal."
+      );
+    }
+  });
+
   it("detects duplicate skill names across plugin manifests", () => {
     const duplicateManifest: PluginManifest = {
       ...baseManifest,

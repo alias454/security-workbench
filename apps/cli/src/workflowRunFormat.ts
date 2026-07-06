@@ -1,5 +1,6 @@
 import type { WorkflowRunResult } from "@security-workbench/schemas";
 import type { CliRunFormat } from "./args.js";
+import { safeDisplayString } from "./displayFormat.js";
 import { formatSkillRunResult } from "./runFormat.js";
 
 export interface WorkflowRunFormatOptions {
@@ -22,11 +23,11 @@ function formatPretty(result: WorkflowRunResult, options: WorkflowRunFormatOptio
   ];
 
   if (result.errors.length > 0) {
-    lines.push("", "Errors", ...result.errors.map((error) => `- ${error}`));
+    lines.push("", "Errors", ...result.errors.map((error) => `- ${safeDisplayString(error, options)}`));
   }
 
   if (result.warnings.length > 0) {
-    lines.push("", "Warnings", ...result.warnings.map((warning) => `- ${warning}`));
+    lines.push("", "Warnings", ...result.warnings.map((warning) => `- ${safeDisplayString(warning, options)}`));
   }
 
   if (result.output !== undefined) {
