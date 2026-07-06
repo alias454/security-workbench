@@ -1,5 +1,6 @@
 import type { ConfidenceLevel, DisplayModel, DisplaySection, FindingRecord, RiskAssessment, Skill } from "@security-workbench/schemas";
 import { localOnlyPermissions } from "./localOnlyPermissions.js";
+import { markdownEscape } from "./safeOutput.js";
 
 type OutputRecord = Record<string, unknown>;
 
@@ -148,10 +149,6 @@ function unwrapInput(input: unknown): BrowserExtensionScoreForFinding {
     limitations: stringArray(candidate.limitations),
     warnings: stringArray(candidate.warnings),
   };
-}
-
-function markdownEscape(value: string): string {
-  return value.replace(/[\\`*_{}[\]()#+.!|-]/g, "\\$&");
 }
 
 function markdownValue(value: string | null | undefined): string {

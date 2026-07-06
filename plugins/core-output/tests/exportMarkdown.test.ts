@@ -66,4 +66,29 @@ describe("export_markdown", () => {
     expect(output.markdown).toContain("````json");
     expect(output.markdown).toContain('"ok": true');
   });
+
+  it("escapes raw HTML in rendered findings", () => {
+    const output = exportMarkdown({
+      finding: {
+        ...finding,
+        title: '<img src="x" onerror="alert(1)">',
+        summary: '<script>alert(1)</script> & text',
+        observed_behavior: ['<b>observed</b>'],
+      },
+    });
+
+    expect(output.markdown).toContain("&lt;img src=\"x\" onerror=\"alert\\(1\\)\"&gt;");
+    expect(output.markdown).toContain("&lt;script&gt;alert\\(1\\)&lt;/script&gt; &amp; text");
+    expect(output.markdown).not.toContain("<script>");
+    expect(output.markdown).not.toContain("<img");
+  });
+
+  it("uses DAG-safe JSON fallback serialization", () => {
+    const shared = { value: "same" };
+    const output = exportMarkdown({ first: shared, second: shared });
+
+    expect(output.markdown).toContain('"first"');
+    expect(output.markdown).toContain('"second": "[DUPLICATE_REFERENCE]"');
+  });
+
 });

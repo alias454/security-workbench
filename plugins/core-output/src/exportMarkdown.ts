@@ -1,5 +1,6 @@
 import type { FindingRecord, Skill } from "@security-workbench/schemas";
 import { localOnlyPermissions } from "./localOnlyPermissions.js";
+import { markdownEscape, safeStringify } from "./safeOutput.js";
 
 type OutputRecord = Record<string, unknown>;
 
@@ -55,10 +56,6 @@ function stringOrNull(value: unknown): string | null {
 
 function stringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : [];
-}
-
-function markdownEscape(value: string): string {
-  return value.replace(/[\\`*_{}[\]()#+.!|-]/g, "\\$&");
 }
 
 function sourceArtifact(record: unknown): { source_artifact_id: string | null; source_artifact_type: string | null } {
@@ -151,7 +148,7 @@ function renderJsonFallback(value: unknown): string {
     "Input did not contain an existing Markdown field or FindingRecord. JSON-compatible content is included for review.",
     "",
     "````json",
-    JSON.stringify(value === undefined ? null : value, null, 2),
+    safeStringify(value === undefined ? null : value),
     "````",
   ].join("\n");
 }

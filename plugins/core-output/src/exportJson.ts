@@ -1,5 +1,6 @@
 import type { Skill } from "@security-workbench/schemas";
 import { localOnlyPermissions } from "./localOnlyPermissions.js";
+import { safeStringify } from "./safeOutput.js";
 
 type OutputRecord = Record<string, unknown>;
 
@@ -73,7 +74,7 @@ function sourceArtifact(record: unknown): { source_artifact_id: string | null; s
 
 export function exportJson(input: unknown): JsonExportOutput {
   const { value, sourceKind } = unwrapInput(input);
-  const json = JSON.stringify(value === undefined ? null : value, null, 2);
+  const json = safeStringify(value === undefined ? null : value);
   const source = sourceArtifact(value);
 
   return {
