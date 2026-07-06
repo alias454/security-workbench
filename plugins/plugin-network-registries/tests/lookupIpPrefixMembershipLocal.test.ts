@@ -95,6 +95,17 @@ describe("lookup_ip_prefix_membership_local", () => {
     });
   });
 
+  it("does not share match object references between most-specific and full match lists", () => {
+    const output = lookupIpPrefixMembershipLocal(JSON.stringify({
+      candidates: "203.0.113.10",
+      registry: registryInput,
+    }));
+
+    const result = output.results[0];
+    expect(result?.most_specific_match).toEqual(result?.matches[0]);
+    expect(result?.most_specific_match).not.toBe(result?.matches[0]);
+  });
+
   it("accepts parsed candidates and normalized registry run results", () => {
     const candidates = parseIpPrefixList("203.0.113.10\n198.51.100.20");
     const registry = normalizeNetworkRegistrySnapshot(JSON.stringify(registryInput));

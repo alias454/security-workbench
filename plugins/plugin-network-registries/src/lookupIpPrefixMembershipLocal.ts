@@ -105,6 +105,11 @@ interface ParsedRange {
   readonly end: bigint;
 }
 
+interface RegistryRecordWithRange {
+  readonly record: NormalizedNetworkPrefixRecord;
+  readonly range: ParsedRange;
+}
+
 function assertString(input: string): void {
   if (typeof input !== "string") {
     throw new Error("lookup_ip_prefix_membership_local input must be a string");
@@ -423,15 +428,13 @@ function toMatch(record: NormalizedNetworkPrefixRecord): IpPrefixMembershipMatch
   };
 }
 
-function membershipResult(entry: IpPrefixListEntry, registryRecords: readonly NormalizedNetworkPrefixRecord[]): IpPrefixMembershipResult {
+function membershipResult(entry: IpPrefixListEntry, registryRecordsWithRange: readonly RegistryRecordWithRange[]): IpPrefixMembershipResult {
   const range = candidateRange(entry);
   const matches = range === null
     ? []
-    : registryRecords
-        .filter((record) => {
-          const recordRange = registryRange(record);
-          return recordRange !== null && containsRange(recordRange, range);
-        })
+    : registryRecordsWithRange
+        .filter(({ range: recordRange }) => containsRange(recordRange, range))
+        .map(({ record }) => record)
         .sort((left, right) => right.prefix_length - left.prefix_length || left.normalized_prefix.localeCompare(right.normalized_prefix))
         .map(toMatch);
 
@@ -475,8 +478,14 @@ export function lookupIpPrefixMembershipLocal(input: string): LookupIpPrefixMemb
   const candidates = parseCandidateInput(candidateValue);
   const registry = parseRegistryInput(registryValue);
   const prefixRecords = registry.snapshot.prefix_records.map(normalizeRecordPrefix);
+  const registryRecordsWithRange = prefixRecords
+    .map((record): { record: NormalizedNetworkPrefixRecord; range: ParsedRange | null } => ({
+      record,
+      range: registryRange(record),
+    }))
+    .filter((item): item is RegistryRecordWithRange => item.range !== null);
   const warnings = [...candidates.warnings, ...registry.snapshot.warnings];
-  const results = candidates.entries.map((entry) => membershipResult(entry, prefixRecords));
+  const results = candidates.entries.map((entry) => membershipResult(entry, registryRecordsWithRange));
   const matchedResults = results.filter((result) => result.matched);
   const unmatchedResults = results.filter((result) => !result.matched);
   const matchedOriginAsns = uniqueSorted(matchedResults.flatMap((result) => result.matches.flatMap((match) => match.origin_asns)));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseIpPrefixList, parseIpPrefixListSkill } from "../src/parseIpPrefixList.js";
+import { parseIpPrefixList, parseIpPrefixListSkill, parseLineValue } from "../src/parseIpPrefixList.js";
 import { skills } from "../src/index.js";
 
 async function runIpPrefixList(input: string) {
@@ -79,6 +79,24 @@ describe("parse_ip_prefix_list", () => {
       },
     ]);
     expect(output.warnings).toEqual([]);
+  });
+
+  it("exposes lightweight line-value parsing for large registry row parsers", () => {
+    expect(parseLineValue("203.0.113.0/24")).toEqual({
+      parsed: {
+        kind: "cidr",
+        address: "203.0.113.0",
+        normalized_address: "203.0.113.0",
+        ip_version: "ipv4",
+        prefix_length: 24,
+        normalized_value: "203.0.113.0/24",
+      },
+      reason: null,
+    });
+    expect(parseLineValue("203.0.113.0 24")).toEqual({
+      parsed: null,
+      reason: "line must contain exactly one IP address or CIDR prefix token",
+    });
   });
 
   it("preserves valid entries and reports malformed lines", async () => {

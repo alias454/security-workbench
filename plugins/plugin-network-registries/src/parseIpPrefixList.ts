@@ -62,7 +62,7 @@ interface ParsedAddress {
   readonly normalized_address: string;
 }
 
-interface ParsedLineValue {
+export interface ParsedLineValue {
   readonly kind: IpPrefixEntryKind;
   readonly address: string;
   readonly normalized_address: string;
@@ -240,7 +240,7 @@ function parsePrefixLength(value: string): number | null {
   return Number.isInteger(prefixLength) ? prefixLength : null;
 }
 
-function parseLineValue(value: string): { parsed: ParsedLineValue | null; reason: string | null } {
+export function parseLineValue(value: string): { parsed: ParsedLineValue | null; reason: string | null } {
   if (/\s|,/.test(value)) {
     return { parsed: null, reason: "line must contain exactly one IP address or CIDR prefix token" };
   }
