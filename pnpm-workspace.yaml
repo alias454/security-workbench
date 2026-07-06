@@ -2,9 +2,12 @@ packages:
   - "apps/*"
   - "packages/*"
   - "plugins/*"
+
 minimumReleaseAge: 10080
 trustPolicy: no-downgrade
 blockExoticSubdeps: true
+strictDepBuilds: true
+
 trustPolicyExclude:
   - "vite@5.4.21"
 

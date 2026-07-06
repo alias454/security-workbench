@@ -172,6 +172,10 @@ security-workbench skills run review_security_headers --input-file /tmp/http-hea
 security-workbench skills run parse_browser_extension_manifest --input-file "$PWD/fixtures/browser-extension/manifest-v3-basic.json" --format pretty
 ```
 
+## Parser safety notes
+
+Parser implementations handle untrusted, bounded text artifacts. Avoid regex or per-record patterns that rescan the whole artifact for each candidate. Prefer precomputed maps, monotonic scans, and marker-based extraction for worst-case inputs such as large SBOM relationship sets, unmatched template expressions, folded headers, and unmatched PEM blocks.
+
 ## Test themes
 
 ```text
@@ -179,6 +183,7 @@ skill registration
 local-only permissions
 valid artifact parsing
 malformed input handling
+worst-case input handling for parser hot paths
 optional/malformed shape warnings
 redaction-sensitive behavior
 pretty output coverage through CLI tests

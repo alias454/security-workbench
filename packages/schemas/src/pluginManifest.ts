@@ -102,12 +102,13 @@ function hasUnsafePathSegment(value: string): boolean {
 function isRelativeEntrypointPath(value: string): boolean {
   return (
     isNonEmptyString(value) &&
+    value.endsWith(".js") &&
+    !URL.canParse(value) &&
+    !value.includes(":") &&
     !value.startsWith("/") &&
     !value.startsWith("~") &&
-    !value.includes("://") &&
     !value.includes("\\") &&
-    !hasUnsafePathSegment(value) &&
-    value.endsWith(".js")
+    !hasUnsafePathSegment(value)
   );
 }
 

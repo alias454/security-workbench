@@ -19,8 +19,9 @@ Local means control-owned: the artifact stays inside the user's security boundar
 
 ```text
 strict CLI argument parsing
-bounded --input-file handling
+fd-based bounded --input-file handling
 runtime input size limits
+DAG/circular-safe input-size estimation
 structured completed/failed/refused statuses
 registered skill runner
 registered workflow runner
@@ -31,7 +32,9 @@ external binaries refused
 skill permission metadata
 plugin manifest schema contract
 redaction enabled by default
+bounded redaction traversal for deep, broad, circular, and duplicate object graphs
 safe JSON parsing helpers
+safe Markdown/JSON export helpers
 local transform/parser/reviewer/scoring/output skills
 generic draft finding and export helpers
 fixture-backed smoke coverage
@@ -146,7 +149,7 @@ no telemetry
 no network-capable skills
 no persistence
 no external binaries
-bounded input-file read at CLI boundary
+fd-based bounded input-file read at CLI boundary
 runtime redaction enabled by default
 ```
 
@@ -265,7 +268,9 @@ authorization values
 embedded credentials
 ```
 
-Markdown/HTML/Web exports must escape rendered content and avoid making refanged URLs clickable by default.
+Markdown/HTML/Web exports must escape rendered content and avoid making refanged URLs clickable by default. Markdown exports encode raw HTML characters before Markdown escaping.
+
+JSON export helpers must not call `JSON.stringify` directly on arbitrary runtime outputs. Exporters should normalize circular, duplicate, deep, or overly broad object graphs to explicit placeholders before serialization so a small shared object graph cannot expand into an unbounded output.
 
 Pretty output uses the shared display model renderer when `output.display` is present. The display model is a declarative presentation contract, not executable rendering logic. The CLI validates the model and applies safe terminal rendering controls.
 
@@ -324,13 +329,14 @@ Current controls:
 
 ```text
 input size limits
+bounded graph traversal for input measurement and redaction
 JSON.parse only for JSON
 YAML custom tags rejected
 CSV formulas not evaluated
 no archive extraction
 no dynamic artifact execution
 no external binaries
-malformed tests for parsers
+malformed and worst-case input tests for parsers
 ```
 
 ### Accidental network disclosure

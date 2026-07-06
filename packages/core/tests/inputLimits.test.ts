@@ -10,6 +10,21 @@ describe("input limits", () => {
     expect(estimateInputBytes("hello")).toBe(5);
   });
 
+  it("estimates object graphs without JSON serialization amplification", () => {
+    const shared = { value: "x".repeat(32) };
+    const input = Array.from({ length: 1000 }, () => shared);
+
+    expect(() => estimateInputBytes(input)).not.toThrow();
+    expect(estimateInputBytes(input)).toBeLessThan(10_000);
+  });
+
+  it("estimates circular object graphs without throwing", () => {
+    const input: Record<string, unknown> = { name: "root" };
+    input.self = input;
+
+    expect(() => estimateInputBytes(input)).not.toThrow();
+  });
+
   it("refuses oversized input", () => {
     expect(() => enforceInputSize("hello", 0.000001)).toThrow(
       /Input refused:/

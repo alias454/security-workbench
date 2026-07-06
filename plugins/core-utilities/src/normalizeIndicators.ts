@@ -155,14 +155,26 @@ function normalizeText(input: string): string {
     .replace(/\s+at\s+/gi, "@");
 }
 
-function lineNumberForIndex(input: string, index: number): number {
-  return input.slice(0, index).split(/\n/).length;
+function advanceLineNumber(input: string, fromIndex: number, toIndex: number, currentLine: number): number {
+  let line = currentLine;
+  for (let index = fromIndex; index < toIndex; index += 1) {
+    if (input.charCodeAt(index) === 10) {
+      line += 1;
+    }
+  }
+  return line;
 }
 
 function addPatternCandidates(input: string, pattern: RegExp, candidates: CandidateObservation[]): void {
+  let currentLine = 1;
+  let lastScannedIndex = 0;
+
   for (const match of input.matchAll(pattern)) {
     const rawValue = match[0];
     const matchIndex = match.index ?? 0;
+    currentLine = advanceLineNumber(input, lastScannedIndex, matchIndex, currentLine);
+    lastScannedIndex = matchIndex;
+
     const { normalizedValue, transformations } = normalizeCandidate(rawValue);
     if (normalizedValue.length === 0) {
       continue;
@@ -172,7 +184,7 @@ function addPatternCandidates(input: string, pattern: RegExp, candidates: Candid
       originalValue: trimCandidate(rawValue),
       normalizedValue,
       transformations,
-      firstSeenLine: lineNumberForIndex(input, matchIndex),
+      firstSeenLine: currentLine,
     });
   }
 }

@@ -43,6 +43,16 @@ describe("redaction", () => {
     });
   });
 
+  it("does not repeatedly traverse duplicate object references", () => {
+    const shared = { token: "Bearer abcdefghijklmnop" };
+    const input = { first: shared, second: shared };
+
+    expect(redactValue(input)).toEqual({
+      first: { token: "[REDACTED]" },
+      second: "[DUPLICATE_REFERENCE]",
+    });
+  });
+
   it("caps redaction recursion depth", () => {
     let value: Record<string, unknown> = { leaf: "done" };
 
