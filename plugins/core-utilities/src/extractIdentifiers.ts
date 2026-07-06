@@ -16,6 +16,12 @@ const cvePattern = /\bCVE-\d{4}-\d{4,}\b/gi;
 const uuidPattern =
   /\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b/g;
 
+function assertString(input: string, skillName: string): void {
+  if (typeof input !== "string") {
+    throw new Error(`${skillName} input must be a string`);
+  }
+}
+
 function uniqueFirstSeen(values: string[]): string[] {
   const seen = new Set<string>();
   const unique: string[] = [];
@@ -46,6 +52,7 @@ export const extractCvesSkill: Skill<string, ExtractCvesOutput> = {
     permissions: localOnlyPermissions,
   },
   run(input) {
+    assertString(input, "extract_cves");
     const cves = uniqueFirstSeen(
       Array.from(input.matchAll(cvePattern), (match) => match[0].toUpperCase()),
     );
@@ -71,6 +78,7 @@ export const extractUuidsSkill: Skill<string, ExtractUuidsOutput> = {
     permissions: localOnlyPermissions,
   },
   run(input) {
+    assertString(input, "extract_uuids");
     const uuids = uniqueFirstSeen(
       Array.from(input.matchAll(uuidPattern), (match) => match[0].toLowerCase()),
     );

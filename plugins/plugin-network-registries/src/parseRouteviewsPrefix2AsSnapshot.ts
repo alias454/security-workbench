@@ -9,7 +9,7 @@ import {
   stripInlineComment,
   type AsnListLineEnding,
 } from "./asnParsing.js";
-import { parseIpPrefixList, type IpAddressVersion } from "./parseIpPrefixList.js";
+import { parseLineValue, type IpAddressVersion } from "./parseIpPrefixList.js";
 
 export type RouteviewsPrefixOriginType = "single" | "set";
 
@@ -124,24 +124,19 @@ function parsePrefixFields(prefix: string, prefixLengthToken: string): { parsed:
     return { parsed: null, reason: "invalid prefix length" };
   }
 
-  try {
-    const output = parseIpPrefixList(`${prefix}/${prefixLength}`);
-    const entry = output.observed.entries[0];
-    if (!entry || entry.kind !== "cidr" || entry.prefix_length === null) {
-      return { parsed: null, reason: "invalid prefix or prefix length" };
-    }
-
-    return {
-      parsed: {
-        normalized_prefix: entry.normalized_value,
-        ip_version: entry.ip_version,
-        prefix_length: entry.prefix_length,
-      },
-      reason: null,
-    };
-  } catch {
+  const { parsed } = parseLineValue(`${prefix}/${prefixLength}`);
+  if (parsed === null || parsed.kind !== "cidr" || parsed.prefix_length === null) {
     return { parsed: null, reason: "invalid prefix or prefix length" };
   }
+
+  return {
+    parsed: {
+      normalized_prefix: parsed.normalized_value,
+      ip_version: parsed.ip_version,
+      prefix_length: parsed.prefix_length,
+    },
+    reason: null,
+  };
 }
 
 function parseOriginAsns(value: string): { parsed: ParsedOriginAsns | null; reason: string | null } {

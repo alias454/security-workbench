@@ -10,7 +10,7 @@ import {
   stripInlineComment,
   type AsnListLineEnding,
 } from "./asnParsing.js";
-import { parseIpPrefixList, type IpAddressVersion } from "./parseIpPrefixList.js";
+import { parseLineValue, type IpAddressVersion } from "./parseIpPrefixList.js";
 
 export interface BgpPrefixTableEntry {
   readonly line: number;
@@ -87,21 +87,16 @@ function parsePrefixToken(token: string): ParsedPrefixToken | null {
     return null;
   }
 
-  try {
-    const output = parseIpPrefixList(token);
-    const entry = output.observed.entries[0];
-    if (!entry || entry.kind !== "cidr" || entry.prefix_length === null) {
-      return null;
-    }
-
-    return {
-      normalized_prefix: entry.normalized_value,
-      ip_version: entry.ip_version,
-      prefix_length: entry.prefix_length,
-    };
-  } catch {
+  const { parsed } = parseLineValue(token);
+  if (parsed === null || parsed.kind !== "cidr" || parsed.prefix_length === null) {
     return null;
   }
+
+  return {
+    normalized_prefix: parsed.normalized_value,
+    ip_version: parsed.ip_version,
+    prefix_length: parsed.prefix_length,
+  };
 }
 
 function parseBgpRow(value: string): { entry: Omit<BgpPrefixTableEntry, "line" | "value" | "comment"> | null; reason: string | null } {

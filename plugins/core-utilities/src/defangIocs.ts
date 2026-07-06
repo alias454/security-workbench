@@ -4,18 +4,18 @@ const PRESERVED_DEFANGED_TOKENS = ["[.]", "(.)", "{.}", "[dot]", "(dot)", "{dot}
 function assertString(input: string): void { if (typeof input !== "string") throw new Error("defang_iocs input must be a string"); }
 function startsWithCaseInsensitive(input: string, index: number, token: string): boolean { return input.slice(index, index + token.length).toLowerCase() === token.toLowerCase(); }
 export function defangText(input: string): string {
-  let output = "";
+  const output: string[] = [];
   for (let index = 0; index < input.length; ) {
-    if (startsWithCaseInsensitive(input, index, "https://")) { output += "hxxps://"; index += "https://".length; continue; }
-    if (startsWithCaseInsensitive(input, index, "http://")) { output += "hxxp://"; index += "http://".length; continue; }
+    if (startsWithCaseInsensitive(input, index, "https://")) { output.push("hxxps://"); index += "https://".length; continue; }
+    if (startsWithCaseInsensitive(input, index, "http://")) { output.push("hxxp://"); index += "http://".length; continue; }
     const preservedToken = PRESERVED_DEFANGED_TOKENS.find((token) => startsWithCaseInsensitive(input, index, token));
-    if (preservedToken !== undefined) { output += input.slice(index, index + preservedToken.length); index += preservedToken.length; continue; }
+    if (preservedToken !== undefined) { output.push(input.slice(index, index + preservedToken.length)); index += preservedToken.length; continue; }
     const character = input[index];
-    if (character === ".") { output += "[.]"; index += 1; continue; }
-    if (character === "@") { output += "[@]"; index += 1; continue; }
-    output += character; index += 1;
+    if (character === ".") { output.push("[.]"); index += 1; continue; }
+    if (character === "@") { output.push("[@]"); index += 1; continue; }
+    output.push(character ?? ""); index += 1;
   }
-  return output;
+  return output.join("");
 }
 export const defangIocsSkill: Skill<string, DefangIocsOutput> = {
   metadata: {
