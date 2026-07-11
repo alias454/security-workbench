@@ -603,6 +603,20 @@ run_ok_require_output_pattern "transform list includes scanner_summary" '^scanne
 run_ok_require_output_pattern "transform list includes merge_scanner_results" '^merge_scanner_results[[:space:]]' "${CLI[@]}" skills list --category transform --format tsv
 run_ok_require_output_pattern "transform list includes normalize_indicators" '^normalize_indicators[[:space:]]' "${CLI[@]}" skills list --category transform --format tsv
 
+run_ok "plugins list" "${CLI[@]}" plugins list
+run_ok "plugins list --format table" "${CLI[@]}" plugins list --format table
+run_ok_require_output_pattern "plugins list table uses Status column" "Status" "${CLI[@]}" plugins list --format table
+run_ok "plugins list --format json" "${CLI[@]}" plugins list --format json
+run_ok "plugins list --format tsv" "${CLI[@]}" plugins list --format tsv
+run_ok "list plugins alias" "${CLI[@]}" list plugins
+run_ok_require_output_pattern "plugins list includes core-utilities" '^core-utilities[[:space:]]' "${CLI[@]}" plugins list --format tsv
+run_ok_require_output_pattern "plugins list includes plugin-network-registries" '^plugin-network-registries[[:space:]]' "${CLI[@]}" plugins list --format tsv
+run_ok "plugins describe core-utilities" "${CLI[@]}" plugins describe core-utilities
+run_ok "plugins describe core-utilities --format table" "${CLI[@]}" plugins describe core-utilities --format table
+run_ok_require_output_pattern "plugins describe includes Permissions" "Permissions" "${CLI[@]}" plugins describe core-utilities --format table
+run_ok "plugins describe core-utilities --format json" "${CLI[@]}" plugins describe core-utilities --format json
+run_ok "plugins describe core-utilities --format tsv" "${CLI[@]}" plugins describe core-utilities --format tsv
+
 smoke_section "workflows"
 
 run_ok "workflows list" "${CLI[@]}" workflows list
@@ -758,6 +772,9 @@ run_expect_fail "skills describe rejects unknown skill" "${CLI[@]}" skills descr
 run_expect_fail "workflows describe requires workflow name" "${CLI[@]}" workflows describe
 run_expect_fail "workflows describe rejects bad --format" "${CLI[@]}" workflows describe jwt_review --format pretty
 run_expect_fail "workflows describe rejects unknown workflow" "${CLI[@]}" workflows describe no_such_workflow
+run_expect_fail "plugins list rejects bad --format" "${CLI[@]}" plugins list --format yaml
+run_expect_fail "plugins describe requires plugin name" "${CLI[@]}" plugins describe
+run_expect_fail "plugins describe rejects unknown plugin" "${CLI[@]}" plugins describe no_such_plugin
 run_expect_fail "reject both --input and --input-file" "${CLI[@]}" skills run base64_encode --input "Hello" --input-file "$TMP_ROOT/base64.txt"
 run_expect_fail "reject directory as --input-file" "${CLI[@]}" skills run base64_encode --input-file "$TMP_ROOT"
 run_expect_fail "base32_decode rejects bad middle padding" "${CLI[@]}" skills run base32_decode --input "NBS=Y3DP"
@@ -1335,7 +1352,7 @@ smoke_section "source-audit"
 
 if should_run_current_section; then
 log_section "SOURCE AUDIT: suspicious API scan"
-log "Expected hits: bounded CLI input reads, bounded core workspace-plugin manifest discovery, and filesystem helpers in their tests."
+log "Expected hits: bounded CLI input reads, bounded CLI plugin-root resolution, bounded core workspace-plugin manifest discovery, and filesystem helpers in their tests."
 log "Expected benign text hit: unicode_escape_decode description contains 'without eval'."
 log "Unexpected hits: fetch, child_process, exec, spawn, process.env, network modules, or undeclared filesystem use."
 
@@ -1349,6 +1366,9 @@ awk '
   /^apps\/cli\/src\/args\.ts:1:import \{ open, type FileHandle \} from "node:fs\/promises";$/ { next }
   /^apps\/cli\/tests\/args\.test\.ts:1:import \{ mkdir, mkdtemp, rm, writeFile \} from "node:fs\/promises";$/ { next }
   /^apps\/cli\/tests\/args\.test\.ts:[0-9]+:      await writeFile\(file, / { next }
+  /^apps\/cli\/src\/pluginWorkspaceRoot\.ts:1:import \{ lstat, open, realpath, type FileHandle \} from "node:fs\/promises";$/ { next }
+  /^apps\/cli\/tests\/pluginWorkspaceRoot\.test\.ts:1:import \{ mkdir, mkdtemp, rm, symlink, writeFile \} from "node:fs\/promises";$/ { next }
+  /^apps\/cli\/tests\/pluginWorkspaceRoot\.test\.ts:[0-9]+:[[:space:]]+await (mkdir|writeFile|symlink)\(/ { next }
   /^packages\/core\/src\/workspacePluginDiscovery\.ts:1:import \{ lstat, open, opendir, realpath, type FileHandle \} from "node:fs\/promises";$/ { next }
   /^packages\/core\/tests\/workspacePluginDiscovery\.test\.ts:1:import \{ mkdir, mkdtemp, rm, symlink, writeFile \} from "node:fs\/promises";$/ { next }
   /^packages\/core\/tests\/workspacePluginDiscovery\.test\.ts:[0-9]+:[[:space:]]+await (mkdir|writeFile)\(/ { next }

@@ -42,6 +42,7 @@ runtime redaction helpers
 shared safe pretty-output rendering
 first-party workflow display models
 bounded first-party workspace plugin manifest discovery
+CLI plugins list / describe
 fixture-backed smoke script
 ```
 
@@ -92,6 +93,8 @@ security-workbench help
 security-workbench list
 security-workbench skills list
 security-workbench workflows list --format table
+security-workbench plugins list --format table
+security-workbench plugins describe core-utilities
 ```
 
 Run a single skill:
