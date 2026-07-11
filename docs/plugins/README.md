@@ -309,9 +309,9 @@ ASN normalization used only by network registries belongs in the network-registr
 
 `packages/schemas` defines the shared plugin manifest schema contract. It covers plugin identity, package name, version, description, entrypoint declaration, trust tier, capability modes, permission metadata, exposure declaration, skill declarations, optional workflow declarations, docs path, owned paths, and dependencies.
 
-The manifest schema is a contract only. It does not load plugins, verify entrypoint files, install packages, enable external execution, or bypass runtime policy.
+The manifest schema is a contract only. It does not load plugin code, install packages, enable external execution, or bypass runtime policy.
 
-Official first-party plugin manifests now live beside each workspace plugin as `plugin.security-workbench.json` and are validated against the shared schema in `packages/schemas` tests. Manifest tests also validate entrypoint declaration syntax and duplicate skill-name detection. They are static metadata only; they are not loaded dynamically at runtime yet.
+Official first-party plugin manifests live beside each workspace plugin as `plugin.security-workbench.json` and are validated against the shared schema in `packages/schemas` tests. `packages/core` also provides bounded workspace discovery for these direct-child manifests. Discovery validates UTF-8/JSON, schema shape, entrypoint declarations, runtime entrypoint existence and containment, and duplicate plugin/package/skill identities without importing plugin code.
 
 Current official manifest files:
 
@@ -325,7 +325,7 @@ plugins/core-scoring/plugin.security-workbench.json
 plugins/core-output/plugin.security-workbench.json
 ```
 
-Future work should add runtime entrypoint file existence checks before workspace discovery, local profiles, enable/disable config, or external plugin installation.
+Workspace discovery is metadata-only and does not change the current static CLI registration behavior. Plugin list/describe output, quality labels, local profiles, enable/disable configuration, install commands, and external plugin execution remain separate work.
 
 Maintenance guidance for adding or changing plugin skills, manifests, docs, fixtures, and smoke coverage lives in `docs/plugins/MAINTENANCE.md`.
 

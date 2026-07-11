@@ -29,3 +29,12 @@ export {
 } from "./redaction.js";
 export { WorkflowRegistry } from "./workflowRegistry.js";
 export { WorkflowRunner } from "./workflowRunner.js";
+export {
+  DEFAULT_MAX_PLUGIN_MANIFEST_BYTES,
+  DEFAULT_MAX_WORKSPACE_PLUGINS,
+  discoverWorkspacePlugins,
+} from "./workspacePluginDiscovery.js";
+export type {
+  WorkspacePluginDiscoveryOptions,
+  WorkspacePluginDiscoveryRecord,
+} from "./workspacePluginDiscovery.js";

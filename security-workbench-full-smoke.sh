@@ -1335,21 +1335,23 @@ smoke_section "source-audit"
 
 if should_run_current_section; then
 log_section "SOURCE AUDIT: suspicious API scan"
-log "Expected hits: bounded readFile/stat in apps/cli/src/args.ts and filesystem helpers in CLI tests."
+log "Expected hits: bounded CLI input reads, bounded core workspace-plugin manifest discovery, and filesystem helpers in their tests."
 log "Expected benign text hit: unicode_escape_decode description contains 'without eval'."
-log "Unexpected hits: fetch, child_process, exec, spawn, process.env, network modules, or filesystem use inside runtime/plugin packages."
+log "Unexpected hits: fetch, child_process, exec, spawn, process.env, network modules, or undeclared filesystem use."
 
 AUDIT_RAW="$TMP_ROOT/source-audit-raw.txt"
 AUDIT_UNEXPECTED="$TMP_ROOT/source-audit-unexpected.txt"
 
-grep -RInE '\b(fetch|XMLHttpRequest|WebSocket|child_process|exec|spawn|fork|eval|Function|process\.env|fs\.|readFile|writeFile|appendFile|rmSync|unlink|mkdir|net\.|dns\.|http\.|https\.)\b' apps packages plugins --exclude-dir=node_modules --exclude-dir=dist >"$AUDIT_RAW" 2>&1 || true
+grep -RInE '\b(fetch|XMLHttpRequest|WebSocket|child_process|exec|spawn|fork|eval|Function|process\.env|fs\.|readFile|writeFile|appendFile|rmSync|unlink|mkdir|net\.|dns\.|http\.|https\.)\b|node:fs(/promises)?' apps packages plugins --exclude-dir=node_modules --exclude-dir=dist >"$AUDIT_RAW" 2>&1 || true
 cat "$AUDIT_RAW" >>"$OUT"
 
 awk '
-  /^apps\/cli\/src\/args\.ts:1:import \{ readFile, stat \} from "node:fs\/promises";$/ { next }
-  /^apps\/cli\/src\/args\.ts:[0-9]+:    content = await readFile\(filePath\);$/ { next }
+  /^apps\/cli\/src\/args\.ts:1:import \{ open, type FileHandle \} from "node:fs\/promises";$/ { next }
   /^apps\/cli\/tests\/args\.test\.ts:1:import \{ mkdir, mkdtemp, rm, writeFile \} from "node:fs\/promises";$/ { next }
   /^apps\/cli\/tests\/args\.test\.ts:[0-9]+:      await writeFile\(file, / { next }
+  /^packages\/core\/src\/workspacePluginDiscovery\.ts:1:import \{ lstat, open, opendir, realpath, type FileHandle \} from "node:fs\/promises";$/ { next }
+  /^packages\/core\/tests\/workspacePluginDiscovery\.test\.ts:1:import \{ mkdir, mkdtemp, rm, symlink, writeFile \} from "node:fs\/promises";$/ { next }
+  /^packages\/core\/tests\/workspacePluginDiscovery\.test\.ts:[0-9]+:[[:space:]]+await (mkdir|writeFile)\(/ { next }
   /^plugins\/core-utilities\/src\/unicodeEscapeDecode\.ts:[0-9]+:    description: "Decode common JavaScript-style Unicode and character escapes without eval\.",$/ { next }
   { print }
 ' "$AUDIT_RAW" >"$AUDIT_UNEXPECTED"

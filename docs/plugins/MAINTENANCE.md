@@ -75,7 +75,7 @@ manifest skills[].category   -> skill.category
 manifest skills[].entrypoint -> exported skill symbol from src/index.ts
 ```
 
-Current manifest validation checks schema shape, entrypoint declaration syntax, expected official plugin set, skill counts, and duplicate skill names. It does not import plugin code or check entrypoint file existence yet.
+Current manifest validation checks schema shape, entrypoint declaration syntax, expected official plugin set, skill counts, and duplicate skill names. Workspace discovery additionally performs bounded UTF-8/JSON reads, runtime entrypoint existence/containment checks, and duplicate plugin/package/skill diagnostics. It does not import or execute plugin code.
 
 Run these after manifest changes:
 

@@ -155,7 +155,8 @@ Current:
 ```text
 official plugins wired directly by CLI
 plugin manifest schema contract exists in packages/schemas
-manifest loader not implemented
+bounded first-party workspace manifest discovery exists in packages/core
+dynamic plugin code loading is not implemented
 plugin install/search/update not implemented
 third-party plugin execution not enabled
 ```
@@ -208,7 +209,7 @@ Plugin installation is a trust decision. Manifest metadata is not a sandbox. Val
 
 The shared plugin manifest schema contract lives in `packages/schemas`. It defines the stable shape for future first-party and external plugin manifests, including identity, package name, version, entrypoint declaration, trust tier, capability modes, permissions, exposure declaration, skills, optional workflows, docs, owned paths, and dependencies.
 
-The schema is not a loader. It does not discover packages, import code, enforce policy, or enable third-party execution. Those remain separate runtime and adapter tasks.
+The schema is not a loader. It does not discover packages, import code, enforce policy, or enable third-party execution. Workspace discovery is a separate runtime operation that consumes this contract.
 
 Manifest validation should fail closed:
 
@@ -219,7 +220,11 @@ unsupported capability mode -> plugin capabilities are unavailable
 invalid permissions/exposure declaration -> plugin capabilities are unavailable
 ```
 
-Official first-party workspace plugin manifests use this schema and are validated by schema tests. Manifest tests also validate safe entrypoint declaration syntax, scheme/URL-like entrypoint rejection, and duplicate skill-name detection. These manifests are static metadata only; runtime loading, entrypoint file existence checks, profiles, install commands, and external plugin loading remain separate work.
+Official first-party workspace plugin manifests use this schema and are validated by schema tests. Manifest tests also validate safe entrypoint declaration syntax, scheme/URL-like entrypoint rejection, and duplicate skill-name detection.
+
+`discoverWorkspacePlugins` in `packages/core` now discovers direct child plugin directories under `plugins/`, reads each manifest with explicit plugin-count and byte limits, requires valid UTF-8 and JSON, applies the existing schema and entrypoint-declaration checks, verifies that the declared runtime entrypoint exists inside the plugin directory, and reports duplicate plugin names, package names, and skill names. Discovery returns structured records and diagnostics in deterministic directory order.
+
+Workspace discovery does not import or execute plugin code, install packages, change runtime registration, apply profiles, or enable third-party plugins. Official plugin execution remains statically wired by the CLI until the later enable/disable task changes registration behavior.
 
 When a plugin skill is added, removed, renamed, or materially changes output shape, update the plugin source export, `skills` array, official manifest, plugin docs, central inventory, relevant fixtures, and tests together. Use `docs/plugins/MAINTENANCE.md` as the canonical maintenance checklist.
 

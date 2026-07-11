@@ -115,6 +115,12 @@ permissions: {
 
 `--input-file` is adapter input acquisition, not plugin filesystem permission.
 
+## Workspace plugin discovery
+
+First-party workspace discovery is metadata-only. The runtime scans only direct child directories under the workspace `plugins/` directory and applies bounded manifest reads, strict UTF-8/JSON parsing, existing manifest validation, runtime entrypoint containment/existence checks, and duplicate identity/skill diagnostics.
+
+Discovery does not import entrypoints or execute plugin code. Symbolic-link workspace plugin roots, plugin directories, and manifest files fail closed, and an entrypoint that resolves outside its plugin directory is rejected. Manifest descriptions and other discovery fields remain untrusted presentation data for later CLI rendering.
+
 ## Plugin enable/disable direction
 
 Plugin enablement is registration control, not a permission grant or sandbox boundary.

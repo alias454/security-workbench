@@ -41,6 +41,7 @@ safe bounded --input-file handling
 runtime redaction helpers
 shared safe pretty-output rendering
 first-party workflow display models
+bounded first-party workspace plugin manifest discovery
 fixture-backed smoke script
 ```
 
@@ -53,7 +54,7 @@ CLI only
 Not implemented yet:
 
 ```text
-plugin manifest loader
+dynamic plugin code loader
 plugin install commands
 external enrichment
 REST API
