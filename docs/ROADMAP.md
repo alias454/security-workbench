@@ -36,31 +36,29 @@ pnpm typecheck:test
 
 ## Active sequence
 
-Current active phase: user satisfaction and understanding.
+Current active phase: Plugin Discovery and Local Control.
 
 ```text
-1. Make existing capability easier to discover before adding large new skill batches.
-2. Add root use-case navigation that maps artifacts to recipes, workflows, and plugin docs.
-3. Add plugin-level common use cases so each plugin explains how its skills are used together.
-4. Add recipes that reuse existing skills before adding new runtime behavior.
-5. Add the external plugin repository template after docs make plugin ownership clear.
-6. Keep network/provider enrichment, dynamic plugin loading, API, web, and MCP work deferred.
-```
-
-Related phase plan:
-
-```text
-docs/NEXT_PHASE_BUILD_PLAN.md
+1. Discover official direct-child workspace plugin manifests with bounded, fail-closed validation.
+2. Add plugin list and describe commands using the same established CLI discovery patterns as skills and workflows.
+3. Add visible plugin quality labels without conflating maturity, trust, enablement, or policy state.
+4. Add deterministic local plugin profiles.
+5. Apply local plugin enable/disable state to trusted first-party registration.
+6. Consolidate discovery metadata and profile visibility behavior into existing engineering, security, roadmap, and plugin docs.
+7. Keep network/provider enrichment, dynamic plugin code loading, external installation, persistence, API, web, and MCP work deferred.
 ```
 
 Sequence rule:
 
 ```text
-recipes explain workflows
-registered workflows before arbitrary DAGs
-workflow CLI before REST/web/MCP adapters
+workspace metadata discovery before registration control
+plugin list/describe before profiles
+profiles before enable/disable enforcement
+local trusted plugins before external plugin execution
 local-only workflows before network enrichment
 ```
+
+Workspace manifest discovery is now implemented in `packages/core`. It does not import plugin code or change the CLI's current static first-party registration behavior. The next feature is plugin list/describe output.
 
 ## Workflow runner
 
@@ -84,28 +82,17 @@ Manual review chains also exist for URL structure review, email header review, H
 
 ## Near-term candidates
 
-These are candidates for the next small PR stacks after the active sequence starts.
+Complete the current plugin-control sequence before starting the domain plugin extraction lane:
 
 ```text
-add use-case guide for existing capabilities
-add common use cases to plugin docs
-add recipes for network registry and MAC/OUI context
-add external plugin repository template
-add richer skill help / deterministic suggestion design
+plugins list and describe CLI
+plugin quality labels
+local plugin profiles
+local plugin enable/disable registration control
+existing-doc consolidation for discovery metadata and profile visibility
 ```
 
-Candidate new task IDs:
-
-```yaml
-task_179: add_external_plugin_repository_template
-task_180: add_use_case_guide
-task_181: add_plugin_use_case_sections
-task_182: add_existing_capability_recipes
-task_183: add_skill_discovery_design_note
-task_184: add_profile_visibility_design_note
-```
-
-Domain feature candidates remain parked in `docs/IDEA_POOL.md` until they support a clear user journey.
+After that phase, begin the approved first-party plugin family work with browser extension, scanner normalization, local registries, URL triage, email, certificates, packages, and SBOM boundaries in the tracked order.
 
 ## Workflow backlog
 
