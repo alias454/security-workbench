@@ -71,6 +71,7 @@ function formatCard(plugin: DescribedPlugin): string {
     lines.push(
       `Package: ${safeDiscoveryText(manifest.package_name, 160)}`,
       `Version: ${safeDiscoveryText(manifest.version, 40)}`,
+      `Quality: ${safeDiscoveryText(manifest.quality_label, 40)}`,
       `Trust: ${safeDiscoveryText(manifest.trust_tier, 40)}`,
       `Entrypoint: ${safeDiscoveryText(manifest.entrypoint, 240)}`,
       `Capabilities: ${displayValue(boundedItems(manifest.capability_modes, MAX_CARD_ITEMS))}`,
@@ -147,6 +148,7 @@ function descriptionRows(plugin: DescribedPlugin): Array<[string, string | boole
     ["Version", manifest?.version ?? ""],
     ["Description", manifest?.description ?? ""],
     ["Entrypoint", manifest?.entrypoint ?? ""],
+    ["Quality label", manifest?.quality_label ?? ""],
     ["Trust tier", manifest?.trust_tier ?? ""],
     ["Capability modes", manifest?.capability_modes ?? []],
     ["Permission: network", manifest?.permissions.network ?? ""],

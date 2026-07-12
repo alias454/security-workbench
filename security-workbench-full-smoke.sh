@@ -606,6 +606,7 @@ run_ok_require_output_pattern "transform list includes normalize_indicators" '^n
 run_ok "plugins list" "${CLI[@]}" plugins list
 run_ok "plugins list --format table" "${CLI[@]}" plugins list --format table
 run_ok_require_output_pattern "plugins list table uses Status column" "Status" "${CLI[@]}" plugins list --format table
+run_ok_require_output_pattern "plugins list table uses Quality column" "Quality" "${CLI[@]}" plugins list --format table
 run_ok "plugins list --format json" "${CLI[@]}" plugins list --format json
 run_ok "plugins list --format tsv" "${CLI[@]}" plugins list --format tsv
 run_ok "list plugins alias" "${CLI[@]}" list plugins
@@ -614,6 +615,7 @@ run_ok_require_output_pattern "plugins list includes plugin-network-registries" 
 run_ok "plugins describe core-utilities" "${CLI[@]}" plugins describe core-utilities
 run_ok "plugins describe core-utilities --format table" "${CLI[@]}" plugins describe core-utilities --format table
 run_ok_require_output_pattern "plugins describe includes Permissions" "Permissions" "${CLI[@]}" plugins describe core-utilities --format table
+run_ok_require_output_pattern "plugins describe includes quality label" "Quality: beta" "${CLI[@]}" plugins describe core-utilities --format table
 run_ok "plugins describe core-utilities --format json" "${CLI[@]}" plugins describe core-utilities --format json
 run_ok "plugins describe core-utilities --format tsv" "${CLI[@]}" plugins describe core-utilities --format tsv
 

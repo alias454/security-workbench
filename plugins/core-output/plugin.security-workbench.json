@@ -6,6 +6,7 @@
   "description": "Core deterministic local finding and export helpers.",
   "entrypoint": "dist/index.js",
   "trust_tier": "official",
+  "quality_label": "beta",
   "capability_modes": [
     "local"
   ],

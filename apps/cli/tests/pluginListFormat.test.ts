@@ -12,6 +12,7 @@ function manifest(overrides: Partial<PluginManifest> = {}): PluginManifest {
     description: "Example local plugin.",
     entrypoint: "dist/index.js",
     trust_tier: "official",
+    quality_label: "beta",
     capability_modes: ["local"],
     permissions: {
       network: "none",
@@ -63,12 +64,14 @@ describe("formatPluginList", () => {
     expect(output).toContain("Plugin");
     expect(output).toContain("Version");
     expect(output).toContain("Status");
+    expect(output).toContain("Quality");
     expect(output).toContain("Trust");
     expect(output).toContain("Skills");
     expect(output).toContain("Workflows");
     expect(output).toContain("Summary");
     expect(output).toContain("plugin-example");
     expect(output).toContain("valid");
+    expect(output).toContain("beta");
     expect(output).toContain("official");
   });
 
@@ -83,6 +86,7 @@ describe("formatPluginList", () => {
         version: "0.1.0",
         valid: true,
         trust_tier: "official",
+        quality_label: "beta",
         skill_count: 1,
         workflow_count: 0,
         description: "Example local plugin.",

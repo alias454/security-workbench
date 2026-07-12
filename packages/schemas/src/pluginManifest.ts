@@ -14,6 +14,14 @@ export const pluginTrustTierValues = [
 ] as const;
 export type PluginTrustTier = (typeof pluginTrustTierValues)[number];
 
+export const pluginQualityLabelValues = [
+  "stable",
+  "beta",
+  "experimental",
+  "deprecated",
+] as const;
+export type PluginQualityLabel = (typeof pluginQualityLabelValues)[number];
+
 export const pluginStateValues = [
   "enabled",
   "disabled",
@@ -75,6 +83,7 @@ export interface PluginManifest {
   readonly description: string;
   readonly entrypoint: string;
   readonly trust_tier: PluginTrustTier;
+  readonly quality_label: PluginQualityLabel;
   readonly capability_modes: readonly PluginCapabilityMode[];
   readonly permissions: SkillPermissions;
   readonly exposure: PluginManifestExposureDeclaration;
@@ -150,6 +159,10 @@ export function isPluginManifestVersion(value: unknown): value is PluginManifest
 
 export function isPluginTrustTier(value: unknown): value is PluginTrustTier {
   return isOneOf(pluginTrustTierValues, value);
+}
+
+export function isPluginQualityLabel(value: unknown): value is PluginQualityLabel {
+  return isOneOf(pluginQualityLabelValues, value);
 }
 
 export function isPluginState(value: unknown): value is PluginState {
@@ -366,6 +379,10 @@ export function validatePluginManifest(manifest: unknown): PluginManifestValidat
 
   if (!isPluginTrustTier(manifest.trust_tier)) {
     errors.push("Plugin trust_tier must be one of: official, workspace, local, third_party, unreviewed.");
+  }
+
+  if (!isPluginQualityLabel(manifest.quality_label)) {
+    errors.push("Plugin quality_label must be one of: stable, beta, experimental, deprecated.");
   }
 
   if (!Array.isArray(manifest.capability_modes) || manifest.capability_modes.length === 0) {

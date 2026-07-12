@@ -9,6 +9,7 @@ const baseManifest = {
   description: "Example plugin.",
   entrypoint: "dist/index.js",
   trust_tier: "official",
+  quality_label: "beta",
   capability_modes: ["local"],
   permissions: {
     network: "none",

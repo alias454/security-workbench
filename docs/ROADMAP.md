@@ -58,7 +58,7 @@ local trusted plugins before external plugin execution
 local-only workflows before network enrichment
 ```
 
-Workspace manifest discovery and CLI plugin list/describe output are now implemented. Discovery remains metadata-only: it does not import plugin code or change the CLI's current static first-party registration behavior. The next feature is visible plugin quality labels.
+Workspace manifest discovery, CLI plugin list/describe output, and visible plugin quality labels are now implemented. Discovery remains metadata-only: it does not import plugin code or change the CLI's current static first-party registration behavior. The next feature is deterministic local plugin profiles.
 
 ## Workflow runner
 
@@ -85,7 +85,6 @@ Manual review chains also exist for URL structure review, email header review, H
 Complete the current plugin-control sequence before starting the domain plugin extraction lane:
 
 ```text
-plugin quality labels
 local plugin profiles
 local plugin enable/disable registration control
 existing-doc consolidation for discovery metadata and profile visibility

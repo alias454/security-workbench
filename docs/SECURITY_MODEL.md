@@ -119,6 +119,8 @@ permissions: {
 
 First-party workspace discovery is metadata-only. The runtime scans only direct child directories under the workspace `plugins/` directory and applies bounded manifest reads, strict UTF-8/JSON parsing, existing manifest validation, runtime entrypoint containment/existence checks, and duplicate identity/skill diagnostics.
 
+Quality labels describe plugin maturity only. They do not establish trust, validity, enablement, policy compliance, or sandboxing.
+
 Discovery does not import entrypoints or execute plugin code. Symbolic-link workspace plugin roots, plugin directories, and manifest files fail closed, and an entrypoint that resolves outside its plugin directory is rejected. `plugins list` and `plugins describe` render this catalog without changing registration. Manifest descriptions and other discovery fields are untrusted presentation data: human-readable output is bounded, sanitized, redacted, and defanged, while JSON describe output preserves the complete manifest record within the discovery byte limit.
 
 ## Plugin enable/disable direction

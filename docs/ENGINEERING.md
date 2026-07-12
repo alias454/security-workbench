@@ -204,11 +204,11 @@ domain plugins should not depend on sibling domain plugins
 helpers needed by multiple domain plugins should be promoted, documented as shared primitives, and tested at the core layer
 ```
 
-Plugin installation is a trust decision. Manifest metadata is not a sandbox. Validation checks and future quality labels are signals, not proof that plugin code is safe.
+Plugin installation is a trust decision. Manifest metadata is not a sandbox. Validation checks and quality labels are signals, not proof that plugin code is safe. Quality labels describe maturity only and remain distinct from trust tier, validity, enablement, and policy state.
 
 ## Plugin manifest schema direction
 
-The shared plugin manifest schema contract lives in `packages/schemas`. It defines the stable shape for future first-party and external plugin manifests, including identity, package name, version, entrypoint declaration, trust tier, capability modes, permissions, exposure declaration, skills, optional workflows, docs, owned paths, and dependencies.
+The shared plugin manifest schema contract lives in `packages/schemas`. It defines the stable shape for future first-party and external plugin manifests, including identity, package name, version, entrypoint declaration, trust tier, quality label, capability modes, permissions, exposure declaration, skills, optional workflows, docs, owned paths, and dependencies.
 
 The schema is not a loader. It does not discover packages, import code, enforce policy, or enable third-party execution. Workspace discovery is a separate runtime operation that consumes this contract.
 
@@ -225,7 +225,7 @@ Official first-party workspace plugin manifests use this schema and are validate
 
 `discoverWorkspacePlugins` in `packages/core` now discovers direct child plugin directories under `plugins/`, reads each manifest with explicit plugin-count and byte limits, requires valid UTF-8 and JSON, applies the existing schema and entrypoint-declaration checks, verifies that the declared runtime entrypoint exists inside the plugin directory, and reports duplicate plugin names, package names, and skill names. Discovery returns structured records and diagnostics in deterministic directory order.
 
-Workspace discovery does not import or execute plugin code, install packages, change runtime registration, apply profiles, or enable third-party plugins. `plugins list` and `plugins describe` are read-only views over discovery records. The CLI resolves the catalog by searching upward from the installed CLI module location first, then the invocation directory as a fallback, for a recognized Security Workbench package root with a non-symlinked `plugins/` directory. This supports source workspaces and packaged CLI distributions that bundle first-party manifests without coupling discovery to one compiled path. Human-readable renderers bound and sanitize manifest-authored text; JSON describe output preserves the complete bounded manifest record. Official plugin execution remains statically wired by the CLI until the later enable/disable task changes registration behavior.
+Workspace discovery does not import or execute plugin code, install packages, change runtime registration, apply profiles, or enable third-party plugins. `plugins list` and `plugins describe` are read-only views over discovery records. The CLI resolves the catalog by searching upward from the installed CLI module location first, then the invocation directory as a fallback, for a recognized Security Workbench package root with a non-symlinked `plugins/` directory. This supports source workspaces and packaged CLI distributions that bundle first-party manifests without coupling discovery to one compiled path. Human-readable renderers bound and sanitize manifest-authored text; JSON describe output preserves the complete bounded manifest record. Official plugin execution remains statically wired by the CLI until the later enable/disable task changes registration behavior. Official manifests currently use the `beta` quality label, which is visible in plugin list and describe output.
 
 When a plugin skill is added, removed, renamed, or materially changes output shape, update the plugin source export, `skills` array, official manifest, plugin docs, central inventory, relevant fixtures, and tests together. Use `docs/plugins/MAINTENANCE.md` as the canonical maintenance checklist.
 

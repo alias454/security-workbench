@@ -12,6 +12,7 @@ function manifest(overrides: Partial<PluginManifest> = {}): PluginManifest {
     description: "Example local plugin.",
     entrypoint: "dist/index.js",
     trust_tier: "official",
+    quality_label: "beta",
     capability_modes: ["local"],
     permissions: {
       network: "none",
@@ -67,6 +68,7 @@ describe("formatPluginDescription", () => {
     expect(output).toContain("plugin-example");
     expect(output).toContain("Status: valid");
     expect(output).toContain("Package: @security-workbench/plugin-example");
+    expect(output).toContain("Quality: beta");
     expect(output).toContain("Summary");
     expect(output).toContain("Permissions");
     expect(output).toContain("Exposure");
@@ -88,6 +90,7 @@ describe("formatPluginDescription", () => {
       package_name: "@security-workbench/plugin-example",
       version: "0.1.0",
       trust_tier: "official",
+      quality_label: "beta",
     });
   });
 
@@ -96,6 +99,7 @@ describe("formatPluginDescription", () => {
 
     expect(output).toContain("Name\tplugin-example");
     expect(output).toContain("Valid\ttrue");
+    expect(output).toContain("Quality label\tbeta");
     expect(output).toContain("Skills\tparse_example [parser]");
   });
 

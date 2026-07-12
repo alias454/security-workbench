@@ -307,7 +307,7 @@ ASN normalization used only by network registries belongs in the network-registr
 
 ## Plugin manifest schema
 
-`packages/schemas` defines the shared plugin manifest schema contract. It covers plugin identity, package name, version, description, entrypoint declaration, trust tier, capability modes, permission metadata, exposure declaration, skill declarations, optional workflow declarations, docs path, owned paths, and dependencies.
+`packages/schemas` defines the shared plugin manifest schema contract. It covers plugin identity, package name, version, description, entrypoint declaration, trust tier, quality label, capability modes, permission metadata, exposure declaration, skill declarations, optional workflow declarations, docs path, owned paths, and dependencies.
 
 The manifest schema is a contract only. It does not load plugin code, install packages, enable external execution, or bypass runtime policy.
 
@@ -325,7 +325,7 @@ plugins/core-scoring/plugin.security-workbench.json
 plugins/core-output/plugin.security-workbench.json
 ```
 
-Workspace discovery is metadata-only and does not change the current static CLI registration behavior. The CLI exposes the validated catalog through `security-workbench plugins list` and `security-workbench plugins describe <plugin>`. Human-readable output bounds, sanitizes, redacts, and defangs plugin-authored metadata; JSON describe output preserves the complete bounded manifest record. Quality labels, local profiles, enable/disable configuration, install commands, and external plugin execution remain separate work.
+Workspace discovery is metadata-only and does not change the current static CLI registration behavior. The CLI exposes the validated catalog through `security-workbench plugins list` and `security-workbench plugins describe <plugin>`. Human-readable output bounds, sanitizes, redacts, and defangs plugin-authored metadata; JSON describe output preserves the complete bounded manifest record. Quality labels are now required manifest metadata and are shown by plugin list and describe output. They describe maturity only and do not imply trust, validity, enablement, policy compliance, or sandboxing. Local profiles, enable/disable configuration, install commands, and external plugin execution remain separate work.
 
 Maintenance guidance for adding or changing plugin skills, manifests, docs, fixtures, and smoke coverage lives in `docs/plugins/MAINTENANCE.md`.
 

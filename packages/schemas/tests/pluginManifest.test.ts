@@ -4,10 +4,12 @@ import {
   findDuplicatePluginSkillNames,
   isPluginCapabilityMode,
   isPluginManifestVersion,
+  isPluginQualityLabel,
   isPluginState,
   isPluginTrustTier,
   pluginCapabilityModeValues,
   pluginManifestVersionValues,
+  pluginQualityLabelValues,
   pluginStateValues,
   pluginTrustTierValues,
   validatePluginManifest,
@@ -24,6 +26,7 @@ const baseManifest: PluginManifest = {
   description: "Example first-party plugin manifest.",
   entrypoint: "dist/index.js",
   trust_tier: "official",
+  quality_label: "beta",
   capability_modes: ["local"],
   permissions: {
     network: "none",
@@ -62,6 +65,7 @@ describe("plugin manifest contracts", () => {
   it("exports stable plugin manifest vocabularies", () => {
     expect(pluginManifestVersionValues).toEqual(["1"]);
     expect(pluginTrustTierValues).toEqual(["official", "workspace", "local", "third_party", "unreviewed"]);
+    expect(pluginQualityLabelValues).toEqual(["stable", "beta", "experimental", "deprecated"]);
     expect(pluginStateValues).toEqual(["enabled", "disabled", "invalid", "blocked_by_policy", "missing_or_invalid_manifest"]);
     expect(pluginCapabilityModeValues).toEqual([
       "local",
@@ -81,6 +85,8 @@ describe("plugin manifest contracts", () => {
     expect(isPluginManifestVersion("2")).toBe(false);
     expect(isPluginTrustTier("official")).toBe(true);
     expect(isPluginTrustTier("trusted")).toBe(false);
+    expect(isPluginQualityLabel("beta")).toBe(true);
+    expect(isPluginQualityLabel("preview")).toBe(false);
     expect(isPluginState("blocked_by_policy")).toBe(true);
     expect(isPluginState("blocked")).toBe(false);
     expect(isPluginCapabilityMode("network-direct")).toBe(true);
@@ -100,6 +106,7 @@ describe("plugin manifest contracts", () => {
       manifest_version: "2",
       name: "",
       trust_tier: "trusted",
+      quality_label: "preview",
       capability_modes: ["local", "networked"],
       skills: [
         {
@@ -115,6 +122,7 @@ describe("plugin manifest contracts", () => {
     expect(result.errors).toContain("Plugin manifest_version must be one of: 1.");
     expect(result.errors).toContain("Plugin name must be a non-empty string.");
     expect(result.errors).toContain("Plugin trust_tier must be one of: official, workspace, local, third_party, unreviewed.");
+    expect(result.errors).toContain("Plugin quality_label must be one of: stable, beta, experimental, deprecated.");
     expect(result.errors).toContain("Plugin capability_modes[1] must be a supported capability mode.");
     expect(result.errors).toContain("Plugin skills[0].category must be a supported skill category.");
   });

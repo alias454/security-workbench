@@ -6,6 +6,7 @@
   "description": "Core deterministic local scoring skills.",
   "entrypoint": "dist/index.js",
   "trust_tier": "official",
+  "quality_label": "beta",
   "capability_modes": [
     "local"
   ],

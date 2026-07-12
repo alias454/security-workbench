@@ -73,6 +73,7 @@ describe("official plugin manifests", () => {
       assertManifestShape(manifest);
 
       expect(manifest.trust_tier).toBe("official");
+      expect(manifest.quality_label).toBe("beta");
       expect(manifest.capability_modes).toEqual(["local"]);
       expect(manifest.permissions).toEqual({
         network: "none",

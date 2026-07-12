@@ -13,6 +13,7 @@ interface ListedPlugin {
   version?: string;
   valid: boolean;
   trust_tier?: string;
+  quality_label?: string;
   skill_count: number;
   workflow_count: number;
   description?: string;
@@ -45,6 +46,9 @@ function toListedPlugin(record: WorkspacePluginDiscoveryRecord): ListedPlugin {
     ...(record.manifest?.trust_tier === undefined
       ? {}
       : { trust_tier: record.manifest.trust_tier }),
+    ...(record.manifest?.quality_label === undefined
+      ? {}
+      : { quality_label: record.manifest.quality_label }),
     skill_count: record.manifest?.skills.length ?? 0,
     workflow_count: record.manifest?.workflows?.length ?? 0,
     ...(record.manifest?.description === undefined
@@ -64,11 +68,12 @@ function formatTable(plugins: readonly ListedPlugin[]): string {
     return "";
   }
 
-  const headers = ["Plugin", "Version", "Status", "Trust", "Skills", "Workflows", "Summary"] as const;
+  const headers = ["Plugin", "Version", "Status", "Quality", "Trust", "Skills", "Workflows", "Summary"] as const;
   const rows = plugins.map((plugin) => [
     safeDiscoveryText(plugin.name, 120),
     safeDiscoveryText(plugin.version ?? "-", 40),
     plugin.valid ? "valid" : "invalid",
+    safeDiscoveryText(plugin.quality_label ?? "-", 40),
     safeDiscoveryText(plugin.trust_tier ?? "-", 40),
     String(plugin.skill_count),
     String(plugin.workflow_count),
