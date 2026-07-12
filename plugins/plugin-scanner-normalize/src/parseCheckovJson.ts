@@ -15,7 +15,7 @@ import {
   uniqueSorted,
   unknownKeys,
   type NativeJsonLineEnding,
-} from "./nativeParserUtils.js";
+} from "@security-workbench/core-parsers";
 
 export type CheckovResultStatus = "failed" | "passed" | "skipped";
 

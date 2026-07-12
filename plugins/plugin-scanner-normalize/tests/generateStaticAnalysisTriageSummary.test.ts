@@ -86,6 +86,12 @@ describe("generate_static_analysis_triage_summary", () => {
         "Limitations",
       ]),
     );
+    const sectionByTitle = new Map(output.display.sections?.map((section) => [section.title, section]));
+    expect(sectionByTitle.get("Observed Behavior")?.bullets).not.toBe(output.finding.observed_behavior);
+    expect(sectionByTitle.get("Inferred Risk")?.bullets).not.toBe(output.finding.inferred_risk);
+    expect(sectionByTitle.get("Recommended Triage Actions")?.bullets).not.toBe(output.finding.mitigations);
+    expect(sectionByTitle.get("Open Questions")?.bullets).not.toBe(output.finding.open_questions);
+    expect(sectionByTitle.get("Detection Opportunities")?.bullets).not.toBe(output.finding.detection_opportunities);
   });
 
   it("accepts a JSON run result from score_static_analysis_attention", () => {

@@ -12,12 +12,12 @@ Execution: local-only
 Network: none
 Persistence: none
 External binaries: none
-Implemented skills: 18
+Implemented skills: 9
 ```
 
 ## Purpose
 
-`core-parsers` converts bounded text artifacts into structured observations, warnings, and evidence-ready metadata.
+`core-parsers` converts bounded generic text artifacts into structured observations, warnings, and evidence-ready metadata. It also exports shared native-JSON parser helpers used by first-party domain plugins.
 
 Parser boundary:
 
@@ -37,15 +37,6 @@ no findings
 | `parse_http_headers` | HTTP header text | status line, normalized headers, duplicates, malformed/folded lines; feeds `review_security_headers` |
 | `parse_dockerfile` | Dockerfile text | stages, instructions, base images, ENV/ARG keys, COPY/ADD, runtime surfaces |
 | `parse_github_actions_workflow` | workflow YAML | triggers, permissions, jobs, steps, action uses, contexts, redacted run steps |
-| `parse_trufflehog_ndjson` | TruffleHog NDJSON | detectors, sources, verification counts, redacted secret metadata |
-| `parse_sarif` | SARIF JSON | runs, tools, rules, results, locations, fingerprints, suppressions, fixes, taxa |
-| `parse_semgrep_json` | Semgrep native JSON | results, paths, severities, metadata, skipped paths, and errors |
-| `parse_checkov_json` | Checkov native JSON | failed/passed/skipped checks, resources, paths, severities, and parsing errors |
-| `parse_grype_json` | Grype native JSON | vulnerability matches, packages, source/distro metadata, and matcher details |
-| `normalize_scanner_results` | parsed Semgrep/Checkov/Grype output | common scanner-result observations, severities, statuses, paths/resources, package/vulnerability identifiers |
-| `dedupe_scanner_results` | normalized scanner results | unique scanner results, duplicate groups, source result references, and dedupe counts |
-| `scanner_summary` | normalized/deduplicated/merged scanner results | count-based scanner summary, limitations, and compact observed result records |
-| `merge_scanner_results` | normalized or deduplicated scanner result outputs | merged scanner-result collection, duplicate counts, source refs, and scanner/source inventories |
 | `parse_pem_certificate` | PEM certificate text | X.509 subjects, issuers, validity dates, fingerprints, SANs, and public key metadata |
 | `parse_lockfiles` | npm/pnpm/yarn lockfiles | package names, versions, dependency edges, importer names, and root dependency sections |
 | `parse_sbom` | CycloneDX or SPDX SBOM JSON | components/packages, versions, suppliers, licenses, identifiers, external references, and dependency metadata |
@@ -127,18 +118,9 @@ plugins/core-parsers/src/
   parseGithubActionsWorkflow.ts
   parseHttpHeaders.ts
   parsePackageJson.ts
-  parseSarif.ts
-  parseSemgrepJson.ts
-  parseCheckovJson.ts
-  parseGrypeJson.ts
   parsePemCertificate.ts
   parseLockfiles.ts
   parseSbom.ts
-  normalizeScannerResults.ts
-  dedupeScannerResults.ts
-  scannerSummary.ts
-  mergeScannerResults.ts
-  parseTrufflehogNdjson.ts
   parseYaml.ts
 plugins/core-parsers/tests/
   parse*.test.ts
@@ -149,16 +131,6 @@ plugins/core-parsers/tests/
 Run from repo root:
 
 ```bash
-security-workbench skills run parse_sarif --input-file "$PWD/fixtures/sarif/codeql-results.sarif" --format pretty
-security-workbench skills run parse_trufflehog_ndjson --input-file "$PWD/fixtures/trufflehog/git-results.ndjson" --format pretty
-security-workbench skills run parse_semgrep_json --input-file "$PWD/fixtures/scanners/semgrep-results.json" --format pretty
-security-workbench skills run parse_checkov_json --input-file "$PWD/fixtures/scanners/checkov-results.json" --format pretty
-security-workbench skills run parse_grype_json --input-file "$PWD/fixtures/scanners/grype-results.json" --format pretty
-security-workbench skills run parse_semgrep_json --input-file "$PWD/fixtures/scanners/semgrep-results.json" > /tmp/semgrep.parsed.json
-security-workbench skills run normalize_scanner_results --input-file /tmp/semgrep.parsed.json --format pretty
-security-workbench skills run normalize_scanner_results --input-file /tmp/semgrep.parsed.json > /tmp/semgrep.normalized.json
-security-workbench skills run dedupe_scanner_results --input-file /tmp/semgrep.normalized.json > /tmp/semgrep.deduped.json
-security-workbench skills run scanner_summary --input-file /tmp/semgrep.deduped.json --format pretty
 security-workbench skills run parse_pem_certificate --input-file "$PWD/fixtures/certificates/example-cert.pem" --format pretty
 security-workbench skills run parse_lockfiles --input-file "$PWD/fixtures/lockfiles/package-lock.json" --format pretty
 security-workbench skills run parse_sbom --input-file "$PWD/fixtures/sbom/cyclonedx.json" --format pretty
@@ -195,11 +167,6 @@ parse_csv                       → export/review helpers
 parse_yaml                      → IaC/config/detection-rule plugins
 parse_dockerfile                → container_build_review
 parse_github_actions_workflow   → ci_workflow_review
-parse_trufflehog_ndjson         → secret-scanner normalization
-parse_sarif                     → scanner normalization/code scanning review
-parse_semgrep_json              → scanner native-output parsing/normalization/summary
-parse_checkov_json              → scanner native-output parsing/normalization
-parse_grype_json                → scanner native-output parsing/normalization
 parse_pem_certificate           → certificate_review
 parse_lockfiles                 → lockfile_review
 parse_sbom                      → sbom_review

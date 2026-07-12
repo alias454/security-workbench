@@ -1,6 +1,6 @@
 # Static-analysis triage
 
-Use this when you have SARIF scanner output and want a local triage summary.
+Use this when you have SARIF scanner output and want a local triage summary. The workflow is owned by `plugin-scanner-normalize`.
 
 ## Command
 

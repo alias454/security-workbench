@@ -11,10 +11,11 @@ packages/schemas
 packages/core
 plugins/core-utilities
 plugins/core-parsers
+plugins/plugin-browser-extension
+plugins/plugin-scanner-normalize
 plugins/plugin-network-registries
 plugins/plugin-mac-oui
 plugins/core-reviewers
-plugins/core-scoring
 plugins/core-output
 apps/cli
 ```
@@ -48,10 +49,11 @@ Current skill inventory is canonical in:
 docs/plugins/README.md
 docs/plugins/core-utilities.md
 docs/plugins/core-parsers.md
+docs/plugins/plugin-browser-extension.md
+docs/plugins/plugin-scanner-normalize.md
 docs/plugins/plugin-network-registries.md
 docs/plugins/plugin-mac-oui.md
 docs/plugins/core-reviewers.md
-docs/plugins/core-scoring.md
 docs/plugins/core-output.md
 ```
 

@@ -1,7 +1,6 @@
 import { exportJsonSkill } from "./exportJson.js";
 import { exportMarkdownSkill } from "./exportMarkdown.js";
 import { generateFindingSkill } from "./generateFinding.js";
-import { generateStaticAnalysisTriageSummarySkill } from "./generateStaticAnalysisTriageSummary.js";
 
 export {
   exportJson,
@@ -19,17 +18,8 @@ export {
   generateFindingSkill,
 } from "./generateFinding.js";
 export type { GenericFindingOutput } from "./generateFinding.js";
-export {
-  generateStaticAnalysisTriageSummary,
-  generateStaticAnalysisTriageSummarySkill,
-} from "./generateStaticAnalysisTriageSummary.js";
-export type {
-  StaticAnalysisScoreForSummary,
-  StaticAnalysisTriageSummaryOutput,
-} from "./generateStaticAnalysisTriageSummary.js";
 
 export const skills = [
-  generateStaticAnalysisTriageSummarySkill,
   generateFindingSkill,
   exportMarkdownSkill,
   exportJsonSkill,

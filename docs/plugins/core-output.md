@@ -12,7 +12,7 @@ Execution: local-only
 Network: none
 Persistence: none
 External binaries: none
-Implemented skills: 4
+Implemented skills: 3
 ```
 
 ## Boundary
@@ -30,55 +30,9 @@ Output skills must remain evidence-linked. They may format or publish structured
 
 | Skill | Input | Output |
 |---|---|---|
-| `generate_static_analysis_triage_summary` | `score_static_analysis_attention` output or JSON run result | draft static-analysis triage finding plus Markdown summary |
 | `generate_finding` | existing `FindingRecord`, finding-bearing output, or analysis output | generic draft finding record |
 | `export_markdown` | Markdown-bearing output, finding-bearing output, or JSON-compatible value | Markdown export object |
 | `export_json` | JSON-compatible value or JSON run result | deterministic pretty-printed JSON export object |
-
-## `generate_static_analysis_triage_summary`
-
-Generates a draft static-analysis triage summary from deterministic static-analysis attention scoring output.
-
-It reports:
-
-```text
-artifact identity
-source score artifact reference
-source review artifact reference
-source SARIF artifact reference
-summary template name
-score and max score
-review attention level
-risk level
-confidence
-evidence reference count
-signal reference count
-structured FindingRecord
-Markdown summary
-limitations
-warnings
-```
-
-It intentionally does not:
-
-```text
-inspect source code
-run scanners
-contact scanner services
-perform CVE, EPSS, KEV, package, or repository enrichment
-verify true-positive or false-positive status
-send findings to external systems
-persist findings
-```
-
-## Static-analysis example
-
-```bash
-security-workbench workflows run static_analysis_triage \
-  --input-file "$PWD/fixtures/sarif/codeql-results.sarif" \
-  --format pretty
-```
-
 
 ## Generic output helpers
 
@@ -110,8 +64,6 @@ Example:
 
 ```bash
 pnpm cli:install-local
-
-security-workbench workflows run static_analysis_triage --input-file fixtures/sarif/codeql-results.sarif > /tmp/static-analysis.workflow.json
 
 security-workbench skills run export_markdown --input-file /tmp/static-analysis.workflow.json --format pretty
 

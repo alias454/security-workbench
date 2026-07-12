@@ -46,12 +46,6 @@
       "category": "output",
       "description": "Generate or normalize a generic draft FindingRecord from local analysis output without publishing or enrichment.",
       "entrypoint": "generateFindingSkill"
-    },
-    {
-      "name": "generate_static_analysis_triage_summary",
-      "category": "output",
-      "description": "Generate a draft static-analysis triage finding and Markdown summary from deterministic static-analysis attention scoring output.",
-      "entrypoint": "generateStaticAnalysisTriageSummarySkill"
     }
   ],
   "docs": "docs/plugins/core-output.md",

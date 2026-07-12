@@ -29,9 +29,9 @@ iocs/                extract_iocs, normalize_indicators, extract_defanged_urls, 
 jwt/                 parse_jwt, review_jwt
 lockfiles/           parse_lockfiles
 package-json/        parse_package_json
-sarif/               parse_sarif
-scanners/            parse_semgrep_json, parse_checkov_json, parse_grype_json
-trufflehog/          parse_trufflehog_ndjson
+sarif/               plugin-scanner-normalize SARIF parser and static-analysis workflow
+scanners/            plugin-scanner-normalize native scanner parsers and normalization
+trufflehog/          plugin-scanner-normalize TruffleHog parser
 urls/                URL and IOC extraction
 yaml/                parse_yaml
 ```

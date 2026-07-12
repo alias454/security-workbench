@@ -1,5 +1,5 @@
 {
-  "name": "@security-workbench/core-scoring",
+  "name": "@security-workbench/plugin-scanner-normalize",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "private": true,
@@ -19,6 +19,8 @@
     "typecheck:test": "tsc -p tsconfig.test.json"
   },
   "dependencies": {
+    "@security-workbench/core-output": "workspace:*",
+    "@security-workbench/core-parsers": "workspace:*",
     "@security-workbench/schemas": "workspace:*"
   },
   "devDependencies": {

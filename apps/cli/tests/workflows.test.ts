@@ -11,6 +11,7 @@ describe("CLI-owned workflows", () => {
     expect([...byName.keys()]).toContain("package_manifest_review");
     expect([...byName.keys()]).toContain("lockfile_review");
     expect([...byName.keys()]).not.toContain("browser_extension_review");
+    expect([...byName.keys()]).not.toContain("static_analysis_triage");
 
     expect(byName.get("certificate_review")?.steps).toEqual([
       { id: "parse", skill: "parse_pem_certificate" },

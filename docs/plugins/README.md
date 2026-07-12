@@ -13,7 +13,7 @@ plugins/plugin-browser-extension
 plugins/plugin-network-registries
 plugins/plugin-mac-oui
 plugins/core-reviewers
-plugins/core-scoring
+plugins/plugin-scanner-normalize
 plugins/core-output
 apps/cli
 ```
@@ -29,13 +29,13 @@ Current registered skills:
 ```text
 92 total
 41 core-utilities
-18 core-parsers
+9 core-parsers
 4 plugin-browser-extension
+12 plugin-scanner-normalize
 12 plugin-network-registries
 4 plugin-mac-oui
-8 core-reviewers
-1 core-scoring
-4 core-output
+7 core-reviewers
+3 core-output
 transform, parser, reviewer, scoring, and output categories
 ```
 
@@ -44,13 +44,13 @@ transform, parser, reviewer, scoring, and output categories
 | Package | Skills | Role |
 |---|---:|---|
 | `plugins/core-utilities` | 41 | deterministic transforms and lightweight parser-category utilities |
-| `plugins/core-parsers` | 18 | richer generic local artifact/document parsers and scanner normalization transforms |
+| `plugins/core-parsers` | 9 | richer generic local artifact/document parsers and shared parser primitives |
 | `plugins/plugin-browser-extension` | 4 | browser extension parsing, permission review, deterministic scoring, finding generation, and workflow ownership |
+| `plugins/plugin-scanner-normalize` | 12 | scanner parsing, normalization, deduplication, merging, summary, and static-analysis triage |
 | `plugins/plugin-network-registries` | 12 | local ASN/IP prefix registry parsers, normalization, lookup, and review |
 | `plugins/plugin-mac-oui` | 4 | local MAC address parsing, OUI registry snapshot normalization, and local MAC vendor lookup |
-| `plugins/core-reviewers` | 8 | deterministic local evidence-backed reviewer skills |
-| `plugins/core-scoring` | 1 | deterministic local evidence-linked prioritization skills |
-| `plugins/core-output` | 4 | deterministic local finding and export output skills |
+| `plugins/core-reviewers` | 7 | deterministic local evidence-backed reviewer skills |
+| `plugins/core-output` | 3 | deterministic local finding and export output skills |
 
 ## core-utilities inventory
 
@@ -104,15 +104,6 @@ count_lines
 parse_http_headers
 parse_dockerfile
 parse_github_actions_workflow
-parse_trufflehog_ndjson
-parse_sarif
-parse_semgrep_json
-parse_checkov_json
-parse_grype_json
-normalize_scanner_results
-dedupe_scanner_results
-scanner_summary
-merge_scanner_results
 parse_pem_certificate
 parse_lockfiles
 parse_sbom
@@ -134,6 +125,29 @@ Owned workflow:
 
 ```text
 browser_extension_review
+```
+
+## plugin-scanner-normalize inventory
+
+```text
+parse_trufflehog_ndjson
+parse_sarif
+parse_semgrep_json
+parse_checkov_json
+parse_grype_json
+normalize_scanner_results
+dedupe_scanner_results
+scanner_summary
+merge_scanner_results
+review_static_analysis_results
+score_static_analysis_attention
+generate_static_analysis_triage_summary
+```
+
+Owned workflow:
+
+```text
+static_analysis_triage
 ```
 
 ## plugin-network-registries inventory
@@ -165,7 +179,6 @@ lookup_mac_vendor_local
 ## core-reviewers inventory
 
 ```text
-review_static_analysis_results
 review_certificate
 review_jwt
 review_sbom
@@ -175,16 +188,9 @@ review_security_headers
 review_url
 ```
 
-## core-scoring inventory
-
-```text
-score_static_analysis_attention
-```
-
 ## core-output inventory
 
 ```text
-generate_static_analysis_triage_summary
 generate_finding
 export_markdown
 export_json
@@ -333,10 +339,10 @@ Current official manifest files:
 plugins/core-utilities/plugin.security-workbench.json
 plugins/core-parsers/plugin.security-workbench.json
 plugins/plugin-browser-extension/plugin.security-workbench.json
+plugins/plugin-scanner-normalize/plugin.security-workbench.json
 plugins/plugin-network-registries/plugin.security-workbench.json
 plugins/plugin-mac-oui/plugin.security-workbench.json
 plugins/core-reviewers/plugin.security-workbench.json
-plugins/core-scoring/plugin.security-workbench.json
 plugins/core-output/plugin.security-workbench.json
 ```
 
@@ -392,6 +398,7 @@ Current first-party domain boundaries:
 
 ```text
 plugin-browser-extension
+plugin-scanner-normalize
 plugin-network-registries
 plugin-mac-oui
 ```
@@ -399,7 +406,6 @@ plugin-mac-oui
 Future first-party/plugin families:
 
 ```text
-plugin-scanner-normalize
 plugin-local-registries
 plugin-url-triage
 plugin-infrastructure-intel

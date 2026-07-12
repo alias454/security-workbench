@@ -1,4 +1,3 @@
-import { reviewStaticAnalysisResultsSkill } from "./reviewStaticAnalysisResults.js";
 import { reviewCertificateSkill } from "./reviewCertificate.js";
 import { reviewJwtSkill } from "./reviewJwt.js";
 import { reviewSbomSkill } from "./reviewSbom.js";
@@ -7,10 +6,6 @@ import { reviewEmailHeaderSkill } from "./reviewEmailHeader.js";
 import { reviewSecurityHeadersSkill } from "./reviewSecurityHeaders.js";
 import { reviewUrlSkill } from "./reviewUrl.js";
 
-export {
-  reviewStaticAnalysisResults,
-  reviewStaticAnalysisResultsSkill,
-} from "./reviewStaticAnalysisResults.js";
 export { reviewCertificate, reviewCertificateSkill } from "./reviewCertificate.js";
 export { reviewJwt, reviewJwtSkill } from "./reviewJwt.js";
 export { reviewSbom, reviewSbomSkill } from "./reviewSbom.js";
@@ -18,10 +13,6 @@ export { reviewPackage, reviewPackageSkill } from "./reviewPackage.js";
 export { reviewEmailHeader, reviewEmailHeaderSkill } from "./reviewEmailHeader.js";
 export { reviewSecurityHeaders, reviewSecurityHeadersSkill } from "./reviewSecurityHeaders.js";
 export { reviewUrl, reviewUrlSkill } from "./reviewUrl.js";
-export type {
-  StaticAnalysisReviewOutput,
-  StaticAnalysisReviewResultObservation,
-} from "./reviewStaticAnalysisResults.js";
 export type {
   CertificateReviewCertificateObservation,
   CertificateReviewOutput,
@@ -38,7 +29,6 @@ export type {
 } from "./reviewPackage.js";
 
 export const skills = [
-  reviewStaticAnalysisResultsSkill,
   reviewCertificateSkill,
   reviewJwtSkill,
   reviewSbomSkill,

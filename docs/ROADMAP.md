@@ -39,14 +39,13 @@ pnpm typecheck:test
 Current active phase: First-party Plugin Family Extraction.
 
 ```text
-1. Extract scanner normalization.
-2. Consolidate local registry capabilities behind the approved plugin boundary.
-3. Extract URL triage.
-4. Extract email review.
-5. Extract certificate review.
-6. Extract package review.
-7. Extract SBOM review.
-8. Add the remaining approved local-only capabilities in tracked order: RIR WHOIS parsing, phishing signal review, AI workflow review, Notion Markdown export, and vulnerability intake.
+1. Consolidate local registry capabilities behind the approved plugin boundary.
+2. Extract URL triage.
+3. Extract email review.
+4. Extract certificate review.
+5. Extract package review.
+6. Extract SBOM review.
+7. Add the remaining approved local-only capabilities in tracked order: RIR WHOIS parsing, phishing signal review, AI workflow review, Notion Markdown export, and vulnerability intake.
 ```
 
 Sequence rule:
@@ -170,6 +169,7 @@ Current first-party domain plugin boundaries:
 
 ```text
 plugin-browser-extension
+plugin-scanner-normalize
 plugin-network-registries
 plugin-mac-oui
 ```
@@ -177,7 +177,6 @@ plugin-mac-oui
 Approved remaining extraction sequence from current core packages:
 
 ```text
-plugin-scanner-normalize
 plugin-local-registries
 plugin-url-triage
 plugin-email

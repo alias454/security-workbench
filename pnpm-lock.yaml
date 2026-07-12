@@ -32,9 +32,6 @@ importers:
       '@security-workbench/core-reviewers':
         specifier: workspace:*
         version: link:../../plugins/core-reviewers
-      '@security-workbench/core-scoring':
-        specifier: workspace:*
-        version: link:../../plugins/core-scoring
       '@security-workbench/core-utilities':
         specifier: workspace:*
         version: link:../../plugins/core-utilities
@@ -47,6 +44,9 @@ importers:
       '@security-workbench/plugin-network-registries':
         specifier: workspace:*
         version: link:../../plugins/plugin-network-registries
+      '@security-workbench/plugin-scanner-normalize':
+        specifier: workspace:*
+        version: link:../../plugins/plugin-scanner-normalize
       '@security-workbench/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas
@@ -115,19 +115,6 @@ importers:
         specifier: ^2.1.1
         version: 2.1.9(@types/node@26.0.0)
 
-  plugins/core-scoring:
-    dependencies:
-      '@security-workbench/schemas':
-        specifier: workspace:*
-        version: link:../../packages/schemas
-    devDependencies:
-      typescript:
-        specifier: ^5.5.4
-        version: 5.9.3
-      vitest:
-        specifier: ^2.1.1
-        version: 2.1.9(@types/node@26.0.0)
-
   plugins/core-utilities:
     dependencies:
       '@security-workbench/schemas':
@@ -146,6 +133,26 @@ importers:
       '@security-workbench/core-output':
         specifier: workspace:*
         version: link:../core-output
+      '@security-workbench/schemas':
+        specifier: workspace:*
+        version: link:../../packages/schemas
+    devDependencies:
+      typescript:
+        specifier: ^5.5.4
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.1
+        version: 2.1.9(@types/node@26.0.0)
+
+
+  plugins/plugin-scanner-normalize:
+    dependencies:
+      '@security-workbench/core-output':
+        specifier: workspace:*
+        version: link:../core-output
+      '@security-workbench/core-parsers':
+        specifier: workspace:*
+        version: link:../core-parsers
       '@security-workbench/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas

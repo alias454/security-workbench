@@ -299,27 +299,27 @@ function browserExtensionFindingDisplay(output: BrowserExtensionFindingOutputDat
     {
       title: "Observed Behavior",
       trust: "plugin_generated",
-      bullets: finding.observed_behavior ?? [],
+      bullets: [...(finding.observed_behavior ?? [])],
     },
     {
       title: "Inferred Risk",
       trust: "plugin_generated",
-      bullets: finding.inferred_risk ?? [],
+      bullets: [...(finding.inferred_risk ?? [])],
     },
     {
       title: "Recommended Review Actions",
       trust: "plugin_generated",
-      bullets: finding.mitigations ?? [],
+      bullets: [...(finding.mitigations ?? [])],
     },
     {
       title: "Open Questions",
       trust: "plugin_generated",
-      bullets: finding.open_questions ?? [],
+      bullets: [...(finding.open_questions ?? [])],
     },
     {
       title: "Detection Opportunities",
       trust: "plugin_generated",
-      bullets: finding.detection_opportunities ?? [],
+      bullets: [...(finding.detection_opportunities ?? [])],
     },
     {
       title: "Limitations",

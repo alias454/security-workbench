@@ -1,7 +1,6 @@
 import { skills as outputSkills } from "@security-workbench/core-output";
 import { skills as parserSkills } from "@security-workbench/core-parsers";
 import { skills as reviewerSkills } from "@security-workbench/core-reviewers";
-import { skills as scoringSkills } from "@security-workbench/core-scoring";
 import { skills as utilitySkills } from "@security-workbench/core-utilities";
 import {
   skills as browserExtensionSkills,
@@ -9,6 +8,10 @@ import {
 } from "@security-workbench/plugin-browser-extension";
 import { skills as macOuiSkills } from "@security-workbench/plugin-mac-oui";
 import { skills as networkRegistrySkills } from "@security-workbench/plugin-network-registries";
+import {
+  skills as scannerNormalizeSkills,
+  workflows as scannerNormalizeWorkflows,
+} from "@security-workbench/plugin-scanner-normalize";
 import type {
   PluginProfileDefinition,
   Skill,
@@ -27,6 +30,11 @@ export const officialPluginRuntimes: readonly OfficialPluginRuntime[] = [
   { name: "core-utilities", skills: utilitySkills },
   { name: "core-parsers", skills: parserSkills },
   {
+    name: "plugin-scanner-normalize",
+    skills: scannerNormalizeSkills,
+    workflows: scannerNormalizeWorkflows,
+  },
+  {
     name: "plugin-browser-extension",
     skills: browserExtensionSkills,
     workflows: browserExtensionWorkflows,
@@ -34,7 +42,6 @@ export const officialPluginRuntimes: readonly OfficialPluginRuntime[] = [
   { name: "plugin-network-registries", skills: networkRegistrySkills },
   { name: "plugin-mac-oui", skills: macOuiSkills },
   { name: "core-reviewers", skills: reviewerSkills },
-  { name: "core-scoring", skills: scoringSkills },
   { name: "core-output", skills: outputSkills },
 ];
 
