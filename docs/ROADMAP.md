@@ -36,29 +36,31 @@ pnpm typecheck:test
 
 ## Active sequence
 
-Current active phase: Plugin Discovery and Local Control.
+Current active phase: First-party Plugin Family Extraction.
 
 ```text
-1. Discover official direct-child workspace plugin manifests with bounded, fail-closed validation.
-2. Add plugin list and describe commands using the same established CLI discovery patterns as skills and workflows.
-3. Add visible plugin quality labels without conflating maturity, trust, enablement, or policy state.
-4. Add deterministic local plugin profiles.
-5. Apply local plugin enable/disable state to trusted first-party registration.
-6. Consolidate discovery metadata and profile visibility behavior into existing engineering, security, roadmap, and plugin docs.
-7. Keep network/provider enrichment, dynamic plugin code loading, external installation, persistence, API, web, and MCP work deferred.
+1. Extract the browser-extension domain plugin boundary.
+2. Extract scanner normalization.
+3. Consolidate local registry capabilities behind the approved plugin boundary.
+4. Extract URL triage.
+5. Extract email review.
+6. Extract certificate review.
+7. Extract package review.
+8. Extract SBOM review.
+9. Add the remaining approved local-only capabilities in tracked order: RIR WHOIS parsing, phishing signal review, AI workflow review, Notion Markdown export, and vulnerability intake.
 ```
 
 Sequence rule:
 
 ```text
-workspace metadata discovery before registration control
-plugin list/describe before profiles
-profiles before enable/disable enforcement
-local trusted plugins before external plugin execution
-local-only workflows before network enrichment
+follow existing plugin package, manifest, fixture, test, smoke, and documentation patterns
+keep each plugin family PR narrow and reviewable
+preserve shared primitives in core packages instead of duplicating helpers
+keep local-only behavior before network enrichment
+keep dynamic loading, external installation, persistence, API, web, and MCP deferred
 ```
 
-Workspace manifest discovery, CLI plugin list/describe output, visible plugin quality labels, deterministic `default`/`minimal` profiles, and per-invocation local enable/disable registration controls are now implemented. Plugin code remains statically imported; discovery never dynamically imports entrypoints. Registration is filtered by validated effective state, and workflows with unavailable required skills are omitted. Discovery metadata behavior is now consolidated in existing engineering, security, contribution, roadmap, and plugin docs. Profile visibility documentation remains before the tracked plugin-family sequence begins.
+Plugin Discovery and Local Control is complete: bounded workspace discovery, plugin list/describe, quality labels, deterministic `default`/`minimal` profiles, per-invocation enable/disable controls, filtered skill/workflow registration, and existing-doc consolidation are implemented. Plugin code remains statically imported and discovered entrypoints are never dynamically loaded.
 
 ## Workflow runner
 
@@ -82,13 +84,20 @@ Manual review chains also exist for URL structure review, email header review, H
 
 ## Near-term candidates
 
-Complete the current plugin-control sequence before starting the domain plugin extraction lane:
+Begin the approved first-party plugin family work in this order:
 
 ```text
-complete profile visibility documentation in existing docs
+browser extension
+scanner normalization
+local registries
+URL triage
+email
+certificates
+packages
+SBOM
 ```
 
-After that phase, begin the approved first-party plugin family work with browser extension, scanner normalization, local registries, URL triage, email, certificates, packages, and SBOM boundaries in the tracked order.
+After the family extraction lane, continue with the approved local-only RIR WHOIS, phishing signal, AI workflow, Notion Markdown export, and vulnerability-intake work. Do not pull network/provider enrichment into these PRs.
 
 ## Workflow backlog
 
@@ -159,18 +168,29 @@ RPKI status enrichment
 
 ## First-party plugin boundary plan
 
-Current first-party plugin boundaries:
+Current first-party domain plugin boundaries:
 
 ```text
 plugin-network-registries
 plugin-mac-oui
+```
+
+Approved extraction sequence from current core packages:
+
+```text
 plugin-browser-extension
 plugin-scanner-normalize
+plugin-local-registries
 plugin-url-triage
 plugin-email
 plugin-certificates
 plugin-packages
 plugin-sbom
+```
+
+Approved later local plugin candidates:
+
+```text
 plugin-vulnerability-intake
 plugin-ai-agent
 plugin-notion
@@ -193,11 +213,10 @@ External plugin support should eventually include an example plugin repository/t
 Runtime and plugin system:
 
 ```text
-official plugin manifests and loader
+dynamic plugin loader
 plugin install/search/update commands
 third-party plugin execution
-plugin quality labels
-profiles
+persisted plugin configuration
 full input/output schema validation
 structured local audit/run metadata
 ```

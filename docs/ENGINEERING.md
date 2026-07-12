@@ -297,7 +297,32 @@ enablement -> does not grant network, filesystem, persistence, external binary, 
 disablement -> removes capability from registration, not from disk
 ```
 
-Effective state is visible through plugin list and describe output:
+### Profile and state visibility contract
+
+Plugin list and describe output retains every discovered workspace record, including disabled and invalid plugins, so local registration decisions remain inspectable. The machine-readable state includes:
+
+```text
+profile_name
+profile_included
+explicitly_enabled
+explicitly_disabled
+selection_reason
+selection_notes
+state
+enabled
+```
+
+Validity is a gate: invalid or missing manifests remain unavailable regardless of profile or explicit enable requests. For valid plugins, profile membership supplies the initial state, explicit enable may add a statically wired plugin, and explicit disable is applied last and wins on conflict.
+
+Command visibility follows effective registration:
+
+```text
+plugins list/describe -> all discovered plugin records plus effective state
+skills list/describe/run -> only skills from enabled valid plugins
+workflows list/describe/run -> only workflows whose required skills are registered
+```
+
+Effective plugin states are:
 
 ```text
 enabled

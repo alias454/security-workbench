@@ -147,6 +147,10 @@ blocked_by_policy -> reserved for later policy-state integration
 
 The built-in `default` and `minimal` profiles establish the initial registration set. Explicit local enable overrides profile exclusion, explicit disable wins over explicit enable, and invalid plugins cannot be force-enabled. Controls are per invocation and are not persisted. The CLI does not dynamically import discovered entrypoints; it filters the existing statically imported first-party runtimes and verifies manifest/runtime skill alignment before registration. Workflows with unavailable required skills are omitted from the executable registry.
 
+Visibility is intentionally broader than execution. Plugin list and describe output retains disabled and invalid discovery records with state and diagnostics. Skill and workflow list, describe, and run commands are built from the effective registry, so disabled plugin skills and workflows with missing required skills are unavailable rather than merely hidden from display.
+
+The effective-state fields are presentation and audit context, not authorization tokens. A caller cannot use `profile_included`, `explicitly_enabled`, `enabled`, or a quality/trust label to bypass runtime policy, exposure controls, manifest validity, or future adapter allowlists.
+
 Security implications:
 
 ```text

@@ -359,6 +359,16 @@ missing manifest: affected capabilities fail closed with visible diagnostics
 dependent workflow: omitted when any required skill is unavailable
 ```
 
+Visibility by command surface:
+
+| Surface | Visibility |
+|---|---|
+| `plugins list` / `plugins describe` | all discovered workspace plugin records, including disabled or invalid records, with effective state and diagnostics |
+| `skills list` / `skills describe` / `skills run` | only skills registered from enabled valid plugins |
+| `workflows list` / `workflows describe` / `workflows run` | only workflows whose required skills are available in the effective skill registry |
+
+Plugin state output distinguishes profile membership, explicit overrides, selection reason, effective state, and validity. These fields explain registration behavior; they do not grant permissions or establish trust.
+
 There is no dynamic plugin loader, external plugin installer, or persisted enable/disable configuration. Enablement is not a trust guarantee and does not grant network, filesystem, persistence, external binary, or exposure permissions. Runtime policy remains responsible for those boundaries.
 
 ## Planned plugin families
@@ -374,9 +384,10 @@ Future first-party/plugin families:
 
 ```text
 plugin-browser-extension
-plugin-infrastructure-intel
 plugin-scanner-normalize
+plugin-local-registries
 plugin-url-triage
+plugin-infrastructure-intel
 plugin-email
 plugin-certificates
 plugin-packages
