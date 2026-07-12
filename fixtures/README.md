@@ -17,7 +17,7 @@ Inventory:
 
 ```text
 browser-extension/   plugin-browser-extension parser, reviewer, scorer, finding, and workflow
-certificates/        parse_pem_certificate
+certificates/        plugin-certificates parser, reviewer, and workflow fixtures
 csv/                 parse_csv
 dockerfile/          parse_dockerfile
 email/               plugin-email parser and reviewer fixtures

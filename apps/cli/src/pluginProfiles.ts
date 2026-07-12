@@ -6,6 +6,10 @@ import {
   skills as browserExtensionSkills,
   workflows as browserExtensionWorkflows,
 } from "@security-workbench/plugin-browser-extension";
+import {
+  skills as certificateSkills,
+  workflows as certificateWorkflows,
+} from "@security-workbench/plugin-certificates";
 import { skills as emailSkills } from "@security-workbench/plugin-email";
 import { skills as macOuiSkills } from "@security-workbench/plugin-mac-oui";
 import { skills as networkRegistrySkills } from "@security-workbench/plugin-network-registries";
@@ -40,6 +44,11 @@ export const officialPluginRuntimes: readonly OfficialPluginRuntime[] = [
     name: "plugin-browser-extension",
     skills: browserExtensionSkills,
     workflows: browserExtensionWorkflows,
+  },
+  {
+    name: "plugin-certificates",
+    skills: certificateSkills,
+    workflows: certificateWorkflows,
   },
   { name: "plugin-network-registries", skills: networkRegistrySkills },
   { name: "plugin-mac-oui", skills: macOuiSkills },

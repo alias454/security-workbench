@@ -1,0 +1,72 @@
+{
+  "manifest_version": "1",
+  "name": "plugin-certificates",
+  "package_name": "@security-workbench/plugin-certificates",
+  "version": "0.1.0",
+  "description": "Local PEM certificate parsing, evidence-backed metadata review, and certificate review workflow without trust-chain validation or network access.",
+  "entrypoint": "dist/index.js",
+  "trust_tier": "official",
+  "quality_label": "beta",
+  "capability_modes": [
+    "local"
+  ],
+  "permissions": {
+    "network": "none",
+    "filesystem": "none",
+    "sends": [],
+    "persists": false,
+    "runs_external_binaries": false
+  },
+  "exposure": {
+    "surfaces": [
+      "cli"
+    ],
+    "default_exposure": "enabled",
+    "hosted_default": "allowlist_only",
+    "notes": [
+      "Official local-only workspace plugin.",
+      "Hosted/API/web/MCP exposure remains allowlist-only until exposure policy enforcement is implemented."
+    ]
+  },
+  "skills": [
+    {
+      "name": "parse_pem_certificate",
+      "category": "parser",
+      "description": "Parse PEM CERTIFICATE blocks into structured X.509 metadata without chain validation, revocation checks, network access, or risk scoring.",
+      "entrypoint": "parsePemCertificateSkill"
+    },
+    {
+      "name": "review_certificate",
+      "category": "reviewer",
+      "description": "Review parsed PEM certificate observations and emit evidence-backed local certificate signals without trust-chain validation.",
+      "entrypoint": "reviewCertificateSkill"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "certificate_review",
+      "description": "Parse a PEM certificate artifact and review observed certificate metadata.",
+      "entrypoint": "certificateReviewWorkflow",
+      "discovery": {
+        "summary": "Review PEM certificate metadata.",
+        "about": "Parses PEM certificate blocks and reviews local certificate metadata signals.",
+        "use_cases": [
+          "You have PEM certificate text and want local metadata review signals."
+        ],
+        "limits": [
+          "Does not validate trust chains.",
+          "Does not check revocation.",
+          "Does not perform network lookups."
+        ]
+      }
+    }
+  ],
+  "docs": "docs/plugins/plugin-certificates.md",
+  "owned_paths": [
+    "plugins/plugin-certificates"
+  ],
+  "dependencies": [
+    "@security-workbench/core-parsers",
+    "@security-workbench/schemas"
+  ]
+}

@@ -46,6 +46,20 @@ describe("official plugin runtime ownership", () => {
     ]);
   });
 
+  it("registers certificate skills and workflow under the domain plugin", () => {
+    const runtime = officialPluginRuntimes.find(
+      (plugin) => plugin.name === "plugin-certificates",
+    );
+
+    expect(runtime?.skills.map((skill) => skill.metadata.name)).toEqual([
+      "parse_pem_certificate",
+      "review_certificate",
+    ]);
+    expect(runtime?.workflows?.map((workflow) => workflow.name)).toEqual([
+      "certificate_review",
+    ]);
+  });
+
   it("registers email skills under the domain plugin", () => {
     const runtime = officialPluginRuntimes.find(
       (plugin) => plugin.name === "plugin-email",
@@ -81,6 +95,18 @@ describe("official plugin runtime ownership", () => {
 
     expect(defaultProfile?.plugins).toContain("plugin-scanner-normalize");
     expect(minimalProfile?.plugins).not.toContain("plugin-scanner-normalize");
+  });
+
+  it("includes certificates in default but not minimal", () => {
+    const defaultProfile = officialPluginProfiles.find(
+      (profile) => profile.name === "default",
+    );
+    const minimalProfile = officialPluginProfiles.find(
+      (profile) => profile.name === "minimal",
+    );
+
+    expect(defaultProfile?.plugins).toContain("plugin-certificates");
+    expect(minimalProfile?.plugins).not.toContain("plugin-certificates");
   });
 
   it("includes email in default but not minimal", () => {

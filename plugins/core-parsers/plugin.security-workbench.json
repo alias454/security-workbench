@@ -66,12 +66,6 @@
       "entrypoint": "parsePackageJsonSkill"
     },
     {
-      "name": "parse_pem_certificate",
-      "category": "parser",
-      "description": "Parse PEM CERTIFICATE blocks into structured X.509 metadata without chain validation, revocation checks, network access, or risk scoring.",
-      "entrypoint": "parsePemCertificateSkill"
-    },
-    {
       "name": "parse_sbom",
       "category": "parser",
       "description": "Parse CycloneDX or SPDX SBOM JSON into structured package, component, identifier, dependency, and metadata observations.",

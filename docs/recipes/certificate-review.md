@@ -1,6 +1,6 @@
 # Certificate review
 
-Use this when you have a PEM certificate and want local certificate metadata review.
+Use this when you have a PEM certificate and want local certificate metadata review. The `plugin-certificates` package owns both skills and the registered workflow.
 
 ## Command
 

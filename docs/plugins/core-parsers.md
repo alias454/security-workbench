@@ -12,7 +12,7 @@ Execution: local-only
 Network: none
 Persistence: none
 External binaries: none
-Implemented skills: 9
+Implemented skills: 8
 ```
 
 ## Purpose
@@ -37,7 +37,6 @@ no findings
 | `parse_http_headers` | HTTP header text | status line, normalized headers, duplicates, malformed/folded lines; feeds `review_security_headers` |
 | `parse_dockerfile` | Dockerfile text | stages, instructions, base images, ENV/ARG keys, COPY/ADD, runtime surfaces |
 | `parse_github_actions_workflow` | workflow YAML | triggers, permissions, jobs, steps, action uses, contexts, redacted run steps |
-| `parse_pem_certificate` | PEM certificate text | X.509 subjects, issuers, validity dates, fingerprints, SANs, and public key metadata |
 | `parse_lockfiles` | npm/pnpm/yarn lockfiles | package names, versions, dependency edges, importer names, and root dependency sections |
 | `parse_sbom` | CycloneDX or SPDX SBOM JSON | components/packages, versions, suppliers, licenses, identifiers, external references, and dependency metadata |
 | `parse_package_json` | package.json | package metadata, scripts, dependencies, repository/bin/workspaces |
@@ -118,7 +117,6 @@ plugins/core-parsers/src/
   parseGithubActionsWorkflow.ts
   parseHttpHeaders.ts
   parsePackageJson.ts
-  parsePemCertificate.ts
   parseLockfiles.ts
   parseSbom.ts
   parseYaml.ts
@@ -131,7 +129,6 @@ plugins/core-parsers/tests/
 Run from repo root:
 
 ```bash
-security-workbench skills run parse_pem_certificate --input-file "$PWD/fixtures/certificates/example-cert.pem" --format pretty
 security-workbench skills run parse_lockfiles --input-file "$PWD/fixtures/lockfiles/package-lock.json" --format pretty
 security-workbench skills run parse_sbom --input-file "$PWD/fixtures/sbom/cyclonedx.json" --format pretty
 security-workbench skills run parse_github_actions_workflow --input-file "$PWD/fixtures/github-actions/basic-workflow.yml" --format pretty
@@ -167,7 +164,6 @@ parse_csv                       → export/review helpers
 parse_yaml                      → IaC/config/detection-rule plugins
 parse_dockerfile                → container_build_review
 parse_github_actions_workflow   → ci_workflow_review
-parse_pem_certificate           → certificate_review
 parse_lockfiles                 → lockfile_review
 parse_sbom                      → sbom_review
 ```

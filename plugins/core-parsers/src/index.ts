@@ -4,7 +4,6 @@ import { parseYamlSkill } from "./parseYaml.js";
 import { parseHttpHeadersSkill } from "./parseHttpHeaders.js";
 import { parseDockerfileSkill } from "./parseDockerfile.js";
 import { parseGithubActionsWorkflowSkill } from "./parseGithubActionsWorkflow.js";
-import { parsePemCertificateSkill } from "./parsePemCertificate.js";
 import { parseLockfilesSkill } from "./parseLockfiles.js";
 import { parseSbomSkill } from "./parseSbom.js";
 
@@ -14,7 +13,6 @@ export { parseYamlSkill } from "./parseYaml.js";
 export { parseHttpHeaders, parseHttpHeadersSkill } from "./parseHttpHeaders.js";
 export { parseDockerfile, parseDockerfileSkill } from "./parseDockerfile.js";
 export { parseGithubActionsWorkflow, parseGithubActionsWorkflowSkill } from "./parseGithubActionsWorkflow.js";
-export { parsePemCertificate, parsePemCertificateSkill } from "./parsePemCertificate.js";
 export { parseLockfiles, parseLockfilesSkill } from "./parseLockfiles.js";
 export { parseSbom, parseSbomSkill } from "./parseSbom.js";
 export {
@@ -43,12 +41,6 @@ export type {
   NativeJsonValueKind,
 } from "./nativeParserUtils.js";
 export type { ParsedHttpHeaderField, ParseHttpHeadersOutput } from "./parseHttpHeaders.js";
-export type {
-  InvalidPemCertificateBlockObservation,
-  ParsePemCertificateOutput,
-  PemCertificateObservation,
-  PemCertificateSubjectAltNameObservation,
-} from "./parsePemCertificate.js";
 export type {
   LockfileFormat,
   LockfilePackageObservation,
@@ -91,7 +83,6 @@ export const skills = [
   parseDockerfileSkill,
   parseGithubActionsWorkflowSkill,
   parseHttpHeadersSkill,
-  parsePemCertificateSkill,
   parseLockfilesSkill,
   parseSbomSkill,
   parsePackageJsonSkill,

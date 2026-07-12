@@ -29,7 +29,7 @@ name malformed samples clearly
 
 ```text
 fixtures/browser-extension/   plugin-browser-extension parser, reviewer, scorer, finding, and workflow
-fixtures/certificates/        parse_pem_certificate
+fixtures/certificates/        plugin-certificates parser, reviewer, and workflow fixtures
 fixtures/csv/                 parse_csv
 fixtures/dockerfile/          parse_dockerfile
 fixtures/email/               plugin-email parser and reviewer fixtures
