@@ -46,6 +46,20 @@ describe("official plugin runtime ownership", () => {
     ]);
   });
 
+
+  it("registers URL triage skills under the domain plugin", () => {
+    const runtime = officialPluginRuntimes.find(
+      (plugin) => plugin.name === "plugin-url-triage",
+    );
+
+    expect(runtime?.skills.map((skill) => skill.metadata.name)).toEqual([
+      "extract_defanged_urls",
+      "parse_url",
+      "review_url",
+    ]);
+    expect(runtime?.workflows).toBeUndefined();
+  });
+
   it("includes scanner normalization in default but not minimal", () => {
     const defaultProfile = officialPluginProfiles.find(
       (profile) => profile.name === "default",
@@ -56,6 +70,18 @@ describe("official plugin runtime ownership", () => {
 
     expect(defaultProfile?.plugins).toContain("plugin-scanner-normalize");
     expect(minimalProfile?.plugins).not.toContain("plugin-scanner-normalize");
+  });
+
+  it("includes URL triage in default but not minimal", () => {
+    const defaultProfile = officialPluginProfiles.find(
+      (profile) => profile.name === "default",
+    );
+    const minimalProfile = officialPluginProfiles.find(
+      (profile) => profile.name === "minimal",
+    );
+
+    expect(defaultProfile?.plugins).toContain("plugin-url-triage");
+    expect(minimalProfile?.plugins).not.toContain("plugin-url-triage");
   });
 
   it("includes the domain plugin in default but not minimal", () => {

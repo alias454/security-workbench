@@ -47,6 +47,9 @@ importers:
       '@security-workbench/plugin-scanner-normalize':
         specifier: workspace:*
         version: link:../../plugins/plugin-scanner-normalize
+      '@security-workbench/plugin-url-triage':
+        specifier: workspace:*
+        version: link:../../plugins/plugin-url-triage
       '@security-workbench/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas
@@ -157,6 +160,22 @@ importers:
         specifier: workspace:*
         version: link:../../packages/schemas
     devDependencies:
+      typescript:
+        specifier: ^5.5.4
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.1
+        version: 2.1.9(@types/node@26.0.0)
+
+  plugins/plugin-url-triage:
+    dependencies:
+      '@security-workbench/schemas':
+        specifier: workspace:*
+        version: link:../../packages/schemas
+    devDependencies:
+      '@security-workbench/core-utilities':
+        specifier: workspace:*
+        version: link:../core-utilities
       typescript:
         specifier: ^5.5.4
         version: 5.9.3

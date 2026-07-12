@@ -1,4 +1,5 @@
 import type { Skill } from "@security-workbench/schemas";
+import { localOnlyPermissions } from "./localOnlyPermissions.js";
 
 export interface ParsedUrl {
   href: string;
@@ -38,13 +39,7 @@ export const parseUrlSkill: Skill<string, ParsedUrl> = {
       network_access: "none",
       deterministic: true,
     },
-    permissions: {
-      network: "none",
-      filesystem: "none",
-      sends: [],
-      persists: false,
-      runs_external_binaries: false,
-    },
+    permissions: localOnlyPermissions,
   },
 
   run(input: string) {

@@ -12,7 +12,7 @@ Execution: local-only
 Network: none
 Persistence: none
 External binaries: none
-Implemented skills: 41
+Implemented skills: 39
 ```
 
 ## Purpose
@@ -41,8 +41,8 @@ lightweight parser-category utilities
 | Hashing/entropy | `identify_hash`, `md5_hash`, `sha1_hash`, `sha256_hash`, `sha512_hash`, `calculate_entropy` |
 | JSON | `json_parse`, `json_format` |
 | Normalization/lines | `string_normalize`, `trim_lines`, `remove_empty_lines`, `dedupe_lines`, `sort_lines`, `count_lines` |
-| Indicator helpers | `normalize_indicators`, `extract_defanged_urls`, `defang_iocs`, `refang_iocs`, `extract_iocs`, `extract_urls`, `extract_domains`, `extract_emails`, `extract_ipv4`, `extract_hashes`, `extract_cves`, `extract_uuids` |
-| Parser-lite | `parse_url`, `parse_jwt`, `parse_email_headers` |
+| Indicator helpers | `normalize_indicators`, `defang_iocs`, `refang_iocs`, `extract_iocs`, `extract_urls`, `extract_domains`, `extract_emails`, `extract_ipv4`, `extract_hashes`, `extract_cves`, `extract_uuids` |
+| Parser-lite | `parse_jwt`, `parse_email_headers` |
 
 ## Boundary
 
@@ -82,11 +82,10 @@ calculate_entropy does not classify secrets
 string_normalize performs NFC only
 line utilities operate on one multiline string
 indicator extractors maintain source line metadata without per-match whole-prefix slicing
-normalize_indicators, extract_defanged_urls, and extractors are pattern-based, not intelligence lookups
-parse_url redacts credentials
+normalize_indicators and extractors are pattern-based, not intelligence lookups
 parse_jwt does not verify signatures and does not expose the raw signature segment
 parse_email_headers performs no DNS/SPF/DKIM/DMARC/reputation checks
-normalize_indicators and extract_defanged_urls do not confirm IOC status or maliciousness
+normalize_indicators does not confirm IOC status or maliciousness
 ```
 
 CSV/YAML/artifact-aware parsing belongs in `core-parsers`, not here.
@@ -102,9 +101,6 @@ security-workbench skills list --category transform --format table
 security-workbench skills list --category parser --format table
 security-workbench skills run extract_iocs --input-file "$PWD/fixtures/iocs/mixed-iocs.txt" --format pretty
 security-workbench skills run normalize_indicators --input-file "$PWD/fixtures/iocs/defanged-indicators.txt" --format pretty
-security-workbench skills run extract_defanged_urls --input-file "$PWD/fixtures/iocs/defanged-indicators.txt" --format pretty
-security-workbench skills run extract_defanged_urls --input-file "$PWD/fixtures/iocs/defanged-indicators.txt" > /tmp/urls.extracted.json
-security-workbench skills run review_url --input-file /tmp/urls.extracted.json --format pretty
 security-workbench skills run parse_jwt --input-file "$PWD/fixtures/jwt/alg-none.jwt" --format pretty
 security-workbench skills run parse_jwt --input-file "$PWD/fixtures/jwt/alg-none.jwt" > /tmp/jwt.parsed.json
 security-workbench skills run review_jwt --input-file /tmp/jwt.parsed.json --format pretty
@@ -124,9 +120,9 @@ non-string rejection
 strict malformed input rejection where relevant
 local-only permission declarations
 index registration coverage
-redaction-sensitive URL/JWT behavior
+redaction-sensitive JWT behavior
 email header folding behavior
-indicator normalization, defanged URL extraction, IOC extraction, and deduplication
+indicator normalization, IOC extraction, and deduplication
 worst-case line-number tracking behavior
 line utility behavior
 CLI input-file behavior through CLI tests
@@ -139,8 +135,8 @@ Core utilities are the substrate. Domain plugins should reuse these primitives i
 Examples:
 
 ```text
-plugin-url-triage      → parse_url, url_decode, normalize_indicators, extract_defanged_urls, review_url, extract_urls, defang_iocs
-plugin-email           → parse_email_headers, normalize_indicators, extract_defanged_urls, extract_urls, extract_emails
+plugin-url-triage      → url_decode, normalize_indicators, extract_urls, defang_iocs
+plugin-email           → parse_email_headers, normalize_indicators, extract_urls, extract_emails
 jwt_review             → parse_jwt
 plugin-scanner-normalize → json_parse, extract_cves, line utilities
 plugin-browser-extension → json_parse, extract_domains

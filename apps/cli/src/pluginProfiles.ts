@@ -12,6 +12,7 @@ import {
   skills as scannerNormalizeSkills,
   workflows as scannerNormalizeWorkflows,
 } from "@security-workbench/plugin-scanner-normalize";
+import { skills as urlTriageSkills } from "@security-workbench/plugin-url-triage";
 import type {
   PluginProfileDefinition,
   Skill,
@@ -41,6 +42,7 @@ export const officialPluginRuntimes: readonly OfficialPluginRuntime[] = [
   },
   { name: "plugin-network-registries", skills: networkRegistrySkills },
   { name: "plugin-mac-oui", skills: macOuiSkills },
+  { name: "plugin-url-triage", skills: urlTriageSkills },
   { name: "core-reviewers", skills: reviewerSkills },
   { name: "core-output", skills: outputSkills },
 ];

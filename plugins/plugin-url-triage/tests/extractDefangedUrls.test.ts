@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { extractDefangedUrlsSkill } from "../src/extractDefangedUrls.js";
-import { normalizeIndicatorsSkill } from "../src/normalizeIndicators.js";
+import { normalizeIndicatorsSkill } from "@security-workbench/core-utilities";
 
 describe("extract_defanged_urls", () => {
   it("extracts normalized URL candidates from raw defanged text", async () => {

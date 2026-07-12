@@ -2,7 +2,7 @@
 
 Use this when you have defanged URLs or suspicious URL text and want local URL-structure review.
 
-There is no registered URL workflow yet, so use the manual chain.
+`plugin-url-triage` owns the URL-specific skills. There is no registered URL workflow yet, so use the manual chain with shared indicator normalization from `core-utilities`.
 
 ## Command
 

@@ -66,12 +66,6 @@
       "entrypoint": "defangIocsSkill"
     },
     {
-      "name": "extract_defanged_urls",
-      "category": "parser",
-      "description": "Extract and normalize defanged HTTP/HTTPS URL candidates while preserving source and transformation metadata.",
-      "entrypoint": "extractDefangedUrlsSkill"
-    },
-    {
       "name": "extract_cves",
       "category": "parser",
       "description": "Extract CVE identifiers from text without validating external existence.",
@@ -226,12 +220,6 @@
       "category": "parser",
       "description": "Decode JWT header and payload without verifying the signature or exposing the raw signature.",
       "entrypoint": "parseJwtSkill"
-    },
-    {
-      "name": "parse_url",
-      "category": "parser",
-      "description": "Parse a URL into structured components without exposing credentials.",
-      "entrypoint": "parseUrlSkill"
     },
     {
       "name": "quoted_printable_decode",

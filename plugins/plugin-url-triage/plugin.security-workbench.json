@@ -1,0 +1,58 @@
+{
+  "manifest_version": "1",
+  "name": "plugin-url-triage",
+  "package_name": "@security-workbench/plugin-url-triage",
+  "version": "0.1.0",
+  "description": "Local URL extraction, credential-safe parsing, and evidence-backed structural review without retrieval or enrichment.",
+  "entrypoint": "dist/index.js",
+  "trust_tier": "official",
+  "quality_label": "beta",
+  "capability_modes": [
+    "local"
+  ],
+  "permissions": {
+    "network": "none",
+    "filesystem": "none",
+    "sends": [],
+    "persists": false,
+    "runs_external_binaries": false
+  },
+  "exposure": {
+    "surfaces": [
+      "cli"
+    ],
+    "default_exposure": "enabled",
+    "hosted_default": "allowlist_only",
+    "notes": [
+      "Official local-only workspace plugin.",
+      "Hosted/API/web/MCP exposure remains allowlist-only until exposure policy enforcement is implemented."
+    ]
+  },
+  "skills": [
+    {
+      "name": "extract_defanged_urls",
+      "category": "parser",
+      "description": "Extract and normalize defanged HTTP/HTTPS URL candidates while preserving source and transformation metadata.",
+      "entrypoint": "extractDefangedUrlsSkill"
+    },
+    {
+      "name": "parse_url",
+      "category": "parser",
+      "description": "Parse a URL into structured components without exposing credentials.",
+      "entrypoint": "parseUrlSkill"
+    },
+    {
+      "name": "review_url",
+      "category": "reviewer",
+      "description": "Review extracted URL structure from extract_defanged_urls output without retrieval, enrichment, scoring, or verdicts.",
+      "entrypoint": "reviewUrlSkill"
+    }
+  ],
+  "docs": "docs/plugins/plugin-url-triage.md",
+  "owned_paths": [
+    "plugins/plugin-url-triage"
+  ],
+  "dependencies": [
+    "@security-workbench/schemas"
+  ]
+}
