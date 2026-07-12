@@ -210,12 +210,6 @@
       "entrypoint": "normalizeIndicatorsSkill"
     },
     {
-      "name": "parse_email_headers",
-      "category": "parser",
-      "description": "Parse an RFC822-style email header block into normalized header fields.",
-      "entrypoint": "parseEmailHeadersSkill"
-    },
-    {
       "name": "parse_jwt",
       "category": "parser",
       "description": "Decode JWT header and payload without verifying the signature or exposing the raw signature.",

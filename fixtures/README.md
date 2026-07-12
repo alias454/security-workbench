@@ -20,7 +20,7 @@ browser-extension/   plugin-browser-extension parser, reviewer, scorer, finding,
 certificates/        parse_pem_certificate
 csv/                 parse_csv
 dockerfile/          parse_dockerfile
-email/               parse_email_headers
+email/               plugin-email parser and reviewer fixtures
 github-actions/      parse_github_actions_workflow
 http-headers/        parse_http_headers
 ip-prefixes/         parse_ip_prefix_list

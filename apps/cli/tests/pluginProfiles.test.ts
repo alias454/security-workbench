@@ -46,6 +46,17 @@ describe("official plugin runtime ownership", () => {
     ]);
   });
 
+  it("registers email skills under the domain plugin", () => {
+    const runtime = officialPluginRuntimes.find(
+      (plugin) => plugin.name === "plugin-email",
+    );
+
+    expect(runtime?.skills.map((skill) => skill.metadata.name)).toEqual([
+      "parse_email_headers",
+      "review_email_header",
+    ]);
+    expect(runtime?.workflows).toBeUndefined();
+  });
 
   it("registers URL triage skills under the domain plugin", () => {
     const runtime = officialPluginRuntimes.find(
@@ -70,6 +81,18 @@ describe("official plugin runtime ownership", () => {
 
     expect(defaultProfile?.plugins).toContain("plugin-scanner-normalize");
     expect(minimalProfile?.plugins).not.toContain("plugin-scanner-normalize");
+  });
+
+  it("includes email in default but not minimal", () => {
+    const defaultProfile = officialPluginProfiles.find(
+      (profile) => profile.name === "default",
+    );
+    const minimalProfile = officialPluginProfiles.find(
+      (profile) => profile.name === "minimal",
+    );
+
+    expect(defaultProfile?.plugins).toContain("plugin-email");
+    expect(minimalProfile?.plugins).not.toContain("plugin-email");
   });
 
   it("includes URL triage in default but not minimal", () => {

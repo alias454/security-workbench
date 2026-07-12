@@ -11,6 +11,7 @@ import coreParsersManifest from "../../../plugins/core-parsers/plugin.security-w
 import coreReviewersManifest from "../../../plugins/core-reviewers/plugin.security-workbench.json" with { type: "json" };
 import coreUtilitiesManifest from "../../../plugins/core-utilities/plugin.security-workbench.json" with { type: "json" };
 import pluginBrowserExtensionManifest from "../../../plugins/plugin-browser-extension/plugin.security-workbench.json" with { type: "json" };
+import pluginEmailManifest from "../../../plugins/plugin-email/plugin.security-workbench.json" with { type: "json" };
 import pluginMacOuiManifest from "../../../plugins/plugin-mac-oui/plugin.security-workbench.json" with { type: "json" };
 import pluginNetworkRegistriesManifest from "../../../plugins/plugin-network-registries/plugin.security-workbench.json" with { type: "json" };
 import pluginScannerNormalizeManifest from "../../../plugins/plugin-scanner-normalize/plugin.security-workbench.json" with { type: "json" };
@@ -24,19 +25,21 @@ const officialManifests = [
   pluginNetworkRegistriesManifest,
   pluginMacOuiManifest,
   pluginUrlTriageManifest,
+  pluginEmailManifest,
   coreReviewersManifest,
   coreOutputManifest,
 ] as const;
 
 const expectedSkillCounts = new Map<string, number>([
-  ["core-utilities", 39],
+  ["core-utilities", 38],
   ["core-parsers", 9],
   ["plugin-browser-extension", 4],
   ["plugin-scanner-normalize", 12],
   ["plugin-network-registries", 12],
   ["plugin-mac-oui", 4],
   ["plugin-url-triage", 3],
-  ["core-reviewers", 6],
+  ["plugin-email", 2],
+  ["core-reviewers", 5],
   ["core-output", 3],
 ]);
 
@@ -71,6 +74,7 @@ describe("official plugin manifests", () => {
       "plugin-network-registries",
       "plugin-mac-oui",
       "plugin-url-triage",
+      "plugin-email",
       "core-reviewers",
       "core-output",
     ]);

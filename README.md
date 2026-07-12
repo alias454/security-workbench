@@ -31,6 +31,7 @@ plugins/plugin-scanner-normalize
 plugins/plugin-network-registries
 plugins/plugin-mac-oui
 plugins/plugin-url-triage
+plugins/plugin-email
 plugins/core-reviewers
 plugins/core-output
 apps/cli
