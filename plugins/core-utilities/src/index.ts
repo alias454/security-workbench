@@ -4,11 +4,9 @@ export { base64EncodeSkill } from "./base64Encode.js";
 export { calculateEntropySkill } from "./calculateEntropy.js";
 export { defangIocsSkill } from "./defangIocs.js";
 export { extractIocsSkill } from "./extractIocs.js";
-export { extractDefangedUrlsSkill } from "./extractDefangedUrls.js";
 export { extractDomainsSkill, extractEmailsSkill, extractHashesSkill, extractIpv4Skill, extractUrlsSkill } from "./extractSpecialized.js";
 export { extractCvesSkill, extractUuidsSkill } from "./extractIdentifiers.js";
 import { extractCvesSkill, extractUuidsSkill } from "./extractIdentifiers.js";
-import { extractDefangedUrlsSkill } from "./extractDefangedUrls.js";
 export { identifyHashSkill, md5HashSkill, sha1HashSkill, sha256HashSkill, sha512HashSkill } from "./hashValue.js";
 export { hexDecodeSkill } from "./hexDecode.js";
 export { hexEncodeSkill } from "./hexEncode.js";
@@ -18,7 +16,6 @@ export { jsonParseSkill } from "./jsonParse.js";
 export { countLinesSkill, dedupeLinesSkill, removeEmptyLinesSkill, sortLinesSkill, trimLinesSkill } from "./lineUtils.js";
 export { parseEmailHeadersSkill } from "./parseEmailHeaders.js";
 export { parseJwtSkill } from "./parseJwt.js";
-export { parseUrlSkill } from "./parseUrl.js";
 export { quotedPrintableDecodeSkill } from "./quotedPrintableDecode.js";
 export { refangIocsSkill } from "./refangIocs.js";
 export { normalizeIndicatorsSkill } from "./normalizeIndicators.js";
@@ -44,7 +41,6 @@ import { jsonParseSkill } from "./jsonParse.js";
 import { countLinesSkill, dedupeLinesSkill, removeEmptyLinesSkill, sortLinesSkill, trimLinesSkill } from "./lineUtils.js";
 import { parseEmailHeadersSkill } from "./parseEmailHeaders.js";
 import { parseJwtSkill } from "./parseJwt.js";
-import { parseUrlSkill } from "./parseUrl.js";
 import { quotedPrintableDecodeSkill } from "./quotedPrintableDecode.js";
 import { refangIocsSkill } from "./refangIocs.js";
 import { normalizeIndicatorsSkill } from "./normalizeIndicators.js";
@@ -73,12 +69,10 @@ export const skills = [
   defangIocsSkill,
   refangIocsSkill,
   normalizeIndicatorsSkill,
-  extractDefangedUrlsSkill,
   extractIocsSkill,
   htmlEntityDecodeSkill,
   unicodeEscapeDecodeSkill,
   quotedPrintableDecodeSkill,
-  parseUrlSkill,
   trimLinesSkill,
   removeEmptyLinesSkill,
   dedupeLinesSkill,

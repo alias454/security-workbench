@@ -64,12 +64,6 @@
       "category": "reviewer",
       "description": "Review parsed HTTP security header observations and emit evidence-backed browser policy and cookie attribute signals without live endpoint checks or scoring.",
       "entrypoint": "reviewSecurityHeadersSkill"
-    },
-    {
-      "name": "review_url",
-      "category": "reviewer",
-      "description": "Review extracted URL structure from extract_defanged_urls output without retrieval, enrichment, scoring, or verdicts.",
-      "entrypoint": "reviewUrlSkill"
     }
   ],
   "docs": "docs/plugins/core-reviewers.md",

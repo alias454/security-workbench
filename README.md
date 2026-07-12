@@ -30,6 +30,7 @@ plugins/plugin-browser-extension
 plugins/plugin-scanner-normalize
 plugins/plugin-network-registries
 plugins/plugin-mac-oui
+plugins/plugin-url-triage
 plugins/core-reviewers
 plugins/core-output
 apps/cli
@@ -227,7 +228,7 @@ lookup_asn_membership_local
   → review_asn_membership
 ```
 
-Detailed browser-extension behavior lives in `docs/plugins/plugin-browser-extension.md`; shared parser, reviewer, scoring, and output behavior remains in the core plugin docs.
+Domain behavior is documented in the owning `docs/plugins/plugin-*.md` file; shared parser, reviewer, scoring, and output behavior remains in the core plugin docs.
 
 ## Validation
 

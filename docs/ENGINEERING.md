@@ -15,6 +15,7 @@ plugins/plugin-browser-extension
 plugins/plugin-scanner-normalize
 plugins/plugin-network-registries
 plugins/plugin-mac-oui
+plugins/plugin-url-triage
 plugins/core-reviewers
 plugins/core-output
 apps/cli
@@ -53,6 +54,7 @@ docs/plugins/plugin-browser-extension.md
 docs/plugins/plugin-scanner-normalize.md
 docs/plugins/plugin-network-registries.md
 docs/plugins/plugin-mac-oui.md
+docs/plugins/plugin-url-triage.md
 docs/plugins/core-reviewers.md
 docs/plugins/core-output.md
 ```
@@ -171,6 +173,7 @@ core-utilities: small deterministic transforms and shared text/indicator/URL hel
 core-parsers: generic local artifact/document parsers
 plugin-network-registries: local ASN and IP prefix registry artifacts
 plugin-mac-oui: local MAC address and OUI registry artifacts
+plugin-url-triage: local URL extraction, credential-safe parsing, and structural review
 packages/core: generic runtime contracts and shared runtime helpers
 packages/schemas: shared schemas, types, and generic evidence/signal structures
 reviewer plugins: evidence-backed interpretation

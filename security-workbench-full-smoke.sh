@@ -15,6 +15,7 @@ SMOKE_SECTIONS=(
   plugin:core-parsers
   plugin:network-registries
   plugin:mac-oui
+  plugin:url-triage
   plugin:browser-extension
   plugin:scanner-normalize
   plugin:core-output
@@ -617,10 +618,12 @@ run_ok_require_output_pattern "plugins list includes core-utilities" '^core-util
 run_ok_require_output_pattern "plugins list includes plugin-browser-extension" '^plugin-browser-extension[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins list includes plugin-scanner-normalize" '^plugin-scanner-normalize[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins list includes plugin-network-registries" '^plugin-network-registries[[:space:]]' "${CLI[@]}" plugins list --format tsv
+run_ok_require_output_pattern "plugins list includes plugin-url-triage" '^plugin-url-triage[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins minimal profile enables core-utilities" "core-utilities.*enabled.*minimal.*yes" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins minimal profile disables reviewers" "core-reviewers.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins minimal profile disables browser extension" "plugin-browser-extension.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins minimal profile disables scanner normalize" "plugin-scanner-normalize.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
+run_ok_require_output_pattern "plugins minimal profile disables URL triage" "plugin-url-triage.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins explicit enable overrides profile" "core-reviewers.*enabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --enable-plugin core-reviewers --format table
 run_ok_require_output_pattern "plugins explicit disable wins" "Status: disabled" "${CLI[@]}" plugins describe core-reviewers --enable-plugin core-reviewers --disable-plugin core-reviewers --format table
 run_ok_require_output_pattern "plugins explicit disable reason visible" "Selection reason: explicit_disable" "${CLI[@]}" plugins describe core-reviewers --enable-plugin core-reviewers --disable-plugin core-reviewers --format table
@@ -636,6 +639,8 @@ run_ok_require_output_pattern "minimal skills include parser capability" "^parse
 run_ok_reject_output_pattern "minimal skills exclude reviewer capability" "^review_jwt[[:space:]]" "${CLI[@]}" skills list --profile minimal --format tsv
 run_ok_require_output_pattern "explicit plugin enable adds reviewer skill" "^review_jwt[[:space:]]" "${CLI[@]}" skills list --profile minimal --enable-plugin core-reviewers --format tsv
 run_ok_reject_output_pattern "explicit plugin disable removes utility skill" "^base64_encode[[:space:]]" "${CLI[@]}" skills list --disable-plugin core-utilities --format tsv
+run_ok_require_output_pattern "explicit URL triage enable adds parse_url" '^parse_url[[:space:]]' "${CLI[@]}" skills list --profile minimal --enable-plugin plugin-url-triage --format tsv
+run_ok_reject_output_pattern "explicit URL triage disable removes parse_url" '^parse_url[[:space:]]' "${CLI[@]}" skills list --disable-plugin plugin-url-triage --format tsv
 
 smoke_section "workflows"
 
@@ -700,7 +705,6 @@ smoke_section "plugin:core-parsers"
 
 run_ok "skills describe parse_http_headers --format table" "${CLI[@]}" skills describe parse_http_headers --format table
 run_ok "skills describe review_security_headers --format table" "${CLI[@]}" skills describe review_security_headers --format table
-run_ok "skills describe review_url --format table" "${CLI[@]}" skills describe review_url --format table
 run_ok "skills describe parse_dockerfile --format table" "${CLI[@]}" skills describe parse_dockerfile --format table
 run_ok "skills describe parse_github_actions_workflow --format table" "${CLI[@]}" skills describe parse_github_actions_workflow --format table
 smoke_section "plugin:scanner-normalize"
@@ -736,7 +740,6 @@ smoke_section "plugin:core-parsers"
 run_ok "skills describe parse_package_json --format table" "${CLI[@]}" skills describe parse_package_json --format table
 run_ok "skills describe parse_csv --format table" "${CLI[@]}" skills describe parse_csv --format table
 run_ok "skills describe parse_yaml --format table" "${CLI[@]}" skills describe parse_yaml --format table
-run_ok "skills describe parse_url --format json" "${CLI[@]}" skills describe parse_url --format json
 run_ok "skills describe base64_decode --format table" "${CLI[@]}" skills describe base64_decode --format table
 run_ok "skills describe extract_hashes --format tsv" "${CLI[@]}" skills describe extract_hashes --format tsv
 
@@ -774,7 +777,6 @@ run_ok "parse_csv from file" "${CLI[@]}" skills run parse_csv --input-file "$TMP
 run_ok "parse_csv --format pretty" "${CLI[@]}" skills run parse_csv --input-file "$TMP_ROOT/sample.csv" --format pretty
 run_ok "parse_yaml from file" "${CLI[@]}" skills run parse_yaml --input-file "$TMP_ROOT/sample.yaml"
 run_ok "parse_yaml --format pretty" "${CLI[@]}" skills run parse_yaml --input-file "$TMP_ROOT/sample.yaml" --format pretty
-run_ok "parse_url credential redaction" "${CLI[@]}" skills run parse_url --input "https://user:pass@example.com/path?x=1"
 run_ok "parse_jwt alg none" "${CLI[@]}" skills run parse_jwt --input "$JWT_NONE"
 run_ok "parse_email_headers from file" "${CLI[@]}" skills run parse_email_headers --input-file "$TMP_ROOT/headers.txt"
 run_ok "html_entity_decode" "${CLI[@]}" skills run html_entity_decode --input 'Alert: &lt;script&gt;test&lt;/script&gt; &amp; &#x41;'
@@ -795,8 +797,6 @@ run_ok "extract_iocs from file" "${CLI[@]}" skills run extract_iocs --input-file
 run_ok "normalize_indicators inline" "${CLI[@]}" skills run normalize_indicators --input "hxxps://evil[.]example/login admin<at>evil<dot>example"
 run_ok_require_output_pattern "normalize_indicators output includes candidate limitation" 'does not confirm IOC status' "${CLI[@]}" skills run normalize_indicators --input "hxxps://evil[.]example/login admin<at>evil<dot>example" --format pretty
 run_ok "extract_urls from file" "${CLI[@]}" skills run extract_urls --input-file "$TMP_ROOT/iocs.txt"
-run_ok "extract_defanged_urls inline" "${CLI[@]}" skills run extract_defanged_urls --input "hxxps://evil[.]example/login hxxp://mirror<dot>example(.)net/file"
-run_ok_require_output_pattern "extract_defanged_urls output includes normalized URL" 'https://evil\.example/login' "${CLI[@]}" skills run extract_defanged_urls --input "hxxps://evil[.]example/login" --format pretty --unsafe
 run_ok "extract_domains from file" "${CLI[@]}" skills run extract_domains --input-file "$TMP_ROOT/iocs.txt"
 run_ok "extract_emails from file" "${CLI[@]}" skills run extract_emails --input-file "$TMP_ROOT/iocs.txt"
 run_ok "extract_ipv4 from file" "${CLI[@]}" skills run extract_ipv4 --input-file "$TMP_ROOT/iocs.txt"
@@ -808,6 +808,17 @@ run_ok "remove_empty_lines from file" "${CLI[@]}" skills run remove_empty_lines 
 run_ok "dedupe_lines from file" "${CLI[@]}" skills run dedupe_lines --input-file "$TMP_ROOT/lines.txt"
 run_ok "sort_lines from file" "${CLI[@]}" skills run sort_lines --input-file "$TMP_ROOT/lines.txt"
 run_ok "count_lines from file" "${CLI[@]}" skills run count_lines --input-file "$TMP_ROOT/lines.txt"
+
+smoke_section "plugin:url-triage"
+
+run_ok "skills describe parse_url --format json" "${CLI[@]}" skills describe parse_url --format json
+run_ok "skills describe review_url --format table" "${CLI[@]}" skills describe review_url --format table
+run_ok_require_output_pattern "reviewer list includes review_url" '^review_url[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
+run_ok "parse_url credential redaction" "${CLI[@]}" skills run parse_url --input "https://user:pass@example.com/path?x=1"
+run_ok "extract_defanged_urls inline" "${CLI[@]}" skills run extract_defanged_urls --input "hxxps://evil[.]example/login hxxp://mirror<dot>example(.)net/file"
+run_ok_require_output_pattern "extract_defanged_urls output includes normalized URL" 'https://evil\.example/login' "${CLI[@]}" skills run extract_defanged_urls --input "hxxps://evil[.]example/login" --format pretty --unsafe
+run_expect_fail "parse_url rejects invalid URL" "${CLI[@]}" skills run parse_url --input "not a url"
+run_expect_fail "review_url rejects raw url-like object" "${CLI[@]}" skills run review_url --input '{"url":"https://example.com"}'
 
 smoke_section "core"
 
@@ -877,7 +888,6 @@ run_expect_fail "parse_mac_address_lists rejects no valid entries" "${CLI[@]}" s
 run_expect_fail "parse_oui_registry_snapshots rejects no valid entries" "${CLI[@]}" skills run parse_oui_registry_snapshots --input-file "$FIXTURES_ROOT/mac-oui/no-valid-oui-registry-snapshot.txt"
 run_expect_fail "normalize_oui_registry_snapshot rejects no valid entries" "${CLI[@]}" skills run normalize_oui_registry_snapshot --input-file "$FIXTURES_ROOT/mac-oui/no-valid-oui-registry-snapshot.txt"
 run_expect_fail "lookup_mac_vendor_local rejects missing registry" "${CLI[@]}" skills run lookup_mac_vendor_local --input '{"mac_addresses":"00:11:22:33:44:55"}'
-run_expect_fail "parse_url rejects invalid URL" "${CLI[@]}" skills run parse_url --input "not a url"
 
 
 smoke_section "plugin:core-parsers"
@@ -954,14 +964,12 @@ run_ok "skills describe review_package --format table" "${CLI[@]}" skills descri
 run_ok_require_output_pattern "reviewer list includes review_package" '^review_package[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
 run_ok_require_output_pattern "reviewer list includes review_email_header" '^review_email_header[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
 run_ok_require_output_pattern "reviewer list includes review_security_headers" '^review_security_headers[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
-run_ok_require_output_pattern "reviewer list includes review_url" '^review_url[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
 run_expect_fail "review_certificate rejects raw certificate-like object" "${CLI[@]}" skills run review_certificate --input '{"subject":"CN=raw"}'
 run_expect_fail "review_jwt rejects raw claim-like object" "${CLI[@]}" skills run review_jwt --input '{"sub":"123"}'
 run_expect_fail "review_sbom rejects raw package-like object" "${CLI[@]}" skills run review_sbom --input '{"name":"raw-package"}'
 run_expect_fail "review_package rejects raw package-like object" "${CLI[@]}" skills run review_package --input '{"name":"raw-package"}'
 run_expect_fail "review_email_header rejects raw header-like object" "${CLI[@]}" skills run review_email_header --input '{"from":"alerts@example.com"}'
 run_expect_fail "review_security_headers rejects raw header-like object" "${CLI[@]}" skills run review_security_headers --input '{"server":"example"}'
-run_expect_fail "review_url rejects raw url-like object" "${CLI[@]}" skills run review_url --input '{"url":"https://example.com"}'
 
 CERT_REVIEW_INPUT="$TMP_ROOT/certificate.parsed.json"
 CERT_REVIEW_SCRIPT="$TMP_ROOT/review-certificate.sh"
@@ -1156,6 +1164,9 @@ smoke_section "plugin:core-utilities"
 run_ok "fixture extract_iocs mixed" "${CLI[@]}" skills run extract_iocs --input-file "$FIXTURES_ROOT/iocs/mixed-iocs.txt" --format pretty
 run_ok "fixture normalize_indicators defanged" "${CLI[@]}" skills run normalize_indicators --input-file "$FIXTURES_ROOT/iocs/defanged-indicators.txt" --format pretty
 run_ok_require_output_pattern "normalize_indicators fixture output includes email type" 'email_address' "${CLI[@]}" skills run normalize_indicators --input-file "$FIXTURES_ROOT/iocs/defanged-indicators.txt" --format pretty
+
+smoke_section "plugin:url-triage"
+
 run_ok "fixture extract_defanged_urls defanged" "${CLI[@]}" skills run extract_defanged_urls --input-file "$FIXTURES_ROOT/iocs/defanged-indicators.txt" --format pretty
 run_ok_require_output_pattern "extract_defanged_urls fixture output includes artifact type" 'defanged_url_extraction' "${CLI[@]}" skills run extract_defanged_urls --input-file "$FIXTURES_ROOT/iocs/defanged-indicators.txt" --format pretty
 

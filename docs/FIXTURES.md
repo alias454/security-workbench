@@ -38,7 +38,7 @@ fixtures/http-headers/        parse_http_headers
 fixtures/ip-prefixes/         parse_ip_prefix_list
 fixtures/asn/                 ASN parser fixtures, RIR delegated stats, and network registry normalization, lookup, and review examples
 fixtures/identifiers/         extract_cves, extract_uuids
-fixtures/iocs/                extract_iocs, normalize_indicators, extract_defanged_urls, review_url, and fang/refang helpers
+fixtures/iocs/                shared IOC helpers plus plugin-url-triage extraction and review fixtures
 fixtures/jwt/                 parse_jwt, review_jwt
 fixtures/lockfiles/           parse_lockfiles
 fixtures/mac-oui/             parse_mac_address_lists, parse_oui_registry_snapshots, normalize_oui_registry_snapshot, lookup_mac_vendor_local
