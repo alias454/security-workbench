@@ -7,7 +7,7 @@ Status:
 ```text
 Package: plugins/plugin-network-registries
 NPM name: @security-workbench/plugin-network-registries
-Quality: first-party domain plugin
+Quality: beta
 Execution: local-only
 Network: none
 Persistence: none

@@ -58,7 +58,7 @@ local trusted plugins before external plugin execution
 local-only workflows before network enrichment
 ```
 
-Workspace manifest discovery, CLI plugin list/describe output, visible plugin quality labels, deterministic `default`/`minimal` profiles, and per-invocation local enable/disable registration controls are now implemented. Plugin code remains statically imported; discovery never dynamically imports entrypoints. Registration is filtered by validated effective state, and workflows with unavailable required skills are omitted. The next work consolidates the implemented discovery metadata and profile visibility behavior in existing documentation before the tracked plugin-family sequence begins.
+Workspace manifest discovery, CLI plugin list/describe output, visible plugin quality labels, deterministic `default`/`minimal` profiles, and per-invocation local enable/disable registration controls are now implemented. Plugin code remains statically imported; discovery never dynamically imports entrypoints. Registration is filtered by validated effective state, and workflows with unavailable required skills are omitted. Discovery metadata behavior is now consolidated in existing engineering, security, contribution, roadmap, and plugin docs. Profile visibility documentation remains before the tracked plugin-family sequence begins.
 
 ## Workflow runner
 
@@ -85,7 +85,7 @@ Manual review chains also exist for URL structure review, email header review, H
 Complete the current plugin-control sequence before starting the domain plugin extraction lane:
 
 ```text
-existing-doc consolidation for discovery metadata and profile visibility
+complete profile visibility documentation in existing docs
 ```
 
 After that phase, begin the approved first-party plugin family work with browser extension, scanner normalization, local registries, URL triage, email, certificates, packages, and SBOM boundaries in the tracked order.
@@ -279,7 +279,7 @@ Avoid self-hosted CI for public PRs unless runner isolation is reviewed.
 
 ## Release blockers before API/MCP/plugin loading
 
-Before REST API, MCP, hosted mode, plugin manifest loading, third-party plugins, persistence, or network-capable enrichment, satisfy:
+Before REST API, MCP, hosted mode, dynamic or third-party plugin loading, persistence, or network-capable enrichment, satisfy:
 
 ```text
 shared runtime path for all adapters

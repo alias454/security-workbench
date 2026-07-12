@@ -7,7 +7,7 @@ Status:
 ```text
 Package: plugins/core-utilities
 NPM name: @security-workbench/core-utilities
-Quality: core
+Quality: beta
 Execution: local-only
 Network: none
 Persistence: none

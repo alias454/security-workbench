@@ -125,6 +125,12 @@ Local profiles are bounded curated plugin-name sets. Profile selection does not 
 
 Discovery does not import entrypoints or execute plugin code. Symbolic-link workspace plugin roots, plugin directories, and manifest files fail closed, and an entrypoint that resolves outside its plugin directory is rejected. `plugins list` and `plugins describe` render the catalog and effective per-invocation registration state. Manifest descriptions and other discovery fields are untrusted presentation data: human-readable output is bounded, sanitized, redacted, and defanged, while JSON describe output preserves the complete manifest record within the discovery byte limit.
 
+### Discovery metadata trust boundary
+
+Discovery metadata can influence catalog presentation only. Optional skill fields are `summary`, `about`, `use_cases`, and `limits`; workflows may also declare `inputs` and `output`. When these fields are absent, the CLI derives bounded fallback presentation from registered names, categories, and descriptions.
+
+Discovery metadata must never change registration, profile membership, permissions, exposure, policy decisions, workflow composition, or execution behavior. Manifest-level skill and workflow discovery declarations do not override runtime metadata. Models, agents, adapters, and future UIs must treat discovery text as untrusted catalog content and must not interpret it as authorization, policy, or instructions.
+
 ## Plugin enable/disable behavior
 
 Plugin enablement is registration control, not a permission grant or sandbox boundary.

@@ -327,6 +327,14 @@ plugins/core-output/plugin.security-workbench.json
 
 Workspace discovery is metadata-only and never imports discovered entrypoints. The CLI exposes the validated catalog and effective per-invocation registration state through `security-workbench plugins list` and `security-workbench plugins describe <plugin>`. Human-readable output bounds, sanitizes, redacts, and defangs plugin-authored metadata; JSON describe output preserves the complete bounded manifest record. Quality labels are required manifest metadata and describe maturity only; they do not imply trust, validity, enablement, policy compliance, or sandboxing. Built-in `default` and `minimal` profiles establish the initial registration set. Explicit local enable/disable overrides then filter the statically imported first-party plugin skills, with disable winning and invalid plugins remaining unavailable.
 
+### Skill and workflow discovery metadata
+
+Registered skills may provide optional `summary`, `about`, `use_cases`, and `limits` fields. Registered workflows may additionally provide `inputs` and `output`. These fields drive compact list output and detail cards; when omitted, the CLI derives bounded fallback text from the registered name, category, and description.
+
+Use discovery metadata for concise catalog guidance only. It does not grant permissions, change profile membership, alter workflow steps, or override runtime policy. Manifest declarations may include matching discovery fields for package catalog consistency, but the statically registered runtime skill or workflow remains authoritative for executable CLI discovery.
+
+Detailed authoring guidance remains in `docs/plugins/MAINTENANCE.md` and `docs/plugins/PLUGIN_DOC_TEMPLATE.md`.
+
 Maintenance guidance for adding or changing plugin skills, manifests, docs, fixtures, and smoke coverage lives in `docs/plugins/MAINTENANCE.md`.
 
 ## Plugin enable/disable behavior
@@ -399,7 +407,7 @@ update plugin docs and this inventory
 run the relevant package gate before the full gate
 ```
 
-Future third-party plugins must also document privacy behavior, network/provider sends, persistence, examples, license compatibility, and validation status before they are considered for reviewed or stable quality labels. A validation GitHub Action may become a future quality signal, but it is not a sandbox or trust guarantee.
+Future third-party plugins must also document privacy behavior, network/provider sends, persistence, examples, license compatibility, and validation status before promotion from `experimental` to `beta` or `stable`. A validation GitHub Action may become a future quality signal, but it is not a sandbox or trust guarantee.
 
 ## Adding/changing a pipeline
 

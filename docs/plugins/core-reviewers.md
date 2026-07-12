@@ -7,7 +7,7 @@ Status:
 ```text
 Package: plugins/core-reviewers
 NPM name: @security-workbench/core-reviewers
-Quality: core
+Quality: beta
 Execution: local-only
 Network: none
 Persistence: none

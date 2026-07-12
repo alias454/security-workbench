@@ -227,6 +227,40 @@ Official first-party workspace plugin manifests use this schema and are validate
 
 Workspace discovery does not import or execute plugin code, install packages, or enable third-party plugins. `plugins list` and `plugins describe` render discovery plus effective local registration state. The CLI resolves the catalog by searching upward from the installed CLI module location first, then the invocation directory as a fallback, for a recognized Security Workbench package root with a non-symlinked `plugins/` directory. This supports source workspaces and packaged CLI distributions that bundle first-party manifests without coupling discovery to one compiled path. Human-readable renderers bound and sanitize manifest-authored text; JSON describe output preserves the complete bounded manifest record. Official plugin code remains statically imported. Validated profile and override state filters which statically wired skills enter the registry; no discovered entrypoint is dynamically imported. Official manifests currently use the `beta` quality label, which is visible in plugin list and describe output.
 
+### Discovery metadata contract
+
+Skill and workflow discovery metadata is optional presentation data used by list and describe surfaces. Runtime skill metadata may declare:
+
+```text
+summary
+about
+use_cases
+limits
+```
+
+Workflow discovery metadata may additionally declare:
+
+```text
+inputs
+output
+```
+
+When explicit discovery metadata is absent, the CLI derives bounded fallback text from the registered skill or workflow name, category, and description. Explicit metadata should be concise and should improve selection and understanding without duplicating full plugin documentation.
+
+Discovery metadata does not alter:
+
+```text
+registration
+profile membership
+permissions
+exposure
+runtime policy
+workflow steps
+execution input or output
+```
+
+Manifest skill and workflow declarations may carry the same discovery fields for catalog consistency, but they do not override the metadata on the statically registered runtime skill or workflow. Discovery text is untrusted presentation data, not an instruction channel. Human-readable list, describe, table, and TSV output uses bounded safe rendering. Plugin JSON describe output preserves the complete bounded manifest record for machine-readable inspection.
+
 When a plugin skill is added, removed, renamed, or materially changes output shape, update the plugin source export, `skills` array, official manifest, plugin docs, central inventory, relevant fixtures, and tests together. Use `docs/plugins/MAINTENANCE.md` as the canonical maintenance checklist.
 
 

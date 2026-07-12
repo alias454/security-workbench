@@ -7,7 +7,7 @@ Deterministic local scoring skills that prioritize reviewed signals without gene
 ```text
 Package: plugins/core-scoring
 NPM name: @security-workbench/core-scoring
-Quality: core
+Quality: beta
 Execution: local-only
 Network: none
 Persistence: none
