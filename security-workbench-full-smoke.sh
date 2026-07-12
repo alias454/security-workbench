@@ -17,6 +17,7 @@ SMOKE_SECTIONS=(
   plugin:mac-oui
   plugin:url-triage
   plugin:email
+  plugin:certificates
   plugin:browser-extension
   plugin:scanner-normalize
   plugin:core-output
@@ -621,12 +622,14 @@ run_ok_require_output_pattern "plugins list includes plugin-scanner-normalize" '
 run_ok_require_output_pattern "plugins list includes plugin-network-registries" '^plugin-network-registries[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins list includes plugin-url-triage" '^plugin-url-triage[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins list includes plugin-email" '^plugin-email[[:space:]]' "${CLI[@]}" plugins list --format tsv
+run_ok_require_output_pattern "plugins list includes plugin-certificates" '^plugin-certificates[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins minimal profile enables core-utilities" "core-utilities.*enabled.*minimal.*yes" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins minimal profile disables reviewers" "core-reviewers.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins minimal profile disables browser extension" "plugin-browser-extension.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins minimal profile disables scanner normalize" "plugin-scanner-normalize.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins minimal profile disables URL triage" "plugin-url-triage.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins minimal profile disables email" "plugin-email.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
+run_ok_require_output_pattern "plugins minimal profile disables certificates" "plugin-certificates.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins explicit enable overrides profile" "core-reviewers.*enabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --enable-plugin core-reviewers --format table
 run_ok_require_output_pattern "plugins explicit disable wins" "Status: disabled" "${CLI[@]}" plugins describe core-reviewers --enable-plugin core-reviewers --disable-plugin core-reviewers --format table
 run_ok_require_output_pattern "plugins explicit disable reason visible" "Selection reason: explicit_disable" "${CLI[@]}" plugins describe core-reviewers --enable-plugin core-reviewers --disable-plugin core-reviewers --format table
@@ -646,6 +649,8 @@ run_ok_require_output_pattern "explicit URL triage enable adds parse_url" '^pars
 run_ok_reject_output_pattern "explicit URL triage disable removes parse_url" '^parse_url[[:space:]]' "${CLI[@]}" skills list --disable-plugin plugin-url-triage --format tsv
 run_ok_require_output_pattern "explicit email enable adds parse_email_headers" '^parse_email_headers[[:space:]]' "${CLI[@]}" skills list --profile minimal --enable-plugin plugin-email --format tsv
 run_ok_reject_output_pattern "explicit email disable removes parse_email_headers" '^parse_email_headers[[:space:]]' "${CLI[@]}" skills list --disable-plugin plugin-email --format tsv
+run_ok_require_output_pattern "explicit certificates enable adds parse_pem_certificate" '^parse_pem_certificate[[:space:]]' "${CLI[@]}" skills list --profile minimal --enable-plugin plugin-certificates --format tsv
+run_ok_reject_output_pattern "explicit certificates disable removes parse_pem_certificate" '^parse_pem_certificate[[:space:]]' "${CLI[@]}" skills list --disable-plugin plugin-certificates --format tsv
 
 smoke_section "workflows"
 
@@ -666,6 +671,8 @@ run_ok_require_output_pattern "explicit scanner normalize enable restores owned 
 run_ok_reject_output_pattern "explicit scanner normalize disable removes owned workflow" "^static_analysis_triage[[:space:]]" "${CLI[@]}" workflows list --disable-plugin plugin-scanner-normalize --format tsv
 run_ok_require_output_pattern "explicit browser extension enable restores owned workflow" "^browser_extension_review[[:space:]]" "${CLI[@]}" workflows list --profile minimal --enable-plugin plugin-browser-extension --format tsv
 run_ok_reject_output_pattern "explicit browser extension disable removes owned workflow" "^browser_extension_review[[:space:]]" "${CLI[@]}" workflows list --disable-plugin plugin-browser-extension --format tsv
+run_ok_require_output_pattern "explicit certificates enable restores owned workflow" "^certificate_review[[:space:]]" "${CLI[@]}" workflows list --profile minimal --enable-plugin plugin-certificates --format tsv
+run_ok_reject_output_pattern "explicit certificates disable removes owned workflow" "^certificate_review[[:space:]]" "${CLI[@]}" workflows list --disable-plugin plugin-certificates --format tsv
 run_ok_require_output_pattern "explicit reviewer enable restores jwt workflow" "^jwt_review[[:space:]]" "${CLI[@]}" workflows list --profile minimal --enable-plugin core-reviewers --format tsv
 run_ok_reject_output_pattern "explicit reviewer disable removes jwt workflow" "^jwt_review[[:space:]]" "${CLI[@]}" workflows list --disable-plugin core-reviewers --format tsv
 run_ok "persistently disable scanner normalize" "${CLI[@]}" plugins disable plugin-scanner-normalize
@@ -727,7 +734,6 @@ run_ok "skills describe parse_checkov_json --format table" "${CLI[@]}" skills de
 run_ok "skills describe parse_grype_json --format table" "${CLI[@]}" skills describe parse_grype_json --format table
 smoke_section "plugin:core-parsers"
 
-run_ok "skills describe parse_pem_certificate --format table" "${CLI[@]}" skills describe parse_pem_certificate --format table
 run_ok "skills describe parse_lockfiles --format table" "${CLI[@]}" skills describe parse_lockfiles --format table
 run_ok "skills describe parse_sbom --format table" "${CLI[@]}" skills describe parse_sbom --format table
 smoke_section "plugin:scanner-normalize"
@@ -873,7 +879,6 @@ run_expect_fail "parse_checkov_json rejects missing results" "${CLI[@]}" skills 
 run_expect_fail "parse_grype_json rejects missing matches" "${CLI[@]}" skills run parse_grype_json --input '{"descriptor":{"name":"grype"}}'
 smoke_section "plugin:core-parsers"
 
-run_expect_fail "parse_pem_certificate rejects no certificate block" "${CLI[@]}" skills run parse_pem_certificate --input 'not a certificate'
 run_expect_fail "parse_lockfiles rejects unknown content" "${CLI[@]}" skills run parse_lockfiles --input 'not a lockfile'
 run_expect_fail "parse_package_json rejects invalid JSON" "${CLI[@]}" skills run parse_package_json --input '{bad json}'
 run_expect_fail "parse_package_json rejects arrays" "${CLI[@]}" skills run parse_package_json --input '[]'
@@ -961,25 +966,15 @@ run_ok_require_output_pattern "normalize_scanner_results pretty output includes 
 run_ok_require_output_pattern "dedupe_scanner_results pretty output includes unique count" 'Unique result count: 2' "$SCANNER_DEDUPE_SCRIPT"
 run_ok_require_output_pattern "scanner_summary pretty output includes summarized count" 'Summarized result count: 2' "$SCANNER_DEDUPE_SCRIPT"
 run_ok_require_output_pattern "merge_scanner_results pretty output includes merged count" 'Merged result count: 2' "$SCANNER_DEDUPE_SCRIPT"
-smoke_section "plugin:core-parsers"
+smoke_section "plugin:certificates"
 
-run_ok "fixture parse_pem_certificate example cert" "${CLI[@]}" skills run parse_pem_certificate --input-file "$FIXTURES_ROOT/certificates/example-cert.pem" --format pretty
-run_ok_require_output_pattern "parse_pem_certificate pretty output includes certificate count" 'Valid certificate count: 1' "${CLI[@]}" skills run parse_pem_certificate --input-file "$FIXTURES_ROOT/certificates/example-cert.pem" --format pretty
-
+run_ok "skills describe parse_pem_certificate --format table" "${CLI[@]}" skills describe parse_pem_certificate --format table
 run_ok "skills describe review_certificate --format table" "${CLI[@]}" skills describe review_certificate --format table
 run_ok_require_output_pattern "reviewer list includes review_certificate" '^review_certificate[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
-run_ok "skills describe review_jwt --format table" "${CLI[@]}" skills describe review_jwt --format table
-run_ok_require_output_pattern "reviewer list includes review_jwt" '^review_jwt[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
-run_ok "skills describe review_sbom --format table" "${CLI[@]}" skills describe review_sbom --format table
-run_ok_require_output_pattern "reviewer list includes review_sbom" '^review_sbom[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
-run_ok "skills describe review_package --format table" "${CLI[@]}" skills describe review_package --format table
-run_ok_require_output_pattern "reviewer list includes review_package" '^review_package[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
-run_ok_require_output_pattern "reviewer list includes review_security_headers" '^review_security_headers[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
+run_expect_fail "parse_pem_certificate rejects no certificate block" "${CLI[@]}" skills run parse_pem_certificate --input 'not a certificate'
 run_expect_fail "review_certificate rejects raw certificate-like object" "${CLI[@]}" skills run review_certificate --input '{"subject":"CN=raw"}'
-run_expect_fail "review_jwt rejects raw claim-like object" "${CLI[@]}" skills run review_jwt --input '{"sub":"123"}'
-run_expect_fail "review_sbom rejects raw package-like object" "${CLI[@]}" skills run review_sbom --input '{"name":"raw-package"}'
-run_expect_fail "review_package rejects raw package-like object" "${CLI[@]}" skills run review_package --input '{"name":"raw-package"}'
-run_expect_fail "review_security_headers rejects raw header-like object" "${CLI[@]}" skills run review_security_headers --input '{"server":"example"}'
+run_ok "fixture parse_pem_certificate example cert" "${CLI[@]}" skills run parse_pem_certificate --input-file "$FIXTURES_ROOT/certificates/example-cert.pem" --format pretty
+run_ok_require_output_pattern "parse_pem_certificate pretty output includes certificate count" 'Valid certificate count: 1' "${CLI[@]}" skills run parse_pem_certificate --input-file "$FIXTURES_ROOT/certificates/example-cert.pem" --format pretty
 
 CERT_REVIEW_INPUT="$TMP_ROOT/certificate.parsed.json"
 CERT_REVIEW_SCRIPT="$TMP_ROOT/review-certificate.sh"
@@ -993,6 +988,20 @@ chmod +x "$CERT_REVIEW_SCRIPT"
 
 run_ok "fixture review_certificate example cert" "$CERT_REVIEW_SCRIPT"
 run_ok_require_output_pattern "review_certificate pretty output includes CA certificate signal" 'certificate\.ca_certificate_present' "$CERT_REVIEW_SCRIPT"
+
+smoke_section "plugin:core-parsers"
+
+run_ok "skills describe review_jwt --format table" "${CLI[@]}" skills describe review_jwt --format table
+run_ok_require_output_pattern "reviewer list includes review_jwt" '^review_jwt[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
+run_ok "skills describe review_sbom --format table" "${CLI[@]}" skills describe review_sbom --format table
+run_ok_require_output_pattern "reviewer list includes review_sbom" '^review_sbom[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
+run_ok "skills describe review_package --format table" "${CLI[@]}" skills describe review_package --format table
+run_ok_require_output_pattern "reviewer list includes review_package" '^review_package[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
+run_ok_require_output_pattern "reviewer list includes review_security_headers" '^review_security_headers[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
+run_expect_fail "review_jwt rejects raw claim-like object" "${CLI[@]}" skills run review_jwt --input '{"sub":"123"}'
+run_expect_fail "review_sbom rejects raw package-like object" "${CLI[@]}" skills run review_sbom --input '{"name":"raw-package"}'
+run_expect_fail "review_package rejects raw package-like object" "${CLI[@]}" skills run review_package --input '{"name":"raw-package"}'
+run_expect_fail "review_security_headers rejects raw header-like object" "${CLI[@]}" skills run review_security_headers --input '{"server":"example"}'
 
 JWT_REVIEW_INPUT="$TMP_ROOT/jwt.parsed.json"
 JWT_REVIEW_SCRIPT="$TMP_ROOT/review-jwt.sh"

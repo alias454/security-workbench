@@ -10,6 +10,7 @@ packages/schemas
 plugins/core-utilities
 plugins/core-parsers
 plugins/plugin-browser-extension
+plugins/plugin-certificates
 plugins/plugin-network-registries
 plugins/plugin-mac-oui
 plugins/plugin-url-triage
@@ -31,14 +32,15 @@ Current registered skills:
 ```text
 92 total
 38 core-utilities
-9 core-parsers
+8 core-parsers
 4 plugin-browser-extension
+2 plugin-certificates
 12 plugin-scanner-normalize
 12 plugin-network-registries
 4 plugin-mac-oui
 3 plugin-url-triage
 2 plugin-email
-5 core-reviewers
+4 core-reviewers
 3 core-output
 transform, parser, reviewer, scoring, and output categories
 ```
@@ -48,14 +50,15 @@ transform, parser, reviewer, scoring, and output categories
 | Package | Skills | Role |
 |---|---:|---|
 | `plugins/core-utilities` | 38 | deterministic transforms and lightweight parser-category utilities |
-| `plugins/core-parsers` | 9 | richer generic local artifact/document parsers and shared parser primitives |
+| `plugins/core-parsers` | 8 | richer generic local artifact/document parsers and shared parser primitives |
 | `plugins/plugin-browser-extension` | 4 | browser extension parsing, permission review, deterministic scoring, finding generation, and workflow ownership |
+| `plugins/plugin-certificates` | 2 | local PEM certificate parsing, evidence-backed metadata review, and workflow ownership |
 | `plugins/plugin-scanner-normalize` | 12 | scanner parsing, normalization, deduplication, merging, summary, and static-analysis triage |
 | `plugins/plugin-network-registries` | 12 | local ASN/IP prefix registry parsers, normalization, lookup, and review |
 | `plugins/plugin-mac-oui` | 4 | local MAC address parsing, OUI registry snapshot normalization, and local MAC vendor lookup |
 | `plugins/plugin-url-triage` | 3 | defanged URL extraction, credential-safe URL parsing, and evidence-backed structural review |
 | `plugins/plugin-email` | 2 | local email-header parsing and evidence-backed routing/authentication review |
-| `plugins/core-reviewers` | 5 | deterministic local evidence-backed reviewer skills |
+| `plugins/core-reviewers` | 4 | deterministic local evidence-backed reviewer skills |
 | `plugins/core-output` | 3 | deterministic local finding and export output skills |
 
 ## core-utilities inventory
@@ -107,7 +110,6 @@ count_lines
 parse_http_headers
 parse_dockerfile
 parse_github_actions_workflow
-parse_pem_certificate
 parse_lockfiles
 parse_sbom
 parse_package_json
@@ -128,6 +130,20 @@ Owned workflow:
 
 ```text
 browser_extension_review
+```
+
+
+## plugin-certificates inventory
+
+```text
+parse_pem_certificate
+review_certificate
+```
+
+Owned workflow:
+
+```text
+certificate_review
 ```
 
 ## plugin-scanner-normalize inventory
@@ -201,7 +217,6 @@ Email-header review remains a recipe-level manual chain. No registered workflow 
 ## core-reviewers inventory
 
 ```text
-review_certificate
 review_jwt
 review_sbom
 review_package
@@ -300,6 +315,7 @@ Do not put raw secrets, executable markup, terminal escape sequences, callbacks,
 ```text
 core-utilities: small deterministic primitives and text/indicator/URL helpers
 core-parsers: generic local artifact parsers and parser-category utilities
+plugin-certificates: local PEM certificate parsing, metadata review, and workflow ownership
 packages/core: generic runtime contracts and shared runtime helpers
 packages/schemas: shared schemas, types, and generic evidence/signal structures
 reviewer plugins: evidence-backed interpretation
@@ -359,6 +375,7 @@ Current official manifest files:
 plugins/core-utilities/plugin.security-workbench.json
 plugins/core-parsers/plugin.security-workbench.json
 plugins/plugin-browser-extension/plugin.security-workbench.json
+plugins/plugin-certificates/plugin.security-workbench.json
 plugins/plugin-scanner-normalize/plugin.security-workbench.json
 plugins/plugin-network-registries/plugin.security-workbench.json
 plugins/plugin-mac-oui/plugin.security-workbench.json
@@ -431,6 +448,7 @@ Current first-party domain boundaries:
 
 ```text
 plugin-browser-extension
+plugin-certificates
 plugin-scanner-normalize
 plugin-network-registries
 plugin-mac-oui
@@ -442,7 +460,6 @@ Future first-party/plugin families:
 
 ```text
 plugin-infrastructure-intel
-plugin-certificates
 plugin-packages
 plugin-sbom
 plugin-cloudformation

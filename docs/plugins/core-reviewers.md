@@ -12,7 +12,7 @@ Execution: local-only
 Network: none
 Persistence: none
 External binaries: none
-Implemented skills: 5
+Implemented skills: 4
 ```
 
 ## Purpose
@@ -36,7 +36,6 @@ no findings
 
 | Skill | Input | Output summary |
 |---|---|---|
-| `review_certificate` | `parse_pem_certificate` output or JSON run result | evidence-backed signals for parsed X.509 certificate metadata |
 | `review_jwt` | `parse_jwt` output or JSON run result | evidence-backed signals for parsed JWT header and claim metadata |
 | `review_sbom` | `parse_sbom` output or JSON run result | evidence-backed SBOM inventory-quality signals without vulnerability lookup |
 | `review_package` | `parse_package_json` or `parse_lockfiles` output, or JSON run result | evidence-backed package manifest and lockfile review signals without package installation or vulnerability lookup |
@@ -222,70 +221,6 @@ minimal low-surface output
 malformed input rejection
 pretty output coverage through CLI tests
 fixture-backed smoke coverage
-```
-
-
-## `review_certificate`
-
-Reviews parsed PEM certificate observations and emits evidence-backed certificate metadata signals.
-
-Input must be one of:
-
-```text
-parse_pem_certificate output object
-JSON string containing parse_pem_certificate output
-JSON string containing a full skill run result whose output is parse_pem_certificate output
-```
-
-It reports:
-
-```text
-source parser and warning count
-reviewed certificate count
-CA certificate count
-self-issued certificate count
-missing subjectAltName count for non-CA certificates
-small public key observations
-long encoded validity-window observations
-invalid PEM certificate block observations
-evidence records
-signal records
-explicit limitations
-```
-
-It does not:
-
-```text
-validate certificate chains or trust anchors
-perform hostname matching
-check revocation status
-query certificate transparency logs
-use current time to classify expiration or not-yet-valid status
-perform network lookups
-score risk
-generate findings
-```
-
-## Certificate review example
-
-Run the registered workflow from repo root:
-
-```bash
-security-workbench workflows run certificate_review \
-  --input-file "$PWD/fixtures/certificates/example-cert.pem" \
-  --format pretty
-```
-
-Or run the manual skill chain:
-
-```bash
-security-workbench skills run parse_pem_certificate \
-  --input-file "$PWD/fixtures/certificates/example-cert.pem" \
-  > /tmp/certificate.parsed.json
-
-security-workbench skills run review_certificate \
-  --input-file /tmp/certificate.parsed.json \
-  --format pretty
 ```
 
 

@@ -27,6 +27,7 @@ packages/core
 plugins/core-utilities
 plugins/core-parsers
 plugins/plugin-browser-extension
+plugins/plugin-certificates
 plugins/plugin-scanner-normalize
 plugins/plugin-network-registries
 plugins/plugin-mac-oui

@@ -7,7 +7,7 @@ import {
   physicalLineCount,
   uniqueSorted,
   type NativeJsonLineEnding,
-} from "./nativeParserUtils.js";
+} from "@security-workbench/core-parsers";
 
 export interface PemCertificateSubjectAltNameObservation {
   readonly type: string;

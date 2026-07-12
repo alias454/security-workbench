@@ -11,6 +11,7 @@ import coreParsersManifest from "../../../plugins/core-parsers/plugin.security-w
 import coreReviewersManifest from "../../../plugins/core-reviewers/plugin.security-workbench.json" with { type: "json" };
 import coreUtilitiesManifest from "../../../plugins/core-utilities/plugin.security-workbench.json" with { type: "json" };
 import pluginBrowserExtensionManifest from "../../../plugins/plugin-browser-extension/plugin.security-workbench.json" with { type: "json" };
+import pluginCertificatesManifest from "../../../plugins/plugin-certificates/plugin.security-workbench.json" with { type: "json" };
 import pluginEmailManifest from "../../../plugins/plugin-email/plugin.security-workbench.json" with { type: "json" };
 import pluginMacOuiManifest from "../../../plugins/plugin-mac-oui/plugin.security-workbench.json" with { type: "json" };
 import pluginNetworkRegistriesManifest from "../../../plugins/plugin-network-registries/plugin.security-workbench.json" with { type: "json" };
@@ -21,6 +22,7 @@ const officialManifests = [
   coreUtilitiesManifest,
   coreParsersManifest,
   pluginBrowserExtensionManifest,
+  pluginCertificatesManifest,
   pluginScannerNormalizeManifest,
   pluginNetworkRegistriesManifest,
   pluginMacOuiManifest,
@@ -32,14 +34,15 @@ const officialManifests = [
 
 const expectedSkillCounts = new Map<string, number>([
   ["core-utilities", 38],
-  ["core-parsers", 9],
+  ["core-parsers", 8],
   ["plugin-browser-extension", 4],
+  ["plugin-certificates", 2],
   ["plugin-scanner-normalize", 12],
   ["plugin-network-registries", 12],
   ["plugin-mac-oui", 4],
   ["plugin-url-triage", 3],
   ["plugin-email", 2],
-  ["core-reviewers", 5],
+  ["core-reviewers", 4],
   ["core-output", 3],
 ]);
 
@@ -70,6 +73,7 @@ describe("official plugin manifests", () => {
       "core-utilities",
       "core-parsers",
       "plugin-browser-extension",
+      "plugin-certificates",
       "plugin-scanner-normalize",
       "plugin-network-registries",
       "plugin-mac-oui",
@@ -111,6 +115,18 @@ describe("official plugin manifests", () => {
 
     const totalSkills = officialManifests.reduce((count, manifest) => count + manifest.skills.length, 0);
     expect(totalSkills).toBe(92);
+  });
+
+  it("declares certificate review workflow ownership in the domain plugin", () => {
+    assertManifestShape(pluginCertificatesManifest);
+
+    expect(pluginCertificatesManifest.workflows).toHaveLength(1);
+    expect(pluginCertificatesManifest.workflows[0]?.name).toBe(
+      "certificate_review",
+    );
+    expect(pluginCertificatesManifest.workflows[0]?.entrypoint).toBe(
+      "certificateReviewWorkflow",
+    );
   });
 
   it("declares scanner normalization workflow ownership in the domain plugin", () => {

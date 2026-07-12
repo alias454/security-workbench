@@ -12,6 +12,7 @@ packages/core
 plugins/core-utilities
 plugins/core-parsers
 plugins/plugin-browser-extension
+plugins/plugin-certificates
 plugins/plugin-scanner-normalize
 plugins/plugin-network-registries
 plugins/plugin-mac-oui
@@ -52,6 +53,7 @@ docs/plugins/README.md
 docs/plugins/core-utilities.md
 docs/plugins/core-parsers.md
 docs/plugins/plugin-browser-extension.md
+docs/plugins/plugin-certificates.md
 docs/plugins/plugin-scanner-normalize.md
 docs/plugins/plugin-network-registries.md
 docs/plugins/plugin-mac-oui.md
@@ -177,6 +179,7 @@ plugin-network-registries: local ASN and IP prefix registry artifacts
 plugin-mac-oui: local MAC address and OUI registry artifacts
 plugin-url-triage: local URL extraction, credential-safe parsing, and structural review
 plugin-email: local email header parsing and evidence-backed routing/authentication review
+plugin-certificates: local PEM certificate parsing, metadata review, and workflow ownership
 packages/core: generic runtime contracts and shared runtime helpers
 packages/schemas: shared schemas, types, and generic evidence/signal structures
 reviewer plugins: evidence-backed interpretation
