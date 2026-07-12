@@ -99,3 +99,51 @@ describe("parseCliArgs workflows describe", () => {
     ).toThrow("Unexpected argument: extra");
   });
 });
+
+describe("parseCliArgs plugins describe", () => {
+  it("parses plugins describe with default table format", () => {
+    expect(parseCliArgs(["plugins", "describe", "core-utilities"])).toEqual({
+      kind: "plugins_describe",
+      pluginName: "core-utilities",
+      options: { format: "table" },
+    });
+  });
+
+  it("parses plugins describe with JSON format", () => {
+    expect(
+      parseCliArgs(["plugins", "describe", "core-utilities", "--format", "json"])
+    ).toEqual({
+      kind: "plugins_describe",
+      pluginName: "core-utilities",
+      options: { format: "json" },
+    });
+  });
+
+  it("parses plugins describe with TSV format", () => {
+    expect(
+      parseCliArgs(["plugins", "describe", "core-utilities", "--format", "tsv"])
+    ).toEqual({
+      kind: "plugins_describe",
+      pluginName: "core-utilities",
+      options: { format: "tsv" },
+    });
+  });
+
+  it("rejects missing plugin name", () => {
+    expect(() => parseCliArgs(["plugins", "describe"])).toThrow(
+      "Usage: plugins describe <plugin_name> [--format table|json|tsv]"
+    );
+  });
+
+  it("rejects unsupported plugin describe formats", () => {
+    expect(() =>
+      parseCliArgs(["plugins", "describe", "core-utilities", "--format", "markdown"])
+    ).toThrow("Unsupported --format value: markdown");
+  });
+
+  it("rejects unexpected plugin describe positionals", () => {
+    expect(() =>
+      parseCliArgs(["plugins", "describe", "core-utilities", "extra"])
+    ).toThrow("Unexpected argument: extra");
+  });
+});

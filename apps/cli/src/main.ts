@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 
 import {
+  discoverWorkspacePlugins,
   errorMessage,
   isSecurityWorkbenchError,
   SkillRegistry,
   SkillRunner,
   WorkflowRegistry,
   WorkflowRunner,
+  type WorkspacePluginDiscoveryRecord,
 } from "@security-workbench/core";
 import { skills as outputSkills } from "@security-workbench/core-output";
 import { skills as parserSkills } from "@security-workbench/core-parsers";
@@ -23,6 +25,9 @@ import {
 import { parseCliArgs, readBoundedUtf8File } from "./args.js";
 import { formatSkillDescription } from "./describeFormat.js";
 import { formatSkillList } from "./listFormat.js";
+import { formatPluginDescription } from "./pluginDescribeFormat.js";
+import { formatPluginList } from "./pluginListFormat.js";
+import { resolvePluginWorkspaceRoot } from "./pluginWorkspaceRoot.js";
 import { formatSkillRunResult } from "./runFormat.js";
 import { workflows } from "./workflows.js";
 import { formatWorkflowDescription } from "./workflowDescribeFormat.js";
@@ -40,15 +45,18 @@ function topLevelHelp(): string {
     "  security-workbench list",
     "  security-workbench skills <command>",
     "  security-workbench workflows <command>",
+    "  security-workbench plugins <command>",
     "",
     "Commands:",
-    "  list        Show available skills and workflows",
+    "  list        Show workflows and skill categories",
     "  skills      Run or inspect skills",
     "  workflows   Run or inspect workflows",
+    "  plugins     Inspect workspace plugins",
     "",
     "Use:",
     "  security-workbench skills help",
     "  security-workbench workflows help",
+    "  security-workbench plugins help",
   ].join("\n");
 }
 
@@ -64,12 +72,23 @@ function skillsHelp(): string {
   ].join("\n");
 }
 
+function pluginsHelp(): string {
+  return [
+    "Security Workbench plugins",
+    "",
+    "Usage:",
+    "  security-workbench plugins list",
+    "  security-workbench plugins describe <plugin>",
+  ].join("\n");
+}
+
 function workflowsHelp(): string {
   return [
     "Security Workbench workflows",
     "",
     "Usage:",
     "  security-workbench workflows list",
+    "  security-workbench workflows describe <workflow>",
     "  security-workbench workflows run <workflow> --input-file <path>",
   ].join("\n");
 }
@@ -97,7 +116,30 @@ function discoverySummary(
     "Use:",
     "  security-workbench skills list",
     "  security-workbench workflows list",
+    "  security-workbench plugins list",
   ].join("\n");
+}
+
+function resolvePluginRecord(
+  records: readonly WorkspacePluginDiscoveryRecord[],
+  pluginName: string,
+): WorkspacePluginDiscoveryRecord {
+  const directoryMatch = records.find((record) => record.directory_name === pluginName);
+  if (directoryMatch !== undefined) {
+    return directoryMatch;
+  }
+
+  const manifestMatches = records.filter((record) => record.manifest?.name === pluginName);
+
+  if (manifestMatches.length > 1) {
+    throw new Error(`Plugin name is ambiguous: ${pluginName}`);
+  }
+
+  if (manifestMatches.length === 1) {
+    return manifestMatches[0] as WorkspacePluginDiscoveryRecord;
+  }
+
+  throw new Error(`Unknown plugin: ${pluginName}`);
 }
 
 function buildSkillRegistry(): SkillRegistry {
@@ -174,8 +216,33 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
       return 0;
     }
 
+    if (command.kind === "plugins_help") {
+      console.log(pluginsHelp());
+      return 0;
+    }
+
     if (command.kind === "workflows_help") {
       console.log(workflowsHelp());
+      return 0;
+    }
+
+    if (command.kind === "plugins_list" || command.kind === "plugins_describe") {
+      const workspaceRoot = await resolvePluginWorkspaceRoot();
+      const plugins = await discoverWorkspacePlugins(workspaceRoot);
+
+      if (command.kind === "plugins_list") {
+        const output = formatPluginList(plugins, command.options);
+        if (output.length > 0) {
+          console.log(output);
+        }
+        return 0;
+      }
+
+      const plugin = resolvePluginRecord(plugins, command.pluginName);
+      const output = formatPluginDescription(plugin, command.options);
+      if (output.length > 0) {
+        console.log(output);
+      }
       return 0;
     }
 

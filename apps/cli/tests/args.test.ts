@@ -31,9 +31,16 @@ describe("parseCliArgs", () => {
     });
   });
 
+  it("parses list plugins as the default plugins list", () => {
+    expect(parseCliArgs(["list", "plugins"])).toEqual({
+      kind: "plugins_list",
+      options: { format: "tsv" },
+    });
+  });
+
   it("rejects unknown list targets", () => {
-    expect(() => parseCliArgs(["list", "plugins"])).toThrow(
-      "Unknown list target: plugins"
+    expect(() => parseCliArgs(["list", "unknown"])).toThrow(
+      "Unknown list target: unknown"
     );
   });
 
@@ -53,6 +60,54 @@ describe("parseCliArgs", () => {
     expect(parseCliArgs(["workflows", "help"])).toEqual({
       kind: "workflows_help",
     });
+  });
+
+  it("parses plugins as plugins help", () => {
+    expect(parseCliArgs(["plugins"])).toEqual({ kind: "plugins_help" });
+  });
+
+  it("parses plugins help", () => {
+    expect(parseCliArgs(["plugins", "help"])).toEqual({ kind: "plugins_help" });
+  });
+
+  it("parses plugins list with default TSV format", () => {
+    expect(parseCliArgs(["plugins", "list"])).toEqual({
+      kind: "plugins_list",
+      options: { format: "tsv" },
+    });
+  });
+
+  it("parses plugins list with table format", () => {
+    expect(parseCliArgs(["plugins", "list", "--format", "table"])).toEqual({
+      kind: "plugins_list",
+      options: { format: "table" },
+    });
+  });
+
+  it("parses plugins list with JSON format", () => {
+    expect(parseCliArgs(["plugins", "list", "--format", "json"])).toEqual({
+      kind: "plugins_list",
+      options: { format: "json" },
+    });
+  });
+
+  it("rejects duplicate --format flags on plugins list", () => {
+    expect(() =>
+      parseCliArgs([
+        "plugins",
+        "list",
+        "--format",
+        "table",
+        "--format",
+        "json",
+      ])
+    ).toThrow("Duplicate --format flag");
+  });
+
+  it("rejects unexpected plugins list positionals", () => {
+    expect(() => parseCliArgs(["plugins", "list", "extra"])).toThrow(
+      "Unexpected argument: extra"
+    );
   });
 
   it("parses skills list with default TSV format", () => {

@@ -39,6 +39,14 @@ export interface CliWorkflowsRunOptions {
   unsafe?: boolean;
 }
 
+export interface CliPluginsListOptions {
+  format: CliListFormat;
+}
+
+export interface CliPluginsDescribeOptions {
+  format: CliListFormat;
+}
+
 export type CliInputSource =
   | { kind: "inline"; value: string }
   | { kind: "file"; path: string };
@@ -55,6 +63,9 @@ export type CliCommand =
       input_source: CliInputSource;
       options: CliSkillsRunOptions;
     }
+  | { kind: "plugins_help" }
+  | { kind: "plugins_list"; options: CliPluginsListOptions }
+  | { kind: "plugins_describe"; pluginName: string; options: CliPluginsDescribeOptions }
   | { kind: "workflows_help" }
   | { kind: "workflows_list"; options: CliWorkflowsListOptions }
   | { kind: "workflows_describe"; workflowName: string; options: CliWorkflowsDescribeOptions }
@@ -71,6 +82,10 @@ const SKILLS_LIST_USAGE =
   "Usage: skills list [--category <category>] [--format table|json|tsv]";
 const SKILLS_DESCRIBE_USAGE =
   "Usage: skills describe <skill_name> [--format table|json|tsv]";
+const PLUGINS_LIST_USAGE =
+  "Usage: plugins list [--format table|json|tsv]";
+const PLUGINS_DESCRIBE_USAGE =
+  "Usage: plugins describe <plugin_name> [--format table|json|tsv]";
 const WORKFLOWS_LIST_USAGE =
   "Usage: workflows list [--format table|json|tsv]";
 const WORKFLOWS_DESCRIBE_USAGE =
@@ -279,6 +294,68 @@ function parseSkillsRunArgs(argv: string[]): CliCommand {
   };
 }
 
+function parsePluginsListArgs(argv: string[]): CliCommand {
+  let format: CliListFormat = "tsv";
+  let seenFormat = false;
+
+  for (let index = 2; index < argv.length; index += 1) {
+    const token = argv[index];
+
+    if (token === "--format") {
+      if (seenFormat) {
+        throw new UsageError("Duplicate --format flag");
+      }
+
+      format = parseListFormat(requireFlagValue(argv, index, "--format"));
+      seenFormat = true;
+      index += 1;
+      continue;
+    }
+
+    if (token.startsWith("--")) {
+      throw new UsageError(`Unknown flag: ${token}`);
+    }
+
+    throw new UsageError(`${PLUGINS_LIST_USAGE}. Unexpected argument: ${token}`);
+  }
+
+  return { kind: "plugins_list", options: { format } };
+}
+
+function parsePluginsDescribeArgs(argv: string[]): CliCommand {
+  const pluginName = argv[2];
+
+  if (!pluginName || pluginName.startsWith("--")) {
+    throw new UsageError(PLUGINS_DESCRIBE_USAGE);
+  }
+
+  let format: CliListFormat = "table";
+  let seenFormat = false;
+
+  for (let index = 3; index < argv.length; index += 1) {
+    const token = argv[index];
+
+    if (token === "--format") {
+      if (seenFormat) {
+        throw new UsageError("Duplicate --format flag");
+      }
+
+      format = parseListFormat(requireFlagValue(argv, index, "--format"));
+      seenFormat = true;
+      index += 1;
+      continue;
+    }
+
+    if (token.startsWith("--")) {
+      throw new UsageError(`Unknown flag: ${token}`);
+    }
+
+    throw new UsageError(`${PLUGINS_DESCRIBE_USAGE}. Unexpected argument: ${token}`);
+  }
+
+  return { kind: "plugins_describe", pluginName, options: { format } };
+}
+
 function parseWorkflowsListArgs(argv: string[]): CliCommand {
   let format: CliListFormat = "tsv";
   let seenFormat = false;
@@ -432,6 +509,10 @@ function defaultSkillsListCommand(): CliCommand {
   return { kind: "skills_list", options: { format: "tsv", category: undefined } };
 }
 
+function defaultPluginsListCommand(): CliCommand {
+  return { kind: "plugins_list", options: { format: "tsv" } };
+}
+
 function defaultWorkflowsListCommand(): CliCommand {
   return { kind: "workflows_list", options: { format: "tsv" } };
 }
@@ -449,6 +530,14 @@ function parseTopLevelListArgs(argv: string[]): CliCommand {
     }
 
     return defaultSkillsListCommand();
+  }
+
+  if (target === "plugins") {
+    if (argv.length > 2) {
+      throw new UsageError("Usage: list plugins");
+    }
+
+    return defaultPluginsListCommand();
   }
 
   if (target === "workflows") {
@@ -479,6 +568,31 @@ export function parseCliArgs(argv: string[]): CliCommand {
 
   if (command === "list") {
     return parseTopLevelListArgs(argv);
+  }
+
+  if (command === "plugins") {
+    if (
+      subcommand === undefined ||
+      subcommand === "help" ||
+      subcommand === "--help" ||
+      subcommand === "-h"
+    ) {
+      if (argv.length > 2) {
+        throw new UsageError("Usage: plugins help");
+      }
+
+      return { kind: "plugins_help" };
+    }
+
+    if (subcommand === "list") {
+      return parsePluginsListArgs(argv);
+    }
+
+    if (subcommand === "describe") {
+      return parsePluginsDescribeArgs(argv);
+    }
+
+    throw new UsageError(`Unknown plugins command: ${subcommand ?? ""}`.trim());
   }
 
   if (command === "workflows") {
