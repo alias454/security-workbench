@@ -2,6 +2,7 @@ import { open, type FileHandle } from "node:fs/promises";
 import { TextDecoder } from "node:util";
 import { UsageError } from "@security-workbench/core";
 import { skillCategoryValues, type SkillCategory } from "@security-workbench/schemas";
+import { DEFAULT_PLUGIN_PROFILE_NAME } from "./pluginProfiles.js";
 
 export const CLI_LIST_FORMATS = ["tsv", "table", "json"] as const;
 export type CliListFormat = (typeof CLI_LIST_FORMATS)[number];
@@ -41,10 +42,12 @@ export interface CliWorkflowsRunOptions {
 
 export interface CliPluginsListOptions {
   format: CliListFormat;
+  profile: string;
 }
 
 export interface CliPluginsDescribeOptions {
   format: CliListFormat;
+  profile: string;
 }
 
 export type CliInputSource =
@@ -83,9 +86,9 @@ const SKILLS_LIST_USAGE =
 const SKILLS_DESCRIBE_USAGE =
   "Usage: skills describe <skill_name> [--format table|json|tsv]";
 const PLUGINS_LIST_USAGE =
-  "Usage: plugins list [--format table|json|tsv]";
+  "Usage: plugins list [--profile <profile>] [--format table|json|tsv]";
 const PLUGINS_DESCRIBE_USAGE =
-  "Usage: plugins describe <plugin_name> [--format table|json|tsv]";
+  "Usage: plugins describe <plugin_name> [--profile <profile>] [--format table|json|tsv]";
 const WORKFLOWS_LIST_USAGE =
   "Usage: workflows list [--format table|json|tsv]";
 const WORKFLOWS_DESCRIBE_USAGE =
@@ -296,10 +299,23 @@ function parseSkillsRunArgs(argv: string[]): CliCommand {
 
 function parsePluginsListArgs(argv: string[]): CliCommand {
   let format: CliListFormat = "tsv";
+  let profile = DEFAULT_PLUGIN_PROFILE_NAME;
   let seenFormat = false;
+  let seenProfile = false;
 
   for (let index = 2; index < argv.length; index += 1) {
     const token = argv[index];
+
+    if (token === "--profile") {
+      if (seenProfile) {
+        throw new UsageError("Duplicate --profile flag");
+      }
+
+      profile = requireFlagValue(argv, index, "--profile");
+      seenProfile = true;
+      index += 1;
+      continue;
+    }
 
     if (token === "--format") {
       if (seenFormat) {
@@ -319,7 +335,7 @@ function parsePluginsListArgs(argv: string[]): CliCommand {
     throw new UsageError(`${PLUGINS_LIST_USAGE}. Unexpected argument: ${token}`);
   }
 
-  return { kind: "plugins_list", options: { format } };
+  return { kind: "plugins_list", options: { format, profile } };
 }
 
 function parsePluginsDescribeArgs(argv: string[]): CliCommand {
@@ -330,10 +346,23 @@ function parsePluginsDescribeArgs(argv: string[]): CliCommand {
   }
 
   let format: CliListFormat = "table";
+  let profile = DEFAULT_PLUGIN_PROFILE_NAME;
   let seenFormat = false;
+  let seenProfile = false;
 
   for (let index = 3; index < argv.length; index += 1) {
     const token = argv[index];
+
+    if (token === "--profile") {
+      if (seenProfile) {
+        throw new UsageError("Duplicate --profile flag");
+      }
+
+      profile = requireFlagValue(argv, index, "--profile");
+      seenProfile = true;
+      index += 1;
+      continue;
+    }
 
     if (token === "--format") {
       if (seenFormat) {
@@ -353,7 +382,7 @@ function parsePluginsDescribeArgs(argv: string[]): CliCommand {
     throw new UsageError(`${PLUGINS_DESCRIBE_USAGE}. Unexpected argument: ${token}`);
   }
 
-  return { kind: "plugins_describe", pluginName, options: { format } };
+  return { kind: "plugins_describe", pluginName, options: { format, profile } };
 }
 
 function parseWorkflowsListArgs(argv: string[]): CliCommand {
@@ -510,7 +539,10 @@ function defaultSkillsListCommand(): CliCommand {
 }
 
 function defaultPluginsListCommand(): CliCommand {
-  return { kind: "plugins_list", options: { format: "tsv" } };
+  return {
+    kind: "plugins_list",
+    options: { format: "tsv", profile: DEFAULT_PLUGIN_PROFILE_NAME },
+  };
 }
 
 function defaultWorkflowsListCommand(): CliCommand {

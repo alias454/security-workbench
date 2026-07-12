@@ -105,7 +105,7 @@ describe("parseCliArgs plugins describe", () => {
     expect(parseCliArgs(["plugins", "describe", "core-utilities"])).toEqual({
       kind: "plugins_describe",
       pluginName: "core-utilities",
-      options: { format: "table" },
+      options: { format: "table", profile: "default" },
     });
   });
 
@@ -115,7 +115,7 @@ describe("parseCliArgs plugins describe", () => {
     ).toEqual({
       kind: "plugins_describe",
       pluginName: "core-utilities",
-      options: { format: "json" },
+      options: { format: "json", profile: "default" },
     });
   });
 
@@ -125,13 +125,38 @@ describe("parseCliArgs plugins describe", () => {
     ).toEqual({
       kind: "plugins_describe",
       pluginName: "core-utilities",
-      options: { format: "tsv" },
+      options: { format: "tsv", profile: "default" },
     });
+  });
+
+
+  it("parses plugins describe with a local profile", () => {
+    expect(
+      parseCliArgs(["plugins", "describe", "core-utilities", "--profile", "minimal"])
+    ).toEqual({
+      kind: "plugins_describe",
+      pluginName: "core-utilities",
+      options: { format: "table", profile: "minimal" },
+    });
+  });
+
+  it("rejects duplicate plugin describe profile flags", () => {
+    expect(() =>
+      parseCliArgs([
+        "plugins",
+        "describe",
+        "core-utilities",
+        "--profile",
+        "default",
+        "--profile",
+        "minimal",
+      ])
+    ).toThrow("Duplicate --profile flag");
   });
 
   it("rejects missing plugin name", () => {
     expect(() => parseCliArgs(["plugins", "describe"])).toThrow(
-      "Usage: plugins describe <plugin_name> [--format table|json|tsv]"
+      "Usage: plugins describe <plugin_name> [--profile <profile>] [--format table|json|tsv]"
     );
   });
 

@@ -1,4 +1,4 @@
-import type { WorkspacePluginDiscoveryRecord } from "@security-workbench/core";
+import type { ProfiledWorkspacePluginDiscoveryRecord } from "@security-workbench/core";
 import type { CliListFormat } from "./args.js";
 import { safeDiscoveryText, truncateForTable } from "./discoveryFormat.js";
 
@@ -12,6 +12,8 @@ interface ListedPlugin {
   package_name?: string;
   version?: string;
   valid: boolean;
+  profile_name: string;
+  profile_included: boolean;
   trust_tier?: string;
   quality_label?: string;
   skill_count: number;
@@ -21,11 +23,11 @@ interface ListedPlugin {
   errors: readonly string[];
 }
 
-function pluginName(record: WorkspacePluginDiscoveryRecord): string {
+function pluginName(record: ProfiledWorkspacePluginDiscoveryRecord): string {
   return record.manifest?.name ?? record.directory_name;
 }
 
-function pluginSummary(record: WorkspacePluginDiscoveryRecord): string {
+function pluginSummary(record: ProfiledWorkspacePluginDiscoveryRecord): string {
   if (!record.valid) {
     const firstError = record.errors[0] ?? "Plugin discovery validation failed.";
     return safeDiscoveryText(`Invalid: ${firstError}`, 160);
@@ -34,7 +36,7 @@ function pluginSummary(record: WorkspacePluginDiscoveryRecord): string {
   return safeDiscoveryText(record.manifest?.description ?? "Plugin manifest is unavailable.", 160);
 }
 
-function toListedPlugin(record: WorkspacePluginDiscoveryRecord): ListedPlugin {
+function toListedPlugin(record: ProfiledWorkspacePluginDiscoveryRecord): ListedPlugin {
   return {
     directory_name: record.directory_name,
     name: pluginName(record),
@@ -43,6 +45,8 @@ function toListedPlugin(record: WorkspacePluginDiscoveryRecord): ListedPlugin {
       : { package_name: record.manifest.package_name }),
     ...(record.manifest?.version === undefined ? {} : { version: record.manifest.version }),
     valid: record.valid,
+    profile_name: record.profile_name,
+    profile_included: record.profile_included,
     ...(record.manifest?.trust_tier === undefined
       ? {}
       : { trust_tier: record.manifest.trust_tier }),
@@ -68,12 +72,14 @@ function formatTable(plugins: readonly ListedPlugin[]): string {
     return "";
   }
 
-  const headers = ["Plugin", "Version", "Status", "Quality", "Trust", "Skills", "Workflows", "Summary"] as const;
+  const headers = ["Plugin", "Version", "Status", "Quality", "Profile", "Included", "Trust", "Skills", "Workflows", "Summary"] as const;
   const rows = plugins.map((plugin) => [
     safeDiscoveryText(plugin.name, 120),
     safeDiscoveryText(plugin.version ?? "-", 40),
     plugin.valid ? "valid" : "invalid",
     safeDiscoveryText(plugin.quality_label ?? "-", 40),
+    safeDiscoveryText(plugin.profile_name, 40),
+    plugin.profile_included ? "yes" : "no",
     safeDiscoveryText(plugin.trust_tier ?? "-", 40),
     String(plugin.skill_count),
     String(plugin.workflow_count),
@@ -92,7 +98,7 @@ function formatTable(plugins: readonly ListedPlugin[]): string {
 }
 
 export function formatPluginList(
-  records: readonly WorkspacePluginDiscoveryRecord[],
+  records: readonly ProfiledWorkspacePluginDiscoveryRecord[],
   options: PluginListFormatOptions,
 ): string {
   const plugins = records.map(toListedPlugin);

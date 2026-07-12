@@ -4,11 +4,12 @@ import {
   discoverWorkspacePlugins,
   errorMessage,
   isSecurityWorkbenchError,
+  resolvePluginProfile,
   SkillRegistry,
   SkillRunner,
   WorkflowRegistry,
   WorkflowRunner,
-  type WorkspacePluginDiscoveryRecord,
+  type ProfiledWorkspacePluginDiscoveryRecord,
 } from "@security-workbench/core";
 import { skills as outputSkills } from "@security-workbench/core-output";
 import { skills as parserSkills } from "@security-workbench/core-parsers";
@@ -28,6 +29,7 @@ import { formatSkillList } from "./listFormat.js";
 import { formatPluginDescription } from "./pluginDescribeFormat.js";
 import { formatPluginList } from "./pluginListFormat.js";
 import { resolvePluginWorkspaceRoot } from "./pluginWorkspaceRoot.js";
+import { officialPluginProfiles } from "./pluginProfiles.js";
 import { formatSkillRunResult } from "./runFormat.js";
 import { workflows } from "./workflows.js";
 import { formatWorkflowDescription } from "./workflowDescribeFormat.js";
@@ -77,8 +79,8 @@ function pluginsHelp(): string {
     "Security Workbench plugins",
     "",
     "Usage:",
-    "  security-workbench plugins list",
-    "  security-workbench plugins describe <plugin>",
+    "  security-workbench plugins list [--profile <profile>]",
+    "  security-workbench plugins describe <plugin> [--profile <profile>]",
   ].join("\n");
 }
 
@@ -121,9 +123,9 @@ function discoverySummary(
 }
 
 function resolvePluginRecord(
-  records: readonly WorkspacePluginDiscoveryRecord[],
+  records: readonly ProfiledWorkspacePluginDiscoveryRecord[],
   pluginName: string,
-): WorkspacePluginDiscoveryRecord {
+): ProfiledWorkspacePluginDiscoveryRecord {
   const directoryMatch = records.find((record) => record.directory_name === pluginName);
   if (directoryMatch !== undefined) {
     return directoryMatch;
@@ -136,7 +138,7 @@ function resolvePluginRecord(
   }
 
   if (manifestMatches.length === 1) {
-    return manifestMatches[0] as WorkspacePluginDiscoveryRecord;
+    return manifestMatches[0] as ProfiledWorkspacePluginDiscoveryRecord;
   }
 
   throw new Error(`Unknown plugin: ${pluginName}`);
@@ -228,17 +230,22 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
 
     if (command.kind === "plugins_list" || command.kind === "plugins_describe") {
       const workspaceRoot = await resolvePluginWorkspaceRoot();
-      const plugins = await discoverWorkspacePlugins(workspaceRoot);
+      const discoveredPlugins = await discoverWorkspacePlugins(workspaceRoot);
+      const profile = resolvePluginProfile(
+        discoveredPlugins,
+        officialPluginProfiles,
+        command.options.profile,
+      );
 
       if (command.kind === "plugins_list") {
-        const output = formatPluginList(plugins, command.options);
+        const output = formatPluginList(profile.plugins, command.options);
         if (output.length > 0) {
           console.log(output);
         }
         return 0;
       }
 
-      const plugin = resolvePluginRecord(plugins, command.pluginName);
+      const plugin = resolvePluginRecord(profile.plugins, command.pluginName);
       const output = formatPluginDescription(plugin, command.options);
       if (output.length > 0) {
         console.log(output);

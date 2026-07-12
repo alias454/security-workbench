@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { WorkspacePluginDiscoveryRecord } from "@security-workbench/core";
+import type { ProfiledWorkspacePluginDiscoveryRecord } from "@security-workbench/core";
 import type { PluginManifest } from "@security-workbench/schemas";
 import { formatPluginList } from "../src/pluginListFormat.js";
 
@@ -39,12 +39,14 @@ function manifest(overrides: Partial<PluginManifest> = {}): PluginManifest {
   };
 }
 
-function record(overrides: Partial<WorkspacePluginDiscoveryRecord> = {}): WorkspacePluginDiscoveryRecord {
+function record(overrides: Partial<ProfiledWorkspacePluginDiscoveryRecord> = {}): ProfiledWorkspacePluginDiscoveryRecord {
   return {
     directory_name: "plugin-example",
     plugin_directory: "plugins/plugin-example",
     manifest_path: "plugins/plugin-example/plugin.security-workbench.json",
     valid: true,
+    profile_name: "default",
+    profile_included: true,
     errors: [],
     manifest: manifest(),
     ...overrides,
@@ -65,6 +67,8 @@ describe("formatPluginList", () => {
     expect(output).toContain("Version");
     expect(output).toContain("Status");
     expect(output).toContain("Quality");
+    expect(output).toContain("Profile");
+    expect(output).toContain("Included");
     expect(output).toContain("Trust");
     expect(output).toContain("Skills");
     expect(output).toContain("Workflows");
@@ -85,6 +89,8 @@ describe("formatPluginList", () => {
         package_name: "@security-workbench/plugin-example",
         version: "0.1.0",
         valid: true,
+        profile_name: "default",
+        profile_included: true,
         trust_tier: "official",
         quality_label: "beta",
         skill_count: 1,

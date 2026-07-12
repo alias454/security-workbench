@@ -612,10 +612,13 @@ run_ok "plugins list --format tsv" "${CLI[@]}" plugins list --format tsv
 run_ok "list plugins alias" "${CLI[@]}" list plugins
 run_ok_require_output_pattern "plugins list includes core-utilities" '^core-utilities[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins list includes plugin-network-registries" '^plugin-network-registries[[:space:]]' "${CLI[@]}" plugins list --format tsv
+run_ok_require_output_pattern "plugins minimal profile marks core-utilities included" "core-utilities.*minimal.*yes" "${CLI[@]}" plugins list --profile minimal --format table
+run_ok_require_output_pattern "plugins minimal profile marks reviewers excluded" "core-reviewers.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok "plugins describe core-utilities" "${CLI[@]}" plugins describe core-utilities
 run_ok "plugins describe core-utilities --format table" "${CLI[@]}" plugins describe core-utilities --format table
 run_ok_require_output_pattern "plugins describe includes Permissions" "Permissions" "${CLI[@]}" plugins describe core-utilities --format table
 run_ok_require_output_pattern "plugins describe includes quality label" "Quality: beta" "${CLI[@]}" plugins describe core-utilities --format table
+run_ok_require_output_pattern "plugins describe includes selected profile" "Profile: minimal" "${CLI[@]}" plugins describe core-utilities --profile minimal --format table
 run_ok "plugins describe core-utilities --format json" "${CLI[@]}" plugins describe core-utilities --format json
 run_ok "plugins describe core-utilities --format tsv" "${CLI[@]}" plugins describe core-utilities --format tsv
 
@@ -777,6 +780,7 @@ run_expect_fail "workflows describe rejects unknown workflow" "${CLI[@]}" workfl
 run_expect_fail "plugins list rejects bad --format" "${CLI[@]}" plugins list --format yaml
 run_expect_fail "plugins describe requires plugin name" "${CLI[@]}" plugins describe
 run_expect_fail "plugins describe rejects unknown plugin" "${CLI[@]}" plugins describe no_such_plugin
+run_expect_fail "plugins list rejects unknown profile" "${CLI[@]}" plugins list --profile no_such_profile
 run_expect_fail "reject both --input and --input-file" "${CLI[@]}" skills run base64_encode --input "Hello" --input-file "$TMP_ROOT/base64.txt"
 run_expect_fail "reject directory as --input-file" "${CLI[@]}" skills run base64_encode --input-file "$TMP_ROOT"
 run_expect_fail "base32_decode rejects bad middle padding" "${CLI[@]}" skills run base32_decode --input "NBS=Y3DP"

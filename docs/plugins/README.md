@@ -325,13 +325,13 @@ plugins/core-scoring/plugin.security-workbench.json
 plugins/core-output/plugin.security-workbench.json
 ```
 
-Workspace discovery is metadata-only and does not change the current static CLI registration behavior. The CLI exposes the validated catalog through `security-workbench plugins list` and `security-workbench plugins describe <plugin>`. Human-readable output bounds, sanitizes, redacts, and defangs plugin-authored metadata; JSON describe output preserves the complete bounded manifest record. Quality labels are now required manifest metadata and are shown by plugin list and describe output. They describe maturity only and do not imply trust, validity, enablement, policy compliance, or sandboxing. Local profiles, enable/disable configuration, install commands, and external plugin execution remain separate work.
+Workspace discovery is metadata-only and does not change the current static CLI registration behavior. The CLI exposes the validated catalog through `security-workbench plugins list` and `security-workbench plugins describe <plugin>`. Human-readable output bounds, sanitizes, redacts, and defangs plugin-authored metadata; JSON describe output preserves the complete bounded manifest record. Quality labels are now required manifest metadata and are shown by plugin list and describe output. They describe maturity only and do not imply trust, validity, enablement, policy compliance, or sandboxing. Built-in `default` and `minimal` local profiles are now visible through plugin list and describe output. Profile membership remains distinct from validity, quality, trust, and effective runtime state. Enable/disable registration control, install commands, and external plugin execution remain separate work.
 
 Maintenance guidance for adding or changing plugin skills, manifests, docs, fixtures, and smoke coverage lives in `docs/plugins/MAINTENANCE.md`.
 
 ## Plugin enable/disable direction
 
-Current first-party plugins are workspace packages wired directly by the CLI. There is no dynamic plugin loader, external plugin installer, or persisted enable/disable configuration yet.
+Current first-party plugins are workspace packages wired directly by the CLI. The `default` profile includes every official plugin; the `minimal` profile includes core transforms, parsers, and output helpers. Profile selection is currently a read-only discovery view. There is no dynamic plugin loader, external plugin installer, or persisted enable/disable configuration yet.
 
 Future enable/disable behavior should control runtime registration and discovery:
 

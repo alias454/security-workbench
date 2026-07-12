@@ -225,9 +225,19 @@ Official first-party workspace plugin manifests use this schema and are validate
 
 `discoverWorkspacePlugins` in `packages/core` now discovers direct child plugin directories under `plugins/`, reads each manifest with explicit plugin-count and byte limits, requires valid UTF-8 and JSON, applies the existing schema and entrypoint-declaration checks, verifies that the declared runtime entrypoint exists inside the plugin directory, and reports duplicate plugin names, package names, and skill names. Discovery returns structured records and diagnostics in deterministic directory order.
 
-Workspace discovery does not import or execute plugin code, install packages, change runtime registration, apply profiles, or enable third-party plugins. `plugins list` and `plugins describe` are read-only views over discovery records. The CLI resolves the catalog by searching upward from the installed CLI module location first, then the invocation directory as a fallback, for a recognized Security Workbench package root with a non-symlinked `plugins/` directory. This supports source workspaces and packaged CLI distributions that bundle first-party manifests without coupling discovery to one compiled path. Human-readable renderers bound and sanitize manifest-authored text; JSON describe output preserves the complete bounded manifest record. Official plugin execution remains statically wired by the CLI until the later enable/disable task changes registration behavior. Official manifests currently use the `beta` quality label, which is visible in plugin list and describe output.
+Workspace discovery does not import or execute plugin code, install packages, change runtime registration, apply profiles, or enable third-party plugins. `plugins list` and `plugins describe` are read-only views over discovery records. The CLI resolves the catalog by searching upward from the installed CLI module location first, then the invocation directory as a fallback, for a recognized Security Workbench package root with a non-symlinked `plugins/` directory. This supports source workspaces and packaged CLI distributions that bundle first-party manifests without coupling discovery to one compiled path. Human-readable renderers bound and sanitize manifest-authored text; JSON describe output preserves the complete bounded manifest record. Official plugin execution remains statically wired by the CLI until the later enable/disable task changes registration behavior. Official manifests currently use the `beta` quality label, which is visible in plugin list and describe output. The built-in `default` and `minimal` profiles resolve deterministic manifest membership for discovery output; profile membership does not yet alter registration.
 
 When a plugin skill is added, removed, renamed, or materially changes output shape, update the plugin source export, `skills` array, official manifest, plugin docs, central inventory, relevant fixtures, and tests together. Use `docs/plugins/MAINTENANCE.md` as the canonical maintenance checklist.
+
+
+Local profile definitions are bounded, validated against the discovered workspace plugin set, and reject duplicate names, duplicate membership entries, stale plugin references, and unknown selected profiles. Current built-in profiles are:
+
+```text
+default -> every official first-party workspace plugin
+minimal -> core-utilities, core-parsers, and core-output
+```
+
+Profiles are curated registration intent, not trust or permission grants. The current profile task exposes membership through plugin list/describe output only; the following enable/disable task applies that state to runtime registration.
 
 ## Plugin enable/disable direction
 

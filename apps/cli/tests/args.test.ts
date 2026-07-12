@@ -34,7 +34,7 @@ describe("parseCliArgs", () => {
   it("parses list plugins as the default plugins list", () => {
     expect(parseCliArgs(["list", "plugins"])).toEqual({
       kind: "plugins_list",
-      options: { format: "tsv" },
+      options: { format: "tsv", profile: "default" },
     });
   });
 
@@ -73,22 +73,43 @@ describe("parseCliArgs", () => {
   it("parses plugins list with default TSV format", () => {
     expect(parseCliArgs(["plugins", "list"])).toEqual({
       kind: "plugins_list",
-      options: { format: "tsv" },
+      options: { format: "tsv", profile: "default" },
     });
   });
 
   it("parses plugins list with table format", () => {
     expect(parseCliArgs(["plugins", "list", "--format", "table"])).toEqual({
       kind: "plugins_list",
-      options: { format: "table" },
+      options: { format: "table", profile: "default" },
     });
   });
 
   it("parses plugins list with JSON format", () => {
     expect(parseCliArgs(["plugins", "list", "--format", "json"])).toEqual({
       kind: "plugins_list",
-      options: { format: "json" },
+      options: { format: "json", profile: "default" },
     });
+  });
+
+
+  it("parses plugins list with a local profile", () => {
+    expect(parseCliArgs(["plugins", "list", "--profile", "minimal"])).toEqual({
+      kind: "plugins_list",
+      options: { format: "tsv", profile: "minimal" },
+    });
+  });
+
+  it("rejects duplicate --profile flags on plugins list", () => {
+    expect(() =>
+      parseCliArgs([
+        "plugins",
+        "list",
+        "--profile",
+        "default",
+        "--profile",
+        "minimal",
+      ])
+    ).toThrow("Duplicate --profile flag");
   });
 
   it("rejects duplicate --format flags on plugins list", () => {

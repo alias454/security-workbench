@@ -1,4 +1,4 @@
-import type { WorkspacePluginDiscoveryRecord } from "@security-workbench/core";
+import type { ProfiledWorkspacePluginDiscoveryRecord } from "@security-workbench/core";
 import type { PluginManifest } from "@security-workbench/schemas";
 import type { CliListFormat } from "./args.js";
 import { bulletLines, safeDiscoveryText, section } from "./discoveryFormat.js";
@@ -12,6 +12,8 @@ interface DescribedPlugin {
   plugin_directory: string;
   manifest_path: string;
   valid: boolean;
+  profile_name: string;
+  profile_included: boolean;
   errors: readonly string[];
   manifest?: PluginManifest;
 }
@@ -20,12 +22,14 @@ const MAX_CARD_SKILLS = 100;
 const MAX_CARD_WORKFLOWS = 50;
 const MAX_CARD_ITEMS = 50;
 
-function toDescribedPlugin(record: WorkspacePluginDiscoveryRecord): DescribedPlugin {
+function toDescribedPlugin(record: ProfiledWorkspacePluginDiscoveryRecord): DescribedPlugin {
   return {
     directory_name: record.directory_name,
     plugin_directory: record.plugin_directory,
     manifest_path: record.manifest_path,
     valid: record.valid,
+    profile_name: record.profile_name,
+    profile_included: record.profile_included,
     errors: [...record.errors],
     ...(record.manifest === undefined ? {} : { manifest: record.manifest }),
   };
@@ -59,6 +63,8 @@ function formatCard(plugin: DescribedPlugin): string {
     "-".repeat(name.length),
     "",
     `Status: ${plugin.valid ? "valid" : "invalid"}`,
+    `Profile: ${safeDiscoveryText(plugin.profile_name, 120)}`,
+    `Profile included: ${plugin.profile_included}`,
     `Directory: ${safeDiscoveryText(plugin.plugin_directory, 240)}`,
     `Manifest: ${safeDiscoveryText(plugin.manifest_path, 240)}`,
   ];
@@ -144,6 +150,8 @@ function descriptionRows(plugin: DescribedPlugin): Array<[string, string | boole
     ["Plugin directory", plugin.plugin_directory],
     ["Manifest path", plugin.manifest_path],
     ["Valid", plugin.valid],
+    ["Profile", plugin.profile_name],
+    ["Profile included", plugin.profile_included],
     ["Package", manifest?.package_name ?? ""],
     ["Version", manifest?.version ?? ""],
     ["Description", manifest?.description ?? ""],
@@ -175,7 +183,7 @@ function formatTsv(plugin: DescribedPlugin): string {
 }
 
 export function formatPluginDescription(
-  record: WorkspacePluginDiscoveryRecord,
+  record: ProfiledWorkspacePluginDiscoveryRecord,
   options: PluginDescribeFormatOptions,
 ): string {
   const plugin = toDescribedPlugin(record);
