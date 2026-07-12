@@ -670,6 +670,14 @@ run_ok_reject_output_pattern "persisted scanner disable removes owned workflow" 
 run_ok_require_output_pattern "invocation enable overrides persisted scanner disable" "^static_analysis_triage[[:space:]]" "${CLI[@]}" workflows list --enable-plugin plugin-scanner-normalize --format tsv
 run_ok "persistently enable scanner normalize" "${CLI[@]}" plugins enable plugin-scanner-normalize
 run_ok_require_output_pattern "persisted scanner enable is visible" "plugin-scanner-normalize.*enabled.*local-config.*enabled" "${CLI[@]}" plugins list --format table
+run_ok "reset persisted scanner override" "${CLI[@]}" plugins reset plugin-scanner-normalize
+run_ok_require_output_pattern "reset scanner follows default profile" "plugin-scanner-normalize.*enabled.*profile:default.*profile" "${CLI[@]}" plugins list --format table
+run_ok_require_output_pattern "reset scanner restores owned workflow" "^static_analysis_triage[[:space:]]" "${CLI[@]}" workflows list --format tsv
+run_ok "persistently disable scanner before reset all" "${CLI[@]}" plugins disable plugin-scanner-normalize
+run_ok "reset all persisted plugin overrides" "${CLI[@]}" plugins reset --all
+run_ok_require_output_pattern "reset all scanner follows default profile" "plugin-scanner-normalize.*enabled.*profile:default.*profile" "${CLI[@]}" plugins list --format table
+run_ok "reset all removes plugin config file" test ! -e "$XDG_CONFIG_HOME/security-workbench/config.json"
+run_ok "reset all is idempotent" "${CLI[@]}" plugins reset --all
 run_ok "workflows describe jwt_review" "${CLI[@]}" workflows describe jwt_review
 run_ok "workflows describe jwt_review --format table" "${CLI[@]}" workflows describe jwt_review --format table
 run_ok "workflows describe jwt_review --format json" "${CLI[@]}" workflows describe jwt_review --format json
@@ -838,6 +846,8 @@ run_expect_fail "plugins describe requires plugin name" "${CLI[@]}" plugins desc
 run_expect_fail "plugins describe rejects unknown plugin" "${CLI[@]}" plugins describe no_such_plugin
 run_expect_fail "plugins enable rejects unknown plugin" "${CLI[@]}" plugins enable no_such_plugin
 run_expect_fail "plugins disable rejects unknown plugin" "${CLI[@]}" plugins disable no_such_plugin
+run_expect_fail "plugins reset rejects unknown unconfigured plugin" "${CLI[@]}" plugins reset no_such_plugin
+run_expect_fail "plugins reset rejects malformed all flag" "${CLI[@]}" plugins reset --unknown
 run_expect_fail "plugins list rejects unknown profile" "${CLI[@]}" plugins list --profile no_such_profile
 run_expect_fail "plugins list rejects unknown enable override" "${CLI[@]}" plugins list --enable-plugin no_such_plugin
 run_expect_fail "plugins list rejects duplicate enable override" "${CLI[@]}" plugins list --enable-plugin core-output --enable-plugin core-output

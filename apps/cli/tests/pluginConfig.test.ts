@@ -15,6 +15,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   LOCAL_PLUGIN_CONFIG_VERSION,
   readLocalPluginConfiguration,
+  resetAllPersistedPluginStates,
+  resetPersistedPluginState,
   resolveLocalPluginConfigPath,
   setPersistedPluginState,
   validateLocalPluginConfiguration,
@@ -163,6 +165,62 @@ describe("local plugin configuration persistence", () => {
     });
   });
 
+
+  it("resets one plugin override and deletes an empty configuration", async () => {
+    const root = await temporaryRoot();
+    const configPath = join(root, "security-workbench", "config.json");
+
+    await setPersistedPluginState(configPath, "plugin-a", "enabled");
+    await setPersistedPluginState(configPath, "plugin-b", "disabled");
+    await resetPersistedPluginState(configPath, "plugin-a");
+    await expect(readLocalPluginConfiguration(configPath)).resolves.toEqual({
+      config_version: "1",
+      plugins: { enabled: [], disabled: ["plugin-b"] },
+    });
+
+    await resetPersistedPluginState(configPath, "plugin-b");
+    await expect(lstat(configPath)).rejects.toMatchObject({ code: "ENOENT" });
+    await expect(readLocalPluginConfiguration(configPath)).resolves.toEqual({
+      config_version: "1",
+      plugins: { enabled: [], disabled: [] },
+    });
+
+    await resetPersistedPluginState(configPath, "plugin-b");
+    await expect(lstat(configPath)).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
+  it("resets every plugin override by deleting the configuration", async () => {
+    const root = await temporaryRoot();
+    const configPath = join(root, "security-workbench", "config.json");
+
+    await setPersistedPluginState(configPath, "plugin-a", "enabled");
+    await setPersistedPluginState(configPath, "plugin-b", "disabled");
+    await expect(resetAllPersistedPluginStates(configPath)).resolves.toEqual({
+      config_version: "1",
+      plugins: { enabled: [], disabled: [] },
+    });
+    await expect(lstat(configPath)).rejects.toMatchObject({ code: "ENOENT" });
+
+    await expect(resetAllPersistedPluginStates(configPath)).resolves.toEqual({
+      config_version: "1",
+      plugins: { enabled: [], disabled: [] },
+    });
+  });
+
+  it("uses reset all to recover from malformed configuration", async () => {
+    const root = await temporaryRoot();
+    const configDirectory = join(root, "security-workbench");
+    const configPath = join(configDirectory, "config.json");
+    await mkdir(configDirectory, { recursive: true });
+    await writeFile(configPath, "{bad json", "utf8");
+
+    await expect(resetAllPersistedPluginStates(configPath)).resolves.toEqual({
+      config_version: "1",
+      plugins: { enabled: [], disabled: [] },
+    });
+    await expect(lstat(configPath)).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
   it("rejects malformed, oversized, and unsupported configuration", async () => {
     const root = await temporaryRoot();
     const configDirectory = join(root, "security-workbench");
@@ -212,6 +270,9 @@ describe("local plugin configuration persistence", () => {
         plugins: { enabled: [], disabled: [] },
       }),
     ).rejects.toThrow("must not be a symbolic link");
+    await expect(resetAllPersistedPluginStates(configPath)).rejects.toThrow(
+      "must not be a symbolic link",
+    );
     await expect(readFile(targetPath, "utf8")).resolves.toContain('"config_version":"1"');
   });
 });

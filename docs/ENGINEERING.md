@@ -290,12 +290,14 @@ minimal profile -> core-utilities, core-parsers, and core-output
 selected profile -> initial registration set
 plugins enable <plugin> -> persistently enable a known discovered plugin
 plugins disable <plugin> -> persistently disable a known discovered plugin
+plugins reset <plugin> -> remove one persisted override and return to profile selection
+plugins reset --all -> remove every persisted plugin override
 --enable-plugin -> enable a valid statically wired official plugin for one invocation
 --disable-plugin -> disable a plugin for one invocation and win over invocation enable
 invalid or missing manifest -> plugin remains unavailable
 ```
 
-Local state is stored at `${XDG_CONFIG_HOME:-~/.config}/security-workbench/config.json` using a narrow versioned schema. Reads are bounded and schema validated. The config file must be a regular non-symlink file. Writes use a same-directory temporary file, mode `0600`, file sync, and atomic rename. Unknown plugin names fail closed; enable/disable never installs packages or dynamically loads code.
+Local state is stored at `${XDG_CONFIG_HOME:-~/.config}/security-workbench/config.json` using a narrow versioned schema. Reads are bounded and schema validated. The config file must be a regular non-symlink file. Writes use a same-directory temporary file, mode `0600`, file sync, and atomic rename. Unknown plugin names fail closed for enable/disable. Reset may remove a stale configured name that is no longer discovered. These commands never install packages or dynamically load code. Resetting the final override removes the configuration file.
 
 Effective registration precedence is:
 

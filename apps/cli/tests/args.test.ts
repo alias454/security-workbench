@@ -108,12 +108,31 @@ describe("parseCliArgs", () => {
     });
   });
 
+  it("parses persistent plugin reset commands", () => {
+    expect(parseCliArgs(["plugins", "reset", "plugin-scanner-normalize"])).toEqual({
+      kind: "plugins_reset",
+      pluginName: "plugin-scanner-normalize",
+    });
+    expect(parseCliArgs(["plugins", "reset", "--all"])).toEqual({
+      kind: "plugins_reset_all",
+    });
+  });
+
   it("rejects malformed persistent plugin state commands", () => {
     expect(() => parseCliArgs(["plugins", "enable"])).toThrow(
       "Usage: plugins enable <plugin_name>",
     );
     expect(() => parseCliArgs(["plugins", "disable", "core-output", "extra"])).toThrow(
       "Usage: plugins disable <plugin_name>",
+    );
+    expect(() => parseCliArgs(["plugins", "reset"])).toThrow(
+      "Usage: plugins reset (<plugin_name> | --all)",
+    );
+    expect(() => parseCliArgs(["plugins", "reset", "--unknown"])).toThrow(
+      "Usage: plugins reset (<plugin_name> | --all)",
+    );
+    expect(() => parseCliArgs(["plugins", "reset", "--all", "extra"])).toThrow(
+      "Usage: plugins reset (<plugin_name> | --all)",
     );
   });
 

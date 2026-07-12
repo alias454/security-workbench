@@ -30,6 +30,8 @@ import { formatPluginDescription } from "./pluginDescribeFormat.js";
 import { formatPluginList } from "./pluginListFormat.js";
 import {
   readLocalPluginConfiguration,
+  resetAllPersistedPluginStates,
+  resetPersistedPluginState,
   resolveLocalPluginConfigPath,
   setPersistedPluginState,
 } from "./pluginConfig.js";
@@ -97,6 +99,8 @@ function pluginsHelp(): string {
     "  security-workbench plugins describe <plugin> [plugin controls]",
     "  security-workbench plugins enable <plugin>",
     "  security-workbench plugins disable <plugin>",
+    "  security-workbench plugins reset <plugin>",
+    "  security-workbench plugins reset --all",
     "",
     "Plugin controls:",
     "  --profile <profile>",
@@ -282,6 +286,51 @@ async function updatePersistedPluginState(
   ].join("\n");
 }
 
+async function resetPersistedPluginOverride(pluginName: string): Promise<string> {
+  const configPath = resolveLocalPluginConfigPath();
+  const localConfig = await readLocalPluginConfiguration(configPath);
+  const configuredNames = new Set([
+    ...localConfig.plugins.enabled,
+    ...localConfig.plugins.disabled,
+  ]);
+  const discoveredPlugins = await discoverPlugins();
+
+  let canonicalName: string;
+  try {
+    const record = resolvePluginRecord(discoveredPlugins, pluginName);
+    canonicalName = record.manifest?.name ?? record.directory_name;
+  } catch (error) {
+    if (
+      error instanceof ValidationError &&
+      error.message.startsWith("Unknown plugin:") &&
+      configuredNames.has(pluginName)
+    ) {
+      canonicalName = pluginName;
+    } else if (error instanceof ValidationError && error.message.startsWith("Unknown plugin:")) {
+      throw new ValidationError(
+        `Unknown plugin: ${pluginName}. Install and discover the plugin before changing its state.`,
+      );
+    } else {
+      throw error;
+    }
+  }
+
+  await resetPersistedPluginState(configPath, canonicalName);
+  return [
+    `Plugin ${canonicalName} now follows profile selection.`,
+    `Configuration: ${configPath}`,
+  ].join("\n");
+}
+
+async function resetAllPersistedPluginOverrides(): Promise<string> {
+  const configPath = resolveLocalPluginConfigPath();
+  await resetAllPersistedPluginStates(configPath);
+  return [
+    "All persisted plugin overrides were reset.",
+    `Configuration: ${configPath}`,
+  ].join("\n");
+}
+
 function buildSkillRegistry(
   plugins: readonly ResolvedWorkspacePluginRecord[],
 ): SkillRegistry {
@@ -392,6 +441,16 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     if (command.kind === "plugins_enable" || command.kind === "plugins_disable") {
       const state = command.kind === "plugins_enable" ? "enabled" : "disabled";
       console.log(await updatePersistedPluginState(command.pluginName, state));
+      return 0;
+    }
+
+    if (command.kind === "plugins_reset") {
+      console.log(await resetPersistedPluginOverride(command.pluginName));
+      return 0;
+    }
+
+    if (command.kind === "plugins_reset_all") {
+      console.log(await resetAllPersistedPluginOverrides());
       return 0;
     }
 

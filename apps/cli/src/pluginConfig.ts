@@ -362,3 +362,49 @@ export async function setPersistedPluginState(
   await writeLocalPluginConfiguration(configPath, updated);
   return updated;
 }
+
+export async function removeLocalPluginConfiguration(
+  configPath: string,
+): Promise<boolean> {
+  const stats = await lstatOptional(configPath);
+  if (stats === undefined) {
+    return false;
+  }
+  if (stats.isSymbolicLink()) {
+    throw new ValidationError(`Local configuration must not be a symbolic link: ${configPath}`);
+  }
+  if (!stats.isFile()) {
+    throw new ValidationError(`Local configuration path must be a regular file: ${configPath}`);
+  }
+
+  await unlink(configPath);
+  return true;
+}
+
+export async function resetPersistedPluginState(
+  configPath: string,
+  pluginName: string,
+): Promise<LocalPluginConfiguration> {
+  const current = await readLocalPluginConfiguration(configPath);
+  const enabled = current.plugins.enabled.filter((name) => name !== pluginName);
+  const disabled = current.plugins.disabled.filter((name) => name !== pluginName);
+  const updated: LocalPluginConfiguration = {
+    config_version: LOCAL_PLUGIN_CONFIG_VERSION,
+    plugins: { enabled, disabled },
+  };
+
+  if (enabled.length === 0 && disabled.length === 0) {
+    await removeLocalPluginConfiguration(configPath);
+  } else {
+    await writeLocalPluginConfiguration(configPath, updated);
+  }
+
+  return updated;
+}
+
+export async function resetAllPersistedPluginStates(
+  configPath: string,
+): Promise<LocalPluginConfiguration> {
+  await removeLocalPluginConfiguration(configPath);
+  return emptyConfiguration();
+}

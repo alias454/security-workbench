@@ -101,6 +101,8 @@ security-workbench plugins list --format table
 security-workbench plugins describe core-utilities
 security-workbench plugins disable plugin-scanner-normalize
 security-workbench plugins enable plugin-scanner-normalize
+security-workbench plugins reset plugin-scanner-normalize
+security-workbench plugins reset --all
 security-workbench plugins list --profile minimal --format table
 security-workbench skills list --profile minimal
 security-workbench skills list --profile minimal --enable-plugin core-reviewers
@@ -128,9 +130,11 @@ Plugin state can be persisted locally:
 ```text
 plugins enable <plugin>     persistently enable an installed, discovered plugin
 plugins disable <plugin>    persistently disable an installed, discovered plugin
+plugins reset <plugin>      remove one persisted override and follow the selected profile
+plugins reset --all         remove all persisted plugin overrides
 ```
 
-The local configuration is stored at `${XDG_CONFIG_HOME:-~/.config}/security-workbench/config.json`. Unknown plugin names are rejected; enable/disable never installs packages or loads arbitrary code.
+The local configuration is stored at `${XDG_CONFIG_HOME:-~/.config}/security-workbench/config.json`. Resetting the final override, or using `plugins reset --all`, removes the file. Unknown plugin names are rejected unless `reset` is clearing a stale configured entry; these commands never install packages or load arbitrary code.
 
 Per-invocation controls remain available:
 

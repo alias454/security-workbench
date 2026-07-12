@@ -75,6 +75,8 @@ export type CliCommand =
   | { kind: "plugins_describe"; pluginName: string; options: CliPluginsDescribeOptions }
   | { kind: "plugins_enable"; pluginName: string }
   | { kind: "plugins_disable"; pluginName: string }
+  | { kind: "plugins_reset"; pluginName: string }
+  | { kind: "plugins_reset_all" }
   | { kind: "workflows_help" }
   | { kind: "workflows_list"; options: CliWorkflowsListOptions }
   | { kind: "workflows_describe"; workflowName: string; options: CliWorkflowsDescribeOptions }
@@ -97,6 +99,7 @@ const PLUGINS_DESCRIBE_USAGE =
   "Usage: plugins describe <plugin_name> [--profile <profile>] [--enable-plugin <plugin>] [--disable-plugin <plugin>] [--format table|json|tsv]";
 const PLUGINS_ENABLE_USAGE = "Usage: plugins enable <plugin_name>";
 const PLUGINS_DISABLE_USAGE = "Usage: plugins disable <plugin_name>";
+const PLUGINS_RESET_USAGE = "Usage: plugins reset (<plugin_name> | --all)";
 const WORKFLOWS_LIST_USAGE =
   "Usage: workflows list [--profile <profile>] [--enable-plugin <plugin>] [--disable-plugin <plugin>] [--format table|json|tsv]";
 const WORKFLOWS_DESCRIBE_USAGE =
@@ -487,6 +490,24 @@ function parsePluginStateArgs(
   return { kind, pluginName };
 }
 
+function parsePluginResetArgs(argv: string[]): CliCommand {
+  const target = argv[2];
+
+  if (argv.length !== 3 || target === undefined || target.trim() === "") {
+    throw new UsageError(PLUGINS_RESET_USAGE);
+  }
+
+  if (target === "--all") {
+    return { kind: "plugins_reset_all" };
+  }
+
+  if (target.startsWith("--")) {
+    throw new UsageError(PLUGINS_RESET_USAGE);
+  }
+
+  return { kind: "plugins_reset", pluginName: target };
+}
+
 function parseWorkflowsListArgs(argv: string[]): CliCommand {
   const extracted = extractPluginControls(argv, 2);
   argv = extracted.argv;
@@ -722,6 +743,10 @@ export function parseCliArgs(argv: string[]): CliCommand {
 
     if (subcommand === "disable") {
       return parsePluginStateArgs(argv, "plugins_disable");
+    }
+
+    if (subcommand === "reset") {
+      return parsePluginResetArgs(argv);
     }
 
     throw new UsageError(`Unknown plugins command: ${subcommand ?? ""}`.trim());
