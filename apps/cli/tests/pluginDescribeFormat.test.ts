@@ -57,9 +57,14 @@ function record(overrides: Partial<ResolvedWorkspacePluginRecord> = {}): Resolve
     valid: true,
     state: "enabled",
     enabled: true,
+    status_source: "profile:default",
     selection_reason: "profile",
+    configured_enabled: false,
+    configured_disabled: false,
+    configured_state: "profile",
     explicitly_enabled: false,
     explicitly_disabled: false,
+    invocation_override: "none",
     selection_notes: ["Plugin included by profile default."],
     profile_name: "default",
     profile_included: true,
@@ -74,10 +79,14 @@ describe("formatPluginDescription", () => {
     const output = formatPluginDescription(record(), { format: "table" });
 
     expect(output).toContain("plugin-example");
-    expect(output).toContain("State: enabled");
+    expect(output).toContain("Status: enabled");
+    expect(output).toContain("Status source: profile:default");
+    expect(output).toContain("Configured state: profile");
+    expect(output).toContain("Invocation override: none");
     expect(output).toContain("Valid: true");
     expect(output).toContain("Profile: default");
-    expect(output).toContain("Profile included: true");
+    expect(output).toContain("Profile state: enabled");
+    expect(output).toContain("Effective enabled: true");
     expect(output).toContain("Package: @security-workbench/plugin-example");
     expect(output).toContain("Quality: beta");
     expect(output).toContain("Summary");
@@ -95,6 +104,9 @@ describe("formatPluginDescription", () => {
     const parsed = JSON.parse(formatPluginDescription(record(), { format: "json" })) as Record<string, unknown>;
 
     expect(parsed.state).toBe("enabled");
+    expect(parsed.status_source).toBe("profile:default");
+    expect(parsed.configured_state).toBe("profile");
+    expect(parsed.invocation_override).toBe("none");
     expect(parsed.enabled).toBe(true);
     expect(parsed.valid).toBe(true);
     expect(parsed.profile_name).toBe("default");
@@ -113,8 +125,9 @@ describe("formatPluginDescription", () => {
     const output = formatPluginDescription(record(), { format: "tsv" });
 
     expect(output).toContain("Name\tplugin-example");
-    expect(output).toContain("State\tenabled");
-    expect(output).toContain("Enabled\ttrue");
+    expect(output).toContain("Status\tenabled");
+    expect(output).toContain("Status source\tprofile:default");
+    expect(output).toContain("Effective enabled\ttrue");
     expect(output).toContain("Valid\ttrue");
     expect(output).toContain("Profile\tdefault");
     expect(output).toContain("Profile included\ttrue");
@@ -130,6 +143,7 @@ describe("formatPluginDescription", () => {
       valid: false,
       state: "missing_or_invalid_manifest",
       enabled: false,
+      status_source: "invalid",
       selection_reason: "invalid",
       selection_notes: ["Plugin manifest is missing."],
       errors: ["Plugin manifest is missing."],
@@ -138,7 +152,7 @@ describe("formatPluginDescription", () => {
 
     const output = formatPluginDescription(invalid, { format: "table" });
     expect(output).toContain("broken-plugin");
-    expect(output).toContain("State: missing_or_invalid_manifest");
+    expect(output).toContain("Status: missing_or_invalid_manifest");
     expect(output).toContain("Valid: false");
     expect(output).toContain("Diagnostics");
     expect(output).toContain("Plugin manifest is missing.");

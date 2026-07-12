@@ -227,7 +227,7 @@ Official first-party workspace plugin manifests use this schema and are validate
 
 `discoverWorkspacePlugins` in `packages/core` now discovers direct child plugin directories under `plugins/`, reads each manifest with explicit plugin-count and byte limits, requires valid UTF-8 and JSON, applies the existing schema and entrypoint-declaration checks, verifies that the declared runtime entrypoint exists inside the plugin directory, and reports duplicate plugin names, package names, and skill names. Discovery returns structured records and diagnostics in deterministic directory order.
 
-Workspace discovery does not import or execute plugin code, install packages, or enable third-party plugins. `plugins list` and `plugins describe` render discovery plus effective local registration state. The CLI resolves the catalog by searching upward from the installed CLI module location first, then the invocation directory as a fallback, for a recognized Security Workbench package root with a non-symlinked `plugins/` directory. This supports source workspaces and packaged CLI distributions that bundle first-party manifests without coupling discovery to one compiled path. Human-readable renderers bound and sanitize manifest-authored text; JSON describe output preserves the complete bounded manifest record. Official plugin code remains statically imported. Validated profile and override state filters which statically wired skills enter the registry; no discovered entrypoint is dynamically imported. Official manifests currently use the `beta` quality label, which is visible in plugin list and describe output.
+Workspace discovery does not import or execute plugin code, install packages, or enable third-party plugins. `plugins list` and `plugins describe` render discovery plus effective local registration state. The CLI resolves the catalog by searching upward from the installed CLI module location first, then the invocation directory as a fallback, for a recognized Security Workbench package root with a non-symlinked `plugins/` directory. This supports source workspaces and packaged CLI distributions that bundle first-party manifests without coupling discovery to one compiled path. Human-readable renderers bound and sanitize manifest-authored text; JSON describe output preserves the complete bounded manifest record. Official plugin code remains statically imported. Validated profile, persisted configuration, and invocation override state filters which statically wired skills enter the registry; no discovered entrypoint is dynamically imported. Official manifests currently use the `beta` quality label, which is visible in plugin list and describe output.
 
 ### Discovery metadata contract
 
@@ -277,7 +277,7 @@ Profiles are curated registration intent, not trust or permission grants. The se
 
 ## Plugin enable/disable behavior
 
-Plugin enablement is runtime registration control. It is not trust, sandboxing, installation, persistence, or permission granting.
+Plugin enablement is runtime registration control. Persisted plugin selection is local operator configuration; it is not trust, sandboxing, installation, skill persistence, or permission granting.
 
 Current behavior:
 
@@ -285,12 +285,25 @@ Current behavior:
 default profile -> every valid official first-party workspace plugin
 minimal profile -> core-utilities, core-parsers, and core-output
 selected profile -> initial registration set
---enable-plugin -> enables a valid statically wired official plugin
---disable-plugin -> disables a plugin and wins over explicit enable
+plugins enable <plugin> -> persistently enable a known discovered plugin
+plugins disable <plugin> -> persistently disable a known discovered plugin
+--enable-plugin -> enable a valid statically wired official plugin for one invocation
+--disable-plugin -> disable a plugin for one invocation and win over invocation enable
 invalid or missing manifest -> plugin remains unavailable
 ```
 
-The controls apply to one CLI invocation. No persisted plugin enable/disable configuration exists. The CLI keeps static first-party imports, verifies that each enabled manifest's declared skills match the imported runtime skills, registers only enabled plugin skills, and registers only workflows whose required skills are available.
+Local state is stored at `${XDG_CONFIG_HOME:-~/.config}/security-workbench/config.json` using a narrow versioned schema. Reads are bounded and schema validated. The config file must be a regular non-symlink file. Writes use a same-directory temporary file, mode `0600`, file sync, and atomic rename. Unknown plugin names fail closed; enable/disable never installs packages or dynamically loads code.
+
+Effective registration precedence is:
+
+```text
+selected profile
+-> persisted local configuration
+-> invocation --enable-plugin
+-> invocation --disable-plugin
+```
+
+The CLI keeps static first-party imports, verifies that each enabled manifest's declared skills match the imported runtime skills, registers only enabled plugin skills, and registers only workflows whose required skills are available.
 
 ```text
 disabled plugin -> do not register its skills
@@ -306,15 +319,20 @@ Plugin list and describe output retains every discovered workspace record, inclu
 ```text
 profile_name
 profile_included
+configured_enabled
+configured_disabled
+configured_state
 explicitly_enabled
 explicitly_disabled
+invocation_override
 selection_reason
+status_source
 selection_notes
 state
 enabled
 ```
 
-Validity is a gate: invalid or missing manifests remain unavailable regardless of profile or explicit enable requests. For valid plugins, profile membership supplies the initial state, explicit enable may add a statically wired plugin, and explicit disable is applied last and wins on conflict.
+Validity is a gate: invalid or missing manifests remain unavailable regardless of profile, persisted configuration, or invocation enable requests. For valid plugins, profile membership supplies the initial state, persisted local configuration is applied next, invocation enable may add a statically wired plugin for one command, and invocation disable is applied last and wins on conflict.
 
 Command visibility follows effective registration:
 

@@ -123,7 +123,7 @@ Quality labels describe plugin maturity only. They do not establish trust, valid
 
 Local profiles are bounded curated plugin-name sets. Profile selection does not grant permissions, establish trust, or execute plugin code. Unknown profiles and stale plugin references fail closed.
 
-Discovery does not import entrypoints or execute plugin code. Symbolic-link workspace plugin roots, plugin directories, and manifest files fail closed, and an entrypoint that resolves outside its plugin directory is rejected. `plugins list` and `plugins describe` render the catalog and effective per-invocation registration state. Manifest descriptions and other discovery fields are untrusted presentation data: human-readable output is bounded, sanitized, redacted, and defanged, while JSON describe output preserves the complete manifest record within the discovery byte limit.
+Discovery does not import entrypoints or execute plugin code. Symbolic-link workspace plugin roots, plugin directories, and manifest files fail closed, and an entrypoint that resolves outside its plugin directory is rejected. `plugins list` and `plugins describe` render the catalog and effective local registration state. Manifest descriptions and other discovery fields are untrusted presentation data: human-readable output is bounded, sanitized, redacted, and defanged, while JSON describe output preserves the complete manifest record within the discovery byte limit.
 
 ### Discovery metadata trust boundary
 
@@ -145,11 +145,11 @@ missing_or_invalid_manifest -> fail closed and do not register affected capabili
 blocked_by_policy -> reserved for later policy-state integration
 ```
 
-The built-in `default` and `minimal` profiles establish the initial registration set. Explicit local enable overrides profile exclusion, explicit disable wins over explicit enable, and invalid plugins cannot be force-enabled. Controls are per invocation and are not persisted. The CLI does not dynamically import discovered entrypoints; it filters the existing statically imported first-party runtimes and verifies manifest/runtime skill alignment before registration. Workflows with unavailable required skills are omitted from the executable registry.
+The built-in `default` and `minimal` profiles establish the initial registration set. Persisted local configuration is applied next, followed by per-invocation enable and disable overrides; invocation disable wins on conflict, and invalid plugins cannot be force-enabled. The local configuration is bounded, versioned, schema validated, rejected when symlinked, and replaced atomically with mode `0600`. Unknown plugin names fail closed. The CLI does not dynamically import discovered entrypoints; it filters the existing statically imported first-party runtimes and verifies manifest/runtime skill alignment before registration. Workflows with unavailable required skills are omitted from the executable registry.
 
 Visibility is intentionally broader than execution. Plugin list and describe output retains disabled and invalid discovery records with state and diagnostics. Skill and workflow list, describe, and run commands are built from the effective registry, so disabled plugin skills and workflows with missing required skills are unavailable rather than merely hidden from display.
 
-The effective-state fields are presentation and audit context, not authorization tokens. A caller cannot use `profile_included`, `explicitly_enabled`, `enabled`, or a quality/trust label to bypass runtime policy, exposure controls, manifest validity, or future adapter allowlists.
+The effective-state fields are presentation and audit context, not authorization tokens. A caller cannot use `profile_included`, `configured_state`, `explicitly_enabled`, `enabled`, or a quality/trust label to bypass runtime policy, exposure controls, manifest validity, or future adapter allowlists.
 
 Security implications:
 
@@ -170,7 +170,8 @@ Current behavior:
 CLI only
 no telemetry
 no network-capable skills
-no persistence
+no artifact, finding, or run persistence
+user-local plugin selection configuration only
 no external binaries
 fd-based bounded input-file read at CLI boundary
 runtime redaction enabled by default

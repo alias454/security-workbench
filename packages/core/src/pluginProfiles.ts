@@ -131,13 +131,28 @@ export function resolvePluginProfile(
 
 export const DEFAULT_MAX_PLUGIN_OVERRIDES = 256;
 
+export type PluginConfiguredState = "profile" | "enabled" | "disabled";
+export type PluginInvocationOverride =
+  | "none"
+  | "enable"
+  | "disable"
+  | "disable_wins";
 export type PluginSelectionReason =
   | "profile"
+  | "configured_enable"
+  | "configured_disable"
   | "explicit_enable"
   | "explicit_disable"
   | "invalid";
+export type PluginStatusSource =
+  | `profile:${string}`
+  | "local-config"
+  | "command-line"
+  | "invalid";
 
 export interface LocalPluginSelectionOptions {
+  readonly configured_enable_plugins?: readonly string[];
+  readonly configured_disable_plugins?: readonly string[];
   readonly enable_plugins?: readonly string[];
   readonly disable_plugins?: readonly string[];
   readonly max_overrides?: number;
@@ -147,9 +162,14 @@ export interface ResolvedWorkspacePluginRecord
   extends ProfiledWorkspacePluginDiscoveryRecord {
   readonly state: PluginState;
   readonly enabled: boolean;
+  readonly configured_enabled: boolean;
+  readonly configured_disabled: boolean;
+  readonly configured_state: PluginConfiguredState;
   readonly explicitly_enabled: boolean;
   readonly explicitly_disabled: boolean;
+  readonly invocation_override: PluginInvocationOverride;
   readonly selection_reason: PluginSelectionReason;
+  readonly status_source: PluginStatusSource;
   readonly selection_notes: readonly string[];
 }
 
@@ -183,6 +203,40 @@ function validateOverrideNames(
   return result;
 }
 
+function configuredState(
+  configuredEnabled: boolean,
+  configuredDisabled: boolean,
+): PluginConfiguredState {
+  if (configuredDisabled) {
+    return "disabled";
+  }
+
+  if (configuredEnabled) {
+    return "enabled";
+  }
+
+  return "profile";
+}
+
+function invocationOverride(
+  explicitlyEnabled: boolean,
+  explicitlyDisabled: boolean,
+): PluginInvocationOverride {
+  if (explicitlyEnabled && explicitlyDisabled) {
+    return "disable_wins";
+  }
+
+  if (explicitlyDisabled) {
+    return "disable";
+  }
+
+  if (explicitlyEnabled) {
+    return "enable";
+  }
+
+  return "none";
+}
+
 export function resolveLocalPluginSelection(
   records: readonly ProfiledWorkspacePluginDiscoveryRecord[],
   options: LocalPluginSelectionOptions = {},
@@ -191,6 +245,18 @@ export function resolveLocalPluginSelection(
   assertPositiveSafeInteger(maxOverrides, "max_overrides");
 
   const knownPlugins = new Set(records.map(pluginIdentity));
+  const configuredEnabledOverrides = validateOverrideNames(
+    options.configured_enable_plugins ?? [],
+    "configured_enable_plugins",
+    knownPlugins,
+    maxOverrides,
+  );
+  const configuredDisabledOverrides = validateOverrideNames(
+    options.configured_disable_plugins ?? [],
+    "configured_disable_plugins",
+    knownPlugins,
+    maxOverrides,
+  );
   const enabledOverrides = validateOverrideNames(
     options.enable_plugins ?? [],
     "enable_plugins",
@@ -206,20 +272,38 @@ export function resolveLocalPluginSelection(
 
   return records.map((record) => {
     const name = pluginIdentity(record);
+    const configuredEnabled = configuredEnabledOverrides.has(name);
+    const configuredDisabled = configuredDisabledOverrides.has(name);
     const explicitlyEnabled = enabledOverrides.has(name);
     const explicitlyDisabled = disabledOverrides.has(name);
+    const resolvedConfiguredState = configuredState(
+      configuredEnabled,
+      configuredDisabled,
+    );
+    const resolvedInvocationOverride = invocationOverride(
+      explicitlyEnabled,
+      explicitlyDisabled,
+    );
+    const sharedState = {
+      configured_enabled: configuredEnabled,
+      configured_disabled: configuredDisabled,
+      configured_state: resolvedConfiguredState,
+      explicitly_enabled: explicitlyEnabled,
+      explicitly_disabled: explicitlyDisabled,
+      invocation_override: resolvedInvocationOverride,
+    } as const;
 
     if (!record.valid) {
       return {
         ...record,
+        ...sharedState,
         state:
           record.manifest === undefined
             ? "missing_or_invalid_manifest"
             : "invalid",
         enabled: false,
-        explicitly_enabled: explicitlyEnabled,
-        explicitly_disabled: explicitlyDisabled,
         selection_reason: "invalid",
+        status_source: "invalid",
         selection_notes: [...record.errors],
       };
     }
@@ -227,15 +311,15 @@ export function resolveLocalPluginSelection(
     if (explicitlyDisabled) {
       return {
         ...record,
+        ...sharedState,
         state: "disabled",
         enabled: false,
-        explicitly_enabled: explicitlyEnabled,
-        explicitly_disabled: true,
         selection_reason: "explicit_disable",
+        status_source: "command-line",
         selection_notes: [
           explicitlyEnabled
-            ? "Explicit disable overrides explicit enable."
-            : "Plugin disabled by explicit local override.",
+            ? "Invocation disable overrides invocation enable."
+            : "Plugin disabled by invocation override.",
         ],
       };
     }
@@ -243,22 +327,48 @@ export function resolveLocalPluginSelection(
     if (explicitlyEnabled) {
       return {
         ...record,
+        ...sharedState,
         state: "enabled",
         enabled: true,
-        explicitly_enabled: true,
-        explicitly_disabled: false,
         selection_reason: "explicit_enable",
-        selection_notes: ["Plugin enabled by explicit local override."],
+        status_source: "command-line",
+        selection_notes: ["Plugin enabled by invocation override."],
+      };
+    }
+
+    if (configuredDisabled) {
+      return {
+        ...record,
+        ...sharedState,
+        state: "disabled",
+        enabled: false,
+        selection_reason: "configured_disable",
+        status_source: "local-config",
+        selection_notes: configuredEnabled
+          ? ["Persisted disable overrides persisted enable."]
+          : ["Plugin disabled by persisted local configuration."],
+      };
+    }
+
+    if (configuredEnabled) {
+      return {
+        ...record,
+        ...sharedState,
+        state: "enabled",
+        enabled: true,
+        selection_reason: "configured_enable",
+        status_source: "local-config",
+        selection_notes: ["Plugin enabled by persisted local configuration."],
       };
     }
 
     return {
       ...record,
+      ...sharedState,
       state: record.profile_included ? "enabled" : "disabled",
       enabled: record.profile_included,
-      explicitly_enabled: false,
-      explicitly_disabled: false,
       selection_reason: "profile",
+      status_source: `profile:${record.profile_name}`,
       selection_notes: [
         record.profile_included
           ? `Plugin included by profile ${record.profile_name}.`

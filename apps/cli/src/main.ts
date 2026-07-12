@@ -12,6 +12,7 @@ import {
   WorkflowRegistry,
   WorkflowRunner,
   type ResolvedWorkspacePluginRecord,
+  type WorkspacePluginDiscoveryRecord,
 } from "@security-workbench/core";
 import {
   skillCategoryValues,
@@ -27,6 +28,11 @@ import { formatSkillDescription } from "./describeFormat.js";
 import { formatSkillList } from "./listFormat.js";
 import { formatPluginDescription } from "./pluginDescribeFormat.js";
 import { formatPluginList } from "./pluginListFormat.js";
+import {
+  readLocalPluginConfiguration,
+  resolveLocalPluginConfigPath,
+  setPersistedPluginState,
+} from "./pluginConfig.js";
 import { resolvePluginWorkspaceRoot } from "./pluginWorkspaceRoot.js";
 import {
   DEFAULT_PLUGIN_PROFILE_NAME,
@@ -56,7 +62,7 @@ function topLevelHelp(): string {
     "  list        Show workflows and skill categories",
     "  skills      Run or inspect skills",
     "  workflows   Run or inspect workflows",
-    "  plugins     Inspect workspace plugins",
+    "  plugins     Inspect and configure workspace plugins",
     "",
     "Use:",
     "  security-workbench skills help",
@@ -89,6 +95,8 @@ function pluginsHelp(): string {
     "Usage:",
     "  security-workbench plugins list [plugin controls]",
     "  security-workbench plugins describe <plugin> [plugin controls]",
+    "  security-workbench plugins enable <plugin>",
+    "  security-workbench plugins disable <plugin>",
     "",
     "Plugin controls:",
     "  --profile <profile>",
@@ -140,10 +148,10 @@ function discoverySummary(
   ].join("\n");
 }
 
-function resolvePluginRecord(
-  records: readonly ResolvedWorkspacePluginRecord[],
+function resolvePluginRecord<T extends WorkspacePluginDiscoveryRecord>(
+  records: readonly T[],
   pluginName: string,
-): ResolvedWorkspacePluginRecord {
+): T {
   const directoryMatch = records.find((record) => record.directory_name === pluginName);
   if (directoryMatch !== undefined) {
     return directoryMatch;
@@ -156,13 +164,13 @@ function resolvePluginRecord(
   }
 
   if (manifestMatches.length === 1) {
-    return manifestMatches[0] as ResolvedWorkspacePluginRecord;
+    return manifestMatches[0] as T;
   }
 
   throw new ValidationError(`Unknown plugin: ${pluginName}`);
 }
 
-function pluginIdentity(record: ResolvedWorkspacePluginRecord): string {
+function pluginIdentity(record: WorkspacePluginDiscoveryRecord): string {
   return record.manifest?.name ?? record.directory_name;
 }
 
@@ -195,20 +203,35 @@ function assertRuntimeManifestAlignment(
   }
 }
 
-async function resolvePluginSelection(
-  options: CliPluginControlOptions,
-): Promise<readonly ResolvedWorkspacePluginRecord[]> {
+function assertStaticallyRegistrable(
+  pluginNames: readonly string[],
+  label: string,
+): void {
   const runtimeNames = new Set<string>(officialPluginRuntimes.map((plugin) => plugin.name));
-  for (const pluginName of options.enablePlugins) {
+  for (const pluginName of pluginNames) {
     if (!runtimeNames.has(pluginName)) {
       throw new ValidationError(
-        `Plugin is not available for static local registration: ${pluginName}`,
+        `${label} plugin is not available for static local registration: ${pluginName}`,
       );
     }
   }
+}
 
+async function discoverPlugins(): Promise<readonly WorkspacePluginDiscoveryRecord[]> {
   const workspaceRoot = await resolvePluginWorkspaceRoot();
-  const discoveredPlugins = await discoverWorkspacePlugins(workspaceRoot);
+  return await discoverWorkspacePlugins(workspaceRoot);
+}
+
+async function resolvePluginSelection(
+  options: CliPluginControlOptions,
+): Promise<readonly ResolvedWorkspacePluginRecord[]> {
+  assertStaticallyRegistrable(options.enablePlugins, "Invocation-enabled");
+
+  const discoveredPlugins = await discoverPlugins();
+  const configPath = resolveLocalPluginConfigPath();
+  const localConfig = await readLocalPluginConfiguration(configPath);
+  assertStaticallyRegistrable(localConfig.plugins.enabled, "Persistently enabled");
+
   const profile = resolvePluginProfile(
     discoveredPlugins,
     officialPluginProfiles,
@@ -216,9 +239,47 @@ async function resolvePluginSelection(
   );
 
   return resolveLocalPluginSelection(profile.plugins, {
+    configured_enable_plugins: localConfig.plugins.enabled,
+    configured_disable_plugins: localConfig.plugins.disabled,
     enable_plugins: options.enablePlugins,
     disable_plugins: options.disablePlugins,
   });
+}
+
+async function updatePersistedPluginState(
+  pluginName: string,
+  state: "enabled" | "disabled",
+): Promise<string> {
+  const discoveredPlugins = await discoverPlugins();
+  let record: WorkspacePluginDiscoveryRecord;
+  try {
+    record = resolvePluginRecord(discoveredPlugins, pluginName);
+  } catch (error) {
+    if (error instanceof ValidationError && error.message.startsWith("Unknown plugin:")) {
+      throw new ValidationError(
+        `Unknown plugin: ${pluginName}. Install and discover the plugin before changing its state.`,
+      );
+    }
+    throw error;
+  }
+
+  if (!record.valid || record.manifest === undefined) {
+    throw new ValidationError(
+      `Plugin cannot be ${state} because its manifest is invalid: ${pluginName}`,
+    );
+  }
+
+  const canonicalName = record.manifest.name;
+  if (state === "enabled") {
+    assertStaticallyRegistrable([canonicalName], "Persistently enabled");
+  }
+
+  const configPath = resolveLocalPluginConfigPath();
+  await setPersistedPluginState(configPath, canonicalName, state);
+  return [
+    `Plugin ${canonicalName} is persistently ${state}.`,
+    `Configuration: ${configPath}`,
+  ].join("\n");
 }
 
 function buildSkillRegistry(
@@ -325,6 +386,12 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
 
     if (command.kind === "workflows_help") {
       console.log(workflowsHelp());
+      return 0;
+    }
+
+    if (command.kind === "plugins_enable" || command.kind === "plugins_disable") {
+      const state = command.kind === "plugins_enable" ? "enabled" : "disabled";
+      console.log(await updatePersistedPluginState(command.pluginName, state));
       return 0;
     }
 

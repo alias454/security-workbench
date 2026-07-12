@@ -97,6 +97,26 @@ describe("parseCliArgs", () => {
     expect(parseCliArgs(["plugins", "help"])).toEqual({ kind: "plugins_help" });
   });
 
+  it("parses persistent plugin enable and disable commands", () => {
+    expect(parseCliArgs(["plugins", "enable", "plugin-scanner-normalize"])).toEqual({
+      kind: "plugins_enable",
+      pluginName: "plugin-scanner-normalize",
+    });
+    expect(parseCliArgs(["plugins", "disable", "plugin-scanner-normalize"])).toEqual({
+      kind: "plugins_disable",
+      pluginName: "plugin-scanner-normalize",
+    });
+  });
+
+  it("rejects malformed persistent plugin state commands", () => {
+    expect(() => parseCliArgs(["plugins", "enable"])).toThrow(
+      "Usage: plugins enable <plugin_name>",
+    );
+    expect(() => parseCliArgs(["plugins", "disable", "core-output", "extra"])).toThrow(
+      "Usage: plugins disable <plugin_name>",
+    );
+  });
+
   it("parses plugins list with default TSV format", () => {
     expect(parseCliArgs(["plugins", "list"])).toEqual({
       kind: "plugins_list",

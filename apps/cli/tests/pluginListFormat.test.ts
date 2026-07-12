@@ -47,9 +47,14 @@ function record(overrides: Partial<ResolvedWorkspacePluginRecord> = {}): Resolve
     valid: true,
     state: "enabled",
     enabled: true,
+    status_source: "profile:default",
     selection_reason: "profile",
+    configured_enabled: false,
+    configured_disabled: false,
+    configured_state: "profile",
     explicitly_enabled: false,
     explicitly_disabled: false,
+    invocation_override: "none",
     selection_notes: ["Plugin included by profile default."],
     profile_name: "default",
     profile_included: true,
@@ -62,7 +67,7 @@ function record(overrides: Partial<ResolvedWorkspacePluginRecord> = {}): Resolve
 describe("formatPluginList", () => {
   it("formats default TSV as plugin name and summary", () => {
     expect(formatPluginList([record()], { format: "tsv" })).toBe(
-      "plugin-example\tenabled\tExample local plugin.",
+      "plugin-example\tenabled\tprofile:default\tExample local plugin.",
     );
   });
 
@@ -71,7 +76,9 @@ describe("formatPluginList", () => {
 
     expect(output).toContain("Plugin");
     expect(output).toContain("Version");
-    expect(output).toContain("State");
+    expect(output).toContain("Status");
+    expect(output).toContain("Source");
+    expect(output).toContain("Configured");
     expect(output).toContain("Quality");
     expect(output).toContain("Profile");
     expect(output).toContain("Included");
@@ -97,9 +104,14 @@ describe("formatPluginList", () => {
         valid: true,
         state: "enabled",
         enabled: true,
+        status_source: "profile:default",
         selection_reason: "profile",
+        configured_enabled: false,
+        configured_disabled: false,
+        configured_state: "profile",
         explicitly_enabled: false,
         explicitly_disabled: false,
+        invocation_override: "none",
         selection_notes: ["Plugin included by profile default."],
         profile_name: "default",
         profile_included: true,
@@ -122,6 +134,7 @@ describe("formatPluginList", () => {
       valid: false,
       state: "missing_or_invalid_manifest",
       enabled: false,
+      status_source: "invalid",
       selection_reason: "invalid",
       selection_notes: ["Plugin manifest is missing."],
       errors: ["Plugin manifest is missing."],
@@ -129,7 +142,7 @@ describe("formatPluginList", () => {
     });
 
     expect(formatPluginList([invalid], { format: "tsv" })).toBe(
-      "broken-plugin\tmissing_or_invalid_manifest\tInvalid: Plugin manifest is missing.",
+      "broken-plugin\tmissing_or_invalid_manifest\tinvalid\tInvalid: Plugin manifest is missing.",
     );
 
     const table = formatPluginList([invalid], { format: "table" });
