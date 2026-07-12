@@ -6,6 +6,7 @@
   "description": "First-party local MAC address and OUI registry parsing, normalization, and lookup.",
   "entrypoint": "dist/index.js",
   "trust_tier": "official",
+  "quality_label": "beta",
   "capability_modes": [
     "local"
   ],

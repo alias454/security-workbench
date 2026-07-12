@@ -4,6 +4,12 @@ import { tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
 import { parseCliArgs, readBoundedUtf8File } from "../src/args.js";
 
+const defaultPluginControls = {
+  profile: "default",
+  enablePlugins: [],
+  disablePlugins: [],
+} as const;
+
 describe("parseCliArgs", () => {
   it("parses no args as top-level help", () => {
     expect(parseCliArgs([])).toEqual({ kind: "help" });
@@ -20,21 +26,42 @@ describe("parseCliArgs", () => {
   it("parses list skills as the default skills list", () => {
     expect(parseCliArgs(["list", "skills"])).toEqual({
       kind: "skills_list",
-      options: { format: "tsv", category: undefined },
+      options: { format: "tsv", category: undefined, ...defaultPluginControls },
     });
   });
 
   it("parses list workflows as the default workflows list", () => {
     expect(parseCliArgs(["list", "workflows"])).toEqual({
       kind: "workflows_list",
-      options: { format: "tsv" },
+      options: { format: "tsv", ...defaultPluginControls },
     });
   });
 
   it("parses list plugins as the default plugins list", () => {
     expect(parseCliArgs(["list", "plugins"])).toEqual({
       kind: "plugins_list",
-      options: { format: "tsv" },
+      options: { format: "tsv", ...defaultPluginControls },
+    });
+  });
+
+  it("forwards plugin controls through list aliases", () => {
+    expect(
+      parseCliArgs([
+        "list",
+        "plugins",
+        "--profile",
+        "minimal",
+        "--enable-plugin",
+        "core-reviewers",
+      ])
+    ).toEqual({
+      kind: "plugins_list",
+      options: {
+        format: "tsv",
+        profile: "minimal",
+        enablePlugins: ["core-reviewers"],
+        disablePlugins: [],
+      },
     });
   });
 
@@ -73,22 +100,42 @@ describe("parseCliArgs", () => {
   it("parses plugins list with default TSV format", () => {
     expect(parseCliArgs(["plugins", "list"])).toEqual({
       kind: "plugins_list",
-      options: { format: "tsv" },
+      options: { format: "tsv", ...defaultPluginControls },
     });
   });
 
   it("parses plugins list with table format", () => {
     expect(parseCliArgs(["plugins", "list", "--format", "table"])).toEqual({
       kind: "plugins_list",
-      options: { format: "table" },
+      options: { format: "table", ...defaultPluginControls },
     });
   });
 
   it("parses plugins list with JSON format", () => {
     expect(parseCliArgs(["plugins", "list", "--format", "json"])).toEqual({
       kind: "plugins_list",
-      options: { format: "json" },
+      options: { format: "json", ...defaultPluginControls },
     });
+  });
+
+  it("parses plugins list with a local profile", () => {
+    expect(parseCliArgs(["plugins", "list", "--profile", "minimal"])).toEqual({
+      kind: "plugins_list",
+      options: { ...defaultPluginControls, format: "tsv", profile: "minimal" },
+    });
+  });
+
+  it("rejects duplicate --profile flags on plugins list", () => {
+    expect(() =>
+      parseCliArgs([
+        "plugins",
+        "list",
+        "--profile",
+        "default",
+        "--profile",
+        "minimal",
+      ])
+    ).toThrow("Duplicate --profile flag");
   });
 
   it("rejects duplicate --format flags on plugins list", () => {
@@ -113,35 +160,35 @@ describe("parseCliArgs", () => {
   it("parses skills list with default TSV format", () => {
     expect(parseCliArgs(["skills", "list"])).toEqual({
       kind: "skills_list",
-      options: { format: "tsv", category: undefined },
+      options: { format: "tsv", category: undefined, ...defaultPluginControls },
     });
   });
 
   it("parses skills list with table format", () => {
     expect(parseCliArgs(["skills", "list", "--format", "table"])).toEqual({
       kind: "skills_list",
-      options: { format: "table", category: undefined },
+      options: { format: "table", category: undefined, ...defaultPluginControls },
     });
   });
 
   it("parses skills list with JSON format", () => {
     expect(parseCliArgs(["skills", "list", "--format", "json"])).toEqual({
       kind: "skills_list",
-      options: { format: "json", category: undefined },
+      options: { format: "json", category: undefined, ...defaultPluginControls },
     });
   });
 
   it("parses skills list with TSV format", () => {
     expect(parseCliArgs(["skills", "list", "--format", "tsv"])).toEqual({
       kind: "skills_list",
-      options: { format: "tsv", category: undefined },
+      options: { format: "tsv", category: undefined, ...defaultPluginControls },
     });
   });
 
   it("parses skills list with category filter", () => {
     expect(parseCliArgs(["skills", "list", "--category", "parser"])).toEqual({
       kind: "skills_list",
-      options: { format: "tsv", category: "parser" },
+      options: { format: "tsv", category: "parser", ...defaultPluginControls },
     });
   });
 
@@ -157,8 +204,63 @@ describe("parseCliArgs", () => {
       ])
     ).toEqual({
       kind: "skills_list",
-      options: { format: "table", category: "transform" },
+      options: { format: "table", category: "transform", ...defaultPluginControls },
     });
+  });
+
+  it("parses plugin controls on skills list", () => {
+    expect(
+      parseCliArgs([
+        "skills",
+        "list",
+        "--profile",
+        "minimal",
+        "--enable-plugin",
+        "core-reviewers",
+        "--disable-plugin",
+        "core-output",
+      ])
+    ).toEqual({
+      kind: "skills_list",
+      options: {
+        format: "tsv",
+        category: undefined,
+        profile: "minimal",
+        enablePlugins: ["core-reviewers"],
+        disablePlugins: ["core-output"],
+      },
+    });
+  });
+
+  it("allows explicit disable to target the same plugin as explicit enable", () => {
+    expect(
+      parseCliArgs([
+        "plugins",
+        "list",
+        "--enable-plugin",
+        "core-output",
+        "--disable-plugin",
+        "core-output",
+      ])
+    ).toMatchObject({
+      options: {
+        enablePlugins: ["core-output"],
+        disablePlugins: ["core-output"],
+      },
+    });
+  });
+
+  it("rejects duplicate plugin override values", () => {
+    expect(() =>
+      parseCliArgs([
+        "plugins",
+        "list",
+        "--enable-plugin",
+        "core-output",
+        "--enable-plugin",
+        "core-output",
+      ])
+    ).toThrow("Duplicate --enable-plugin value: core-output");
   });
 
   it("rejects unsupported list formats", () => {
@@ -212,7 +314,7 @@ describe("parseCliArgs", () => {
       kind: "skills_run",
       skillName: "base64_decode",
       input_source: { kind: "inline", value: "SGVsbG8=" },
-      options: { format: "json" },
+      options: { format: "json", ...defaultPluginControls },
     });
   });
 
@@ -223,7 +325,18 @@ describe("parseCliArgs", () => {
       kind: "skills_run",
       skillName: "json_format",
       input_source: { kind: "file", path: "input.json" },
-      options: { format: "json" },
+      options: { format: "json", ...defaultPluginControls },
+    });
+  });
+
+  it("does not reinterpret an input value that matches a plugin control flag", () => {
+    expect(
+      parseCliArgs(["skills", "run", "string_normalize", "--input", "--profile"])
+    ).toEqual({
+      kind: "skills_run",
+      skillName: "string_normalize",
+      input_source: { kind: "inline", value: "--profile" },
+      options: { format: "json", ...defaultPluginControls },
     });
   });
 
@@ -242,7 +355,7 @@ describe("parseCliArgs", () => {
       kind: "skills_run",
       skillName: "base64_encode",
       input_source: { kind: "inline", value: "Hello" },
-      options: { format: "json" },
+      options: { format: "json", ...defaultPluginControls },
     });
   });
 
@@ -261,7 +374,7 @@ describe("parseCliArgs", () => {
       kind: "skills_run",
       skillName: "base64_encode",
       input_source: { kind: "inline", value: "Hello" },
-      options: { format: "pretty" },
+      options: { format: "pretty", ...defaultPluginControls },
     });
   });
 
@@ -281,7 +394,7 @@ describe("parseCliArgs", () => {
       kind: "skills_run",
       skillName: "extract_iocs",
       input_source: { kind: "inline", value: "https://evil.example.com" },
-      options: { format: "pretty", unsafe: true },
+      options: { format: "pretty", unsafe: true, ...defaultPluginControls },
     });
   });
 
@@ -360,7 +473,7 @@ describe("parseCliArgs", () => {
 
   it("rejects missing input source", () => {
     expect(() => parseCliArgs(["skills", "run", "json_format"])).toThrow(
-      "Usage: skills run <skill_name> (--input <value> | --input-file <path>) [--format json|pretty] [--unsafe]"
+      "Usage: skills run <skill_name> (--input <value> | --input-file <path>) [--profile <profile>] [--enable-plugin <plugin>] [--disable-plugin <plugin>] [--format json|pretty] [--unsafe]"
     );
   });
 
@@ -400,23 +513,22 @@ describe("parseCliArgs", () => {
   it("parses workflows list with default TSV format", () => {
     expect(parseCliArgs(["workflows", "list"])).toEqual({
       kind: "workflows_list",
-      options: { format: "tsv" },
+      options: { format: "tsv", ...defaultPluginControls },
     });
   });
 
   it("parses workflows list with table format", () => {
     expect(parseCliArgs(["workflows", "list", "--format", "table"])).toEqual({
       kind: "workflows_list",
-      options: { format: "table" },
+      options: { format: "table", ...defaultPluginControls },
     });
   });
-
 
   it("parses workflows describe with default table format", () => {
     expect(parseCliArgs(["workflows", "describe", "jwt_review"])).toEqual({
       kind: "workflows_describe",
       workflowName: "jwt_review",
-      options: { format: "table" },
+      options: { format: "table", ...defaultPluginControls },
     });
   });
 
@@ -424,7 +536,7 @@ describe("parseCliArgs", () => {
     expect(parseCliArgs(["workflows", "describe", "jwt_review", "--format", "json"])).toEqual({
       kind: "workflows_describe",
       workflowName: "jwt_review",
-      options: { format: "json" },
+      options: { format: "json", ...defaultPluginControls },
     });
   });
 
@@ -441,7 +553,33 @@ describe("parseCliArgs", () => {
       kind: "workflows_run",
       workflowName: "browser_extension_review",
       input_source: { kind: "file", path: "manifest.json" },
-      options: { format: "json" },
+      options: { format: "json", ...defaultPluginControls },
+    });
+  });
+
+  it("parses plugin controls on workflow runs", () => {
+    expect(
+      parseCliArgs([
+        "workflows",
+        "run",
+        "jwt_review",
+        "--input",
+        "token",
+        "--profile",
+        "minimal",
+        "--enable-plugin",
+        "core-reviewers",
+      ])
+    ).toEqual({
+      kind: "workflows_run",
+      workflowName: "jwt_review",
+      input_source: { kind: "inline", value: "token" },
+      options: {
+        format: "json",
+        profile: "minimal",
+        enablePlugins: ["core-reviewers"],
+        disablePlugins: [],
+      },
     });
   });
 
@@ -461,7 +599,7 @@ describe("parseCliArgs", () => {
       kind: "workflows_run",
       workflowName: "browser_extension_review",
       input_source: { kind: "inline", value: "{}" },
-      options: { format: "pretty", unsafe: true },
+      options: { format: "pretty", unsafe: true, ...defaultPluginControls },
     });
   });
 
@@ -475,13 +613,13 @@ describe("parseCliArgs", () => {
     expect(() =>
       parseCliArgs(["workflows", "run", "browser_extension_review"])
     ).toThrow(
-      "Usage: workflows run <workflow_name> (--input <value> | --input-file <path>) [--format json|pretty] [--unsafe]"
+      "Usage: workflows run <workflow_name> (--input <value> | --input-file <path>) [--profile <profile>] [--enable-plugin <plugin>] [--disable-plugin <plugin>] [--format json|pretty] [--unsafe]"
     );
   });
 
   it("rejects missing workflows describe name", () => {
     expect(() => parseCliArgs(["workflows", "describe"])).toThrow(
-      "Usage: workflows describe <workflow_name> [--format table|json|tsv]"
+      "Usage: workflows describe <workflow_name> [--profile <profile>] [--enable-plugin <plugin>] [--disable-plugin <plugin>] [--format table|json|tsv]"
     );
   });
 

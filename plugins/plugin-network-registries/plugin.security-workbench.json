@@ -6,6 +6,7 @@
   "description": "First-party local network registry parsing, normalization, lookup, and review signals.",
   "entrypoint": "dist/index.js",
   "trust_tier": "official",
+  "quality_label": "beta",
   "capability_modes": [
     "local"
   ],

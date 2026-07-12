@@ -38,3 +38,5 @@ export type {
   WorkspacePluginDiscoveryOptions,
   WorkspacePluginDiscoveryRecord,
 } from "./workspacePluginDiscovery.js";
+
+export * from "./pluginProfiles.js";

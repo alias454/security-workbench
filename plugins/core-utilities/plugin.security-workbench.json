@@ -6,6 +6,7 @@
   "description": "Core deterministic text, encoding, indicator, parsing, and normalization utilities.",
   "entrypoint": "dist/index.js",
   "trust_tier": "official",
+  "quality_label": "beta",
   "capability_modes": [
     "local"
   ],

@@ -204,11 +204,11 @@ domain plugins should not depend on sibling domain plugins
 helpers needed by multiple domain plugins should be promoted, documented as shared primitives, and tested at the core layer
 ```
 
-Plugin installation is a trust decision. Manifest metadata is not a sandbox. Validation checks and future quality labels are signals, not proof that plugin code is safe.
+Plugin installation is a trust decision. Manifest metadata is not a sandbox. Validation checks and quality labels are signals, not proof that plugin code is safe. Quality labels describe maturity only and remain distinct from trust tier, validity, enablement, and policy state.
 
 ## Plugin manifest schema direction
 
-The shared plugin manifest schema contract lives in `packages/schemas`. It defines the stable shape for future first-party and external plugin manifests, including identity, package name, version, entrypoint declaration, trust tier, capability modes, permissions, exposure declaration, skills, optional workflows, docs, owned paths, and dependencies.
+The shared plugin manifest schema contract lives in `packages/schemas`. It defines the stable shape for future first-party and external plugin manifests, including identity, package name, version, entrypoint declaration, trust tier, quality label, capability modes, permissions, exposure declaration, skills, optional workflows, docs, owned paths, and dependencies.
 
 The schema is not a loader. It does not discover packages, import code, enforce policy, or enable third-party execution. Workspace discovery is a separate runtime operation that consumes this contract.
 
@@ -225,35 +225,45 @@ Official first-party workspace plugin manifests use this schema and are validate
 
 `discoverWorkspacePlugins` in `packages/core` now discovers direct child plugin directories under `plugins/`, reads each manifest with explicit plugin-count and byte limits, requires valid UTF-8 and JSON, applies the existing schema and entrypoint-declaration checks, verifies that the declared runtime entrypoint exists inside the plugin directory, and reports duplicate plugin names, package names, and skill names. Discovery returns structured records and diagnostics in deterministic directory order.
 
-Workspace discovery does not import or execute plugin code, install packages, change runtime registration, apply profiles, or enable third-party plugins. `plugins list` and `plugins describe` are read-only views over discovery records. The CLI resolves the catalog by searching upward from the installed CLI module location first, then the invocation directory as a fallback, for a recognized Security Workbench package root with a non-symlinked `plugins/` directory. This supports source workspaces and packaged CLI distributions that bundle first-party manifests without coupling discovery to one compiled path. Human-readable renderers bound and sanitize manifest-authored text; JSON describe output preserves the complete bounded manifest record. Official plugin execution remains statically wired by the CLI until the later enable/disable task changes registration behavior.
+Workspace discovery does not import or execute plugin code, install packages, or enable third-party plugins. `plugins list` and `plugins describe` render discovery plus effective local registration state. The CLI resolves the catalog by searching upward from the installed CLI module location first, then the invocation directory as a fallback, for a recognized Security Workbench package root with a non-symlinked `plugins/` directory. This supports source workspaces and packaged CLI distributions that bundle first-party manifests without coupling discovery to one compiled path. Human-readable renderers bound and sanitize manifest-authored text; JSON describe output preserves the complete bounded manifest record. Official plugin code remains statically imported. Validated profile and override state filters which statically wired skills enter the registry; no discovered entrypoint is dynamically imported. Official manifests currently use the `beta` quality label, which is visible in plugin list and describe output.
 
 When a plugin skill is added, removed, renamed, or materially changes output shape, update the plugin source export, `skills` array, official manifest, plugin docs, central inventory, relevant fixtures, and tests together. Use `docs/plugins/MAINTENANCE.md` as the canonical maintenance checklist.
 
-## Plugin enable/disable direction
 
-Plugin enablement is runtime registration and exposure control. It is not trust, sandboxing, installation, or permission granting.
+Local profile definitions are bounded, validated against the discovered workspace plugin set, and reject duplicate names, duplicate membership entries, stale plugin references, and unknown selected profiles. Current built-in profiles are:
+
+```text
+default -> every official first-party workspace plugin
+minimal -> core-utilities, core-parsers, and core-output
+```
+
+Profiles are curated registration intent, not trust or permission grants. The selected profile now supplies the default effective registration set for plugin, skill, and workflow commands.
+
+## Plugin enable/disable behavior
+
+Plugin enablement is runtime registration control. It is not trust, sandboxing, installation, persistence, or permission granting.
 
 Current behavior:
 
 ```text
-official workspace plugins are wired directly by the CLI
-all wired official plugin skills are registered
-no dynamic plugin loader exists
-no persisted plugin enable/disable config exists
+default profile -> every valid official first-party workspace plugin
+minimal profile -> core-utilities, core-parsers, and core-output
+selected profile -> initial registration set
+--enable-plugin -> enables a valid statically wired official plugin
+--disable-plugin -> disables a plugin and wins over explicit enable
+invalid or missing manifest -> plugin remains unavailable
 ```
 
-Future behavior should follow these rules:
+The controls apply to one CLI invocation. No persisted plugin enable/disable configuration exists. The CLI keeps static first-party imports, verifies that each enabled manifest's declared skills match the imported runtime skills, registers only enabled plugin skills, and registers only workflows whose required skills are available.
 
 ```text
-disabled plugin -> do not register its skills or workflows
-invalid manifest -> fail closed and do not register affected capabilities
-enablement -> allow registration subject to policy and validation
-disablement -> remove capability from registry/discovery, not from disk
-enablement does not grant network, filesystem, persistence, external binary, or exposure permissions
-disablement is not a substitute for runtime policy enforcement
+disabled plugin -> do not register its skills
+dependent workflow -> omit from executable workflow registry
+enablement -> does not grant network, filesystem, persistence, external binary, or exposure permissions
+disablement -> removes capability from registration, not from disk
 ```
 
-Future plugin list/discovery output should make plugin state visible:
+Effective state is visible through plugin list and describe output:
 
 ```text
 enabled
@@ -263,7 +273,7 @@ blocked_by_policy
 missing_or_invalid_manifest
 ```
 
-External or third-party plugins should default disabled until explicitly enabled after source, manifest, permission, and trust metadata review.
+`blocked_by_policy` is reserved for later policy-state integration. External or third-party plugins remain unsupported and should eventually default disabled until explicitly approved after source, manifest, permission, and trust review.
 
 ## Pipeline direction
 

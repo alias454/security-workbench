@@ -2,6 +2,7 @@ import { open, type FileHandle } from "node:fs/promises";
 import { TextDecoder } from "node:util";
 import { UsageError } from "@security-workbench/core";
 import { skillCategoryValues, type SkillCategory } from "@security-workbench/schemas";
+import { DEFAULT_PLUGIN_PROFILE_NAME } from "./pluginProfiles.js";
 
 export const CLI_LIST_FORMATS = ["tsv", "table", "json"] as const;
 export type CliListFormat = (typeof CLI_LIST_FORMATS)[number];
@@ -12,38 +13,44 @@ export type CliRunFormat = (typeof CLI_RUN_FORMATS)[number];
 export const CLI_LIST_CATEGORIES = skillCategoryValues;
 export type CliListCategory = SkillCategory;
 
-export interface CliSkillsListOptions {
+export interface CliPluginControlOptions {
+  profile: string;
+  enablePlugins: readonly string[];
+  disablePlugins: readonly string[];
+}
+
+export interface CliSkillsListOptions extends CliPluginControlOptions {
   format: CliListFormat;
   category?: CliListCategory;
 }
 
-export interface CliSkillsDescribeOptions {
+export interface CliSkillsDescribeOptions extends CliPluginControlOptions {
   format: CliListFormat;
 }
 
-export interface CliSkillsRunOptions {
+export interface CliSkillsRunOptions extends CliPluginControlOptions {
   format: CliRunFormat;
   unsafe?: boolean;
 }
 
-export interface CliWorkflowsListOptions {
+export interface CliWorkflowsListOptions extends CliPluginControlOptions {
   format: CliListFormat;
 }
 
-export interface CliWorkflowsDescribeOptions {
+export interface CliWorkflowsDescribeOptions extends CliPluginControlOptions {
   format: CliListFormat;
 }
 
-export interface CliWorkflowsRunOptions {
+export interface CliWorkflowsRunOptions extends CliPluginControlOptions {
   format: CliRunFormat;
   unsafe?: boolean;
 }
 
-export interface CliPluginsListOptions {
+export interface CliPluginsListOptions extends CliPluginControlOptions {
   format: CliListFormat;
 }
 
-export interface CliPluginsDescribeOptions {
+export interface CliPluginsDescribeOptions extends CliPluginControlOptions {
   format: CliListFormat;
 }
 
@@ -77,21 +84,21 @@ export type CliCommand =
     };
 
 const SKILLS_RUN_USAGE =
-  "Usage: skills run <skill_name> (--input <value> | --input-file <path>) [--format json|pretty] [--unsafe]";
+  "Usage: skills run <skill_name> (--input <value> | --input-file <path>) [--profile <profile>] [--enable-plugin <plugin>] [--disable-plugin <plugin>] [--format json|pretty] [--unsafe]";
 const SKILLS_LIST_USAGE =
-  "Usage: skills list [--category <category>] [--format table|json|tsv]";
+  "Usage: skills list [--category <category>] [--profile <profile>] [--enable-plugin <plugin>] [--disable-plugin <plugin>] [--format table|json|tsv]";
 const SKILLS_DESCRIBE_USAGE =
-  "Usage: skills describe <skill_name> [--format table|json|tsv]";
+  "Usage: skills describe <skill_name> [--profile <profile>] [--enable-plugin <plugin>] [--disable-plugin <plugin>] [--format table|json|tsv]";
 const PLUGINS_LIST_USAGE =
-  "Usage: plugins list [--format table|json|tsv]";
+  "Usage: plugins list [--profile <profile>] [--enable-plugin <plugin>] [--disable-plugin <plugin>] [--format table|json|tsv]";
 const PLUGINS_DESCRIBE_USAGE =
-  "Usage: plugins describe <plugin_name> [--format table|json|tsv]";
+  "Usage: plugins describe <plugin_name> [--profile <profile>] [--enable-plugin <plugin>] [--disable-plugin <plugin>] [--format table|json|tsv]";
 const WORKFLOWS_LIST_USAGE =
-  "Usage: workflows list [--format table|json|tsv]";
+  "Usage: workflows list [--profile <profile>] [--enable-plugin <plugin>] [--disable-plugin <plugin>] [--format table|json|tsv]";
 const WORKFLOWS_DESCRIBE_USAGE =
-  "Usage: workflows describe <workflow_name> [--format table|json|tsv]";
+  "Usage: workflows describe <workflow_name> [--profile <profile>] [--enable-plugin <plugin>] [--disable-plugin <plugin>] [--format table|json|tsv]";
 const WORKFLOWS_RUN_USAGE =
-  "Usage: workflows run <workflow_name> (--input <value> | --input-file <path>) [--format json|pretty] [--unsafe]";
+  "Usage: workflows run <workflow_name> (--input <value> | --input-file <path>) [--profile <profile>] [--enable-plugin <plugin>] [--disable-plugin <plugin>] [--format json|pretty] [--unsafe]";
 
 function requireFlagValue(argv: string[], index: number, flag: string): string {
   const value = argv[index + 1];
@@ -101,6 +108,81 @@ function requireFlagValue(argv: string[], index: number, flag: string): string {
   }
 
   return value;
+}
+
+const PLUGIN_CONTROL_VALUE_FLAGS = new Set([
+  "--input",
+  "--input-file",
+  "--format",
+  "--category",
+]);
+
+interface ExtractedPluginControls {
+  readonly argv: string[];
+  readonly controls: CliPluginControlOptions;
+}
+
+function requirePluginControlValue(
+  argv: string[],
+  index: number,
+  flag: string,
+): string {
+  const value = requireFlagValue(argv, index, flag);
+  if (value.trim() === "" || value.startsWith("--")) {
+    throw new UsageError(`${flag} requires a non-empty plugin or profile name`);
+  }
+  return value;
+}
+
+function extractPluginControls(
+  argv: string[],
+  startIndex: number,
+): ExtractedPluginControls {
+  const filtered = argv.slice(0, startIndex);
+  let profile = DEFAULT_PLUGIN_PROFILE_NAME;
+  let seenProfile = false;
+  const enablePlugins: string[] = [];
+  const disablePlugins: string[] = [];
+  const enabledSet = new Set<string>();
+  const disabledSet = new Set<string>();
+
+  for (let index = startIndex; index < argv.length; index += 1) {
+    const token = argv[index];
+
+    if (token === "--profile") {
+      if (seenProfile) {
+        throw new UsageError("Duplicate --profile flag");
+      }
+      profile = requirePluginControlValue(argv, index, token);
+      seenProfile = true;
+      index += 1;
+      continue;
+    }
+
+    if (token === "--enable-plugin" || token === "--disable-plugin") {
+      const value = requirePluginControlValue(argv, index, token);
+      const values = token === "--enable-plugin" ? enablePlugins : disablePlugins;
+      const seen = token === "--enable-plugin" ? enabledSet : disabledSet;
+      if (seen.has(value)) {
+        throw new UsageError(`Duplicate ${token} value: ${value}`);
+      }
+      seen.add(value);
+      values.push(value);
+      index += 1;
+      continue;
+    }
+
+    filtered.push(token);
+    if (PLUGIN_CONTROL_VALUE_FLAGS.has(token) && index + 1 < argv.length) {
+      filtered.push(argv[index + 1] as string);
+      index += 1;
+    }
+  }
+
+  return {
+    argv: filtered,
+    controls: { profile, enablePlugins, disablePlugins },
+  };
 }
 
 function parseListFormat(value: string): CliListFormat {
@@ -134,6 +216,8 @@ function parseListCategory(value: string): CliListCategory {
 }
 
 function parseSkillsListArgs(argv: string[]): CliCommand {
+  const extracted = extractPluginControls(argv, 2);
+  argv = extracted.argv;
   let format: CliListFormat = "tsv";
   let category: CliListCategory | undefined;
   let seenFormat = false;
@@ -171,10 +255,15 @@ function parseSkillsListArgs(argv: string[]): CliCommand {
     throw new UsageError(`${SKILLS_LIST_USAGE}. Unexpected argument: ${token}`);
   }
 
-  return { kind: "skills_list", options: { format, category } };
+  return {
+    kind: "skills_list",
+    options: { format, category, ...extracted.controls },
+  };
 }
 
 function parseSkillsDescribeArgs(argv: string[]): CliCommand {
+  const extracted = extractPluginControls(argv, 3);
+  argv = extracted.argv;
   const skillName = argv[2];
 
   if (!skillName || skillName.startsWith("--")) {
@@ -205,10 +294,16 @@ function parseSkillsDescribeArgs(argv: string[]): CliCommand {
     throw new UsageError(`${SKILLS_DESCRIBE_USAGE}. Unexpected argument: ${token}`);
   }
 
-  return { kind: "skills_describe", skillName, options: { format } };
+  return {
+    kind: "skills_describe",
+    skillName,
+    options: { format, ...extracted.controls },
+  };
 }
 
 function parseSkillsRunArgs(argv: string[]): CliCommand {
+  const extracted = extractPluginControls(argv, 3);
+  argv = extracted.argv;
   const skillName = argv[2];
 
   if (!skillName) {
@@ -290,11 +385,15 @@ function parseSkillsRunArgs(argv: string[]): CliCommand {
       inputFile !== undefined
         ? { kind: "file", path: inputFile }
         : { kind: "inline", value: inlineInput as string },
-    options: seenUnsafe ? { format, unsafe: true } : { format },
+    options: seenUnsafe
+      ? { format, unsafe: true, ...extracted.controls }
+      : { format, ...extracted.controls },
   };
 }
 
 function parsePluginsListArgs(argv: string[]): CliCommand {
+  const extracted = extractPluginControls(argv, 2);
+  argv = extracted.argv;
   let format: CliListFormat = "tsv";
   let seenFormat = false;
 
@@ -319,10 +418,15 @@ function parsePluginsListArgs(argv: string[]): CliCommand {
     throw new UsageError(`${PLUGINS_LIST_USAGE}. Unexpected argument: ${token}`);
   }
 
-  return { kind: "plugins_list", options: { format } };
+  return {
+    kind: "plugins_list",
+    options: { format, ...extracted.controls },
+  };
 }
 
 function parsePluginsDescribeArgs(argv: string[]): CliCommand {
+  const extracted = extractPluginControls(argv, 3);
+  argv = extracted.argv;
   const pluginName = argv[2];
 
   if (!pluginName || pluginName.startsWith("--")) {
@@ -353,10 +457,16 @@ function parsePluginsDescribeArgs(argv: string[]): CliCommand {
     throw new UsageError(`${PLUGINS_DESCRIBE_USAGE}. Unexpected argument: ${token}`);
   }
 
-  return { kind: "plugins_describe", pluginName, options: { format } };
+  return {
+    kind: "plugins_describe",
+    pluginName,
+    options: { format, ...extracted.controls },
+  };
 }
 
 function parseWorkflowsListArgs(argv: string[]): CliCommand {
+  const extracted = extractPluginControls(argv, 2);
+  argv = extracted.argv;
   let format: CliListFormat = "tsv";
   let seenFormat = false;
 
@@ -381,11 +491,16 @@ function parseWorkflowsListArgs(argv: string[]): CliCommand {
     throw new UsageError(`${WORKFLOWS_LIST_USAGE}. Unexpected argument: ${token}`);
   }
 
-  return { kind: "workflows_list", options: { format } };
+  return {
+    kind: "workflows_list",
+    options: { format, ...extracted.controls },
+  };
 }
 
 
 function parseWorkflowsDescribeArgs(argv: string[]): CliCommand {
+  const extracted = extractPluginControls(argv, 3);
+  argv = extracted.argv;
   const workflowName = argv[2];
 
   if (!workflowName || workflowName.startsWith("--")) {
@@ -416,10 +531,16 @@ function parseWorkflowsDescribeArgs(argv: string[]): CliCommand {
     throw new UsageError(`${WORKFLOWS_DESCRIBE_USAGE}. Unexpected argument: ${token}`);
   }
 
-  return { kind: "workflows_describe", workflowName, options: { format } };
+  return {
+    kind: "workflows_describe",
+    workflowName,
+    options: { format, ...extracted.controls },
+  };
 }
 
 function parseWorkflowsRunArgs(argv: string[]): CliCommand {
+  const extracted = extractPluginControls(argv, 3);
+  argv = extracted.argv;
   const workflowName = argv[2];
 
   if (!workflowName) {
@@ -501,20 +622,10 @@ function parseWorkflowsRunArgs(argv: string[]): CliCommand {
       inputFile !== undefined
         ? { kind: "file", path: inputFile }
         : { kind: "inline", value: inlineInput as string },
-    options: seenUnsafe ? { format, unsafe: true } : { format },
+    options: seenUnsafe
+      ? { format, unsafe: true, ...extracted.controls }
+      : { format, ...extracted.controls },
   };
-}
-
-function defaultSkillsListCommand(): CliCommand {
-  return { kind: "skills_list", options: { format: "tsv", category: undefined } };
-}
-
-function defaultPluginsListCommand(): CliCommand {
-  return { kind: "plugins_list", options: { format: "tsv" } };
-}
-
-function defaultWorkflowsListCommand(): CliCommand {
-  return { kind: "workflows_list", options: { format: "tsv" } };
 }
 
 function parseTopLevelListArgs(argv: string[]): CliCommand {
@@ -524,28 +635,18 @@ function parseTopLevelListArgs(argv: string[]): CliCommand {
     return { kind: "list" };
   }
 
-  if (target === "skills") {
-    if (argv.length > 2) {
-      throw new UsageError("Usage: list skills");
-    }
+  const forwarded = argv.slice(2);
 
-    return defaultSkillsListCommand();
+  if (target === "skills") {
+    return parseSkillsListArgs(["skills", "list", ...forwarded]);
   }
 
   if (target === "plugins") {
-    if (argv.length > 2) {
-      throw new UsageError("Usage: list plugins");
-    }
-
-    return defaultPluginsListCommand();
+    return parsePluginsListArgs(["plugins", "list", ...forwarded]);
   }
 
   if (target === "workflows") {
-    if (argv.length > 2) {
-      throw new UsageError("Usage: list workflows");
-    }
-
-    return defaultWorkflowsListCommand();
+    return parseWorkflowsListArgs(["workflows", "list", ...forwarded]);
   }
 
   throw new UsageError(`Unknown list target: ${target}`);

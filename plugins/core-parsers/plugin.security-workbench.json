@@ -6,6 +6,7 @@
   "description": "Core generic artifact parsers and scanner-result normalization transforms.",
   "entrypoint": "dist/index.js",
   "trust_tier": "official",
+  "quality_label": "beta",
   "capability_modes": [
     "local"
   ],

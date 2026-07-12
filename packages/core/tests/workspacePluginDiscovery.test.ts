@@ -22,6 +22,7 @@ function manifestFor(
     description: `Test plugin ${name}.`,
     entrypoint: "dist/index.js",
     trust_tier: "official",
+    quality_label: "beta",
     capability_modes: ["local"],
     permissions: {
       network: "none",

@@ -119,30 +119,37 @@ permissions: {
 
 First-party workspace discovery is metadata-only. The runtime scans only direct child directories under the workspace `plugins/` directory and applies bounded manifest reads, strict UTF-8/JSON parsing, existing manifest validation, runtime entrypoint containment/existence checks, and duplicate identity/skill diagnostics.
 
-Discovery does not import entrypoints or execute plugin code. Symbolic-link workspace plugin roots, plugin directories, and manifest files fail closed, and an entrypoint that resolves outside its plugin directory is rejected. `plugins list` and `plugins describe` render this catalog without changing registration. Manifest descriptions and other discovery fields are untrusted presentation data: human-readable output is bounded, sanitized, redacted, and defanged, while JSON describe output preserves the complete manifest record within the discovery byte limit.
+Quality labels describe plugin maturity only. They do not establish trust, validity, enablement, policy compliance, or sandboxing.
 
-## Plugin enable/disable direction
+Local profiles are bounded curated plugin-name sets. Profile selection does not grant permissions, establish trust, or execute plugin code. Unknown profiles and stale plugin references fail closed.
+
+Discovery does not import entrypoints or execute plugin code. Symbolic-link workspace plugin roots, plugin directories, and manifest files fail closed, and an entrypoint that resolves outside its plugin directory is rejected. `plugins list` and `plugins describe` render the catalog and effective per-invocation registration state. Manifest descriptions and other discovery fields are untrusted presentation data: human-readable output is bounded, sanitized, redacted, and defanged, while JSON describe output preserves the complete manifest record within the discovery byte limit.
+
+## Plugin enable/disable behavior
 
 Plugin enablement is registration control, not a permission grant or sandbox boundary.
 
-Future plugin state rules:
+Current state rules:
 
 ```text
-enabled -> validated skills and workflows may register subject to runtime policy
-disabled -> skills and workflows are not registered
+enabled -> validated statically wired skills may register subject to runtime policy
+disabled -> plugin skills are not registered
 invalid -> fail closed and do not register affected capabilities
-blocked_by_policy -> capability remains unavailable even if installed or present on disk
+missing_or_invalid_manifest -> fail closed and do not register affected capabilities
+blocked_by_policy -> reserved for later policy-state integration
 ```
+
+The built-in `default` and `minimal` profiles establish the initial registration set. Explicit local enable overrides profile exclusion, explicit disable wins over explicit enable, and invalid plugins cannot be force-enabled. Controls are per invocation and are not persisted. The CLI does not dynamically import discovered entrypoints; it filters the existing statically imported first-party runtimes and verifies manifest/runtime skill alignment before registration. Workflows with unavailable required skills are omitted from the executable registry.
 
 Security implications:
 
 ```text
 enabled plugins still require policy enforcement
 disabled plugins are not a substitute for permission checks
-third-party plugins should default disabled until explicitly enabled
+enablement does not grant network, filesystem, persistence, binary, or exposure permissions
+third-party plugins remain unsupported and should eventually default disabled
 manifest metadata helps review but does not sandbox code
 non-CLI exposure still requires explicit exposure metadata and allowlisting
-manifest maintenance must stay aligned with registered runtime skills
 ```
 
 ## Privacy and external disclosure

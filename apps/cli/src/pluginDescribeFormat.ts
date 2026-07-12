@@ -1,4 +1,4 @@
-import type { WorkspacePluginDiscoveryRecord } from "@security-workbench/core";
+import type { ResolvedWorkspacePluginRecord } from "@security-workbench/core";
 import type { PluginManifest } from "@security-workbench/schemas";
 import type { CliListFormat } from "./args.js";
 import { bulletLines, safeDiscoveryText, section } from "./discoveryFormat.js";
@@ -12,6 +12,14 @@ interface DescribedPlugin {
   plugin_directory: string;
   manifest_path: string;
   valid: boolean;
+  state: string;
+  enabled: boolean;
+  selection_reason: string;
+  explicitly_enabled: boolean;
+  explicitly_disabled: boolean;
+  selection_notes: readonly string[];
+  profile_name: string;
+  profile_included: boolean;
   errors: readonly string[];
   manifest?: PluginManifest;
 }
@@ -20,12 +28,20 @@ const MAX_CARD_SKILLS = 100;
 const MAX_CARD_WORKFLOWS = 50;
 const MAX_CARD_ITEMS = 50;
 
-function toDescribedPlugin(record: WorkspacePluginDiscoveryRecord): DescribedPlugin {
+function toDescribedPlugin(record: ResolvedWorkspacePluginRecord): DescribedPlugin {
   return {
     directory_name: record.directory_name,
     plugin_directory: record.plugin_directory,
     manifest_path: record.manifest_path,
     valid: record.valid,
+    state: record.state,
+    enabled: record.enabled,
+    selection_reason: record.selection_reason,
+    explicitly_enabled: record.explicitly_enabled,
+    explicitly_disabled: record.explicitly_disabled,
+    selection_notes: [...record.selection_notes],
+    profile_name: record.profile_name,
+    profile_included: record.profile_included,
     errors: [...record.errors],
     ...(record.manifest === undefined ? {} : { manifest: record.manifest }),
   };
@@ -58,7 +74,13 @@ function formatCard(plugin: DescribedPlugin): string {
     name,
     "-".repeat(name.length),
     "",
-    `Status: ${plugin.valid ? "valid" : "invalid"}`,
+    `State: ${safeDiscoveryText(plugin.state, 80)}`,
+    `Valid: ${plugin.valid}`,
+    `Profile: ${safeDiscoveryText(plugin.profile_name, 120)}`,
+    `Profile included: ${plugin.profile_included}`,
+    `Explicitly enabled: ${plugin.explicitly_enabled}`,
+    `Explicitly disabled: ${plugin.explicitly_disabled}`,
+    `Selection reason: ${safeDiscoveryText(plugin.selection_reason, 80)}`,
     `Directory: ${safeDiscoveryText(plugin.plugin_directory, 240)}`,
     `Manifest: ${safeDiscoveryText(plugin.manifest_path, 240)}`,
   ];
@@ -71,6 +93,7 @@ function formatCard(plugin: DescribedPlugin): string {
     lines.push(
       `Package: ${safeDiscoveryText(manifest.package_name, 160)}`,
       `Version: ${safeDiscoveryText(manifest.version, 40)}`,
+      `Quality: ${safeDiscoveryText(manifest.quality_label, 40)}`,
       `Trust: ${safeDiscoveryText(manifest.trust_tier, 40)}`,
       `Entrypoint: ${safeDiscoveryText(manifest.entrypoint, 240)}`,
       `Capabilities: ${displayValue(boundedItems(manifest.capability_modes, MAX_CARD_ITEMS))}`,
@@ -128,6 +151,10 @@ function formatCard(plugin: DescribedPlugin): string {
     }
   }
 
+  if (plugin.selection_notes.length > 0) {
+    lines.push("", ...section("Selection", bulletLines(boundedItems(plugin.selection_notes, MAX_CARD_ITEMS))));
+  }
+
   if (plugin.errors.length > 0) {
     lines.push("", ...section("Diagnostics", bulletLines(boundedItems(plugin.errors, MAX_CARD_ITEMS))));
   }
@@ -142,11 +169,20 @@ function descriptionRows(plugin: DescribedPlugin): Array<[string, string | boole
     ["Directory name", plugin.directory_name],
     ["Plugin directory", plugin.plugin_directory],
     ["Manifest path", plugin.manifest_path],
+    ["State", plugin.state],
+    ["Enabled", plugin.enabled],
     ["Valid", plugin.valid],
+    ["Profile", plugin.profile_name],
+    ["Profile included", plugin.profile_included],
+    ["Explicitly enabled", plugin.explicitly_enabled],
+    ["Explicitly disabled", plugin.explicitly_disabled],
+    ["Selection reason", plugin.selection_reason],
+    ["Selection notes", plugin.selection_notes],
     ["Package", manifest?.package_name ?? ""],
     ["Version", manifest?.version ?? ""],
     ["Description", manifest?.description ?? ""],
     ["Entrypoint", manifest?.entrypoint ?? ""],
+    ["Quality label", manifest?.quality_label ?? ""],
     ["Trust tier", manifest?.trust_tier ?? ""],
     ["Capability modes", manifest?.capability_modes ?? []],
     ["Permission: network", manifest?.permissions.network ?? ""],
@@ -173,7 +209,7 @@ function formatTsv(plugin: DescribedPlugin): string {
 }
 
 export function formatPluginDescription(
-  record: WorkspacePluginDiscoveryRecord,
+  record: ResolvedWorkspacePluginRecord,
   options: PluginDescribeFormatOptions,
 ): string {
   const plugin = toDescribedPlugin(record);
