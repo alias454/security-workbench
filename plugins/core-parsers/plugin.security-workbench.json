@@ -54,12 +54,6 @@
       "entrypoint": "parseHttpHeadersSkill"
     },
     {
-      "name": "parse_sbom",
-      "category": "parser",
-      "description": "Parse CycloneDX or SPDX SBOM JSON into structured package, component, identifier, dependency, and metadata observations.",
-      "entrypoint": "parseSbomSkill"
-    },
-    {
       "name": "parse_yaml",
       "category": "parser",
       "description": "Parse YAML text into JSON-compatible values and structural metadata without custom tags or remote includes.",

@@ -12,7 +12,7 @@ Execution: local-only
 Network: none
 Persistence: none
 External binaries: none
-Implemented skills: 3
+Implemented skills: 2
 ```
 
 ## Purpose
@@ -37,55 +37,7 @@ no findings
 | Skill | Input | Output summary |
 |---|---|---|
 | `review_jwt` | `parse_jwt` output or JSON run result | evidence-backed signals for parsed JWT header and claim metadata |
-| `review_sbom` | `parse_sbom` output or JSON run result | evidence-backed SBOM inventory-quality signals without vulnerability lookup |
 | `review_security_headers` | `parse_http_headers` output or JSON run result | evidence-backed HTTP security header and cookie attribute observations without live endpoint checks or scoring |
-
-## `review_sbom`
-
-Reviews parsed SBOM inventory observations from CycloneDX or SPDX JSON.
-
-It reports:
-
-```text
-component and package counts
-missing observed versions
-missing observed license metadata
-missing observed supplier metadata
-unresolved SPDX download-location markers
-external reference presence
-evidence records
-signal records
-explicit limitations
-```
-
-It does not:
-
-```text
-perform vulnerability lookup
-resolve package reputation or maintainer trust
-validate SBOM provenance or signatures
-perform network enrichment
-score risk
-generate findings
-```
-
-## SBOM review example
-
-Run the registered workflow from repo root:
-
-```bash
-security-workbench workflows run sbom_review \
-  --input-file "$PWD/fixtures/sbom/cyclonedx.json" \
-  --format pretty
-```
-
-Or run the manual skill chain:
-
-```bash
-security-workbench skills run parse_sbom --input-file "$PWD/fixtures/sbom/cyclonedx.json" > /tmp/sbom.parsed.json
-security-workbench skills run review_sbom --input-file /tmp/sbom.parsed.json --format pretty
-```
-
 
 ## `review_security_headers`
 

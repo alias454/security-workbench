@@ -18,6 +18,9 @@ SMOKE_SECTIONS=(
   plugin:url-triage
   plugin:email
   plugin:certificates
+  plugin:packages
+  plugin:sbom
+  plugin:core-reviewers
   plugin:browser-extension
   plugin:scanner-normalize
   plugin:core-output
@@ -621,6 +624,7 @@ run_ok_require_output_pattern "plugins list includes plugin-browser-extension" '
 run_ok_require_output_pattern "plugins list includes plugin-scanner-normalize" '^plugin-scanner-normalize[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins list includes plugin-network-registries" '^plugin-network-registries[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins list includes plugin-packages" '^plugin-packages[[:space:]]' "${CLI[@]}" plugins list --format tsv
+run_ok_require_output_pattern "plugins list includes plugin-sbom" '^plugin-sbom[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins list includes plugin-url-triage" '^plugin-url-triage[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins list includes plugin-email" '^plugin-email[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins list includes plugin-certificates" '^plugin-certificates[[:space:]]' "${CLI[@]}" plugins list --format tsv
@@ -632,6 +636,7 @@ run_ok_require_output_pattern "plugins minimal profile disables URL triage" "plu
 run_ok_require_output_pattern "plugins minimal profile disables email" "plugin-email.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins minimal profile disables certificates" "plugin-certificates.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins minimal profile disables packages" "plugin-packages.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
+run_ok_require_output_pattern "plugins minimal profile disables SBOM" "plugin-sbom.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins explicit enable overrides profile" "core-reviewers.*enabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --enable-plugin core-reviewers --format table
 run_ok_require_output_pattern "plugins explicit disable wins" "Status: disabled" "${CLI[@]}" plugins describe core-reviewers --enable-plugin core-reviewers --disable-plugin core-reviewers --format table
 run_ok_require_output_pattern "plugins explicit disable reason visible" "Selection reason: explicit_disable" "${CLI[@]}" plugins describe core-reviewers --enable-plugin core-reviewers --disable-plugin core-reviewers --format table
@@ -655,6 +660,8 @@ run_ok_require_output_pattern "explicit certificates enable adds parse_pem_certi
 run_ok_reject_output_pattern "explicit certificates disable removes parse_pem_certificate" '^parse_pem_certificate[[:space:]]' "${CLI[@]}" skills list --disable-plugin plugin-certificates --format tsv
 run_ok_require_output_pattern "explicit packages enable adds parse_package_json" '^parse_package_json[[:space:]]' "${CLI[@]}" skills list --profile minimal --enable-plugin plugin-packages --format tsv
 run_ok_reject_output_pattern "explicit packages disable removes parse_package_json" '^parse_package_json[[:space:]]' "${CLI[@]}" skills list --disable-plugin plugin-packages --format tsv
+run_ok_require_output_pattern "explicit SBOM enable adds parse_sbom" '^parse_sbom[[:space:]]' "${CLI[@]}" skills list --profile minimal --enable-plugin plugin-sbom --format tsv
+run_ok_reject_output_pattern "explicit SBOM disable removes parse_sbom" '^parse_sbom[[:space:]]' "${CLI[@]}" skills list --disable-plugin plugin-sbom --format tsv
 
 smoke_section "workflows"
 
@@ -681,6 +688,8 @@ run_ok_require_output_pattern "explicit packages enable restores package manifes
 run_ok_require_output_pattern "explicit packages enable restores lockfile workflow" "^lockfile_review[[:space:]]" "${CLI[@]}" workflows list --profile minimal --enable-plugin plugin-packages --format tsv
 run_ok_reject_output_pattern "explicit packages disable removes package manifest workflow" "^package_manifest_review[[:space:]]" "${CLI[@]}" workflows list --disable-plugin plugin-packages --format tsv
 run_ok_reject_output_pattern "explicit packages disable removes lockfile workflow" "^lockfile_review[[:space:]]" "${CLI[@]}" workflows list --disable-plugin plugin-packages --format tsv
+run_ok_require_output_pattern "explicit SBOM enable restores owned workflow" "^sbom_review[[:space:]]" "${CLI[@]}" workflows list --profile minimal --enable-plugin plugin-sbom --format tsv
+run_ok_reject_output_pattern "explicit SBOM disable removes owned workflow" "^sbom_review[[:space:]]" "${CLI[@]}" workflows list --disable-plugin plugin-sbom --format tsv
 run_ok_require_output_pattern "explicit reviewer enable restores jwt workflow" "^jwt_review[[:space:]]" "${CLI[@]}" workflows list --profile minimal --enable-plugin core-reviewers --format tsv
 run_ok_reject_output_pattern "explicit reviewer disable removes jwt workflow" "^jwt_review[[:space:]]" "${CLI[@]}" workflows list --disable-plugin core-reviewers --format tsv
 run_ok "persistently disable scanner normalize" "${CLI[@]}" plugins disable plugin-scanner-normalize
@@ -744,7 +753,7 @@ smoke_section "plugin:packages"
 
 run_ok "skills describe parse_lockfiles --format table" "${CLI[@]}" skills describe parse_lockfiles --format table
 
-smoke_section "plugin:core-parsers"
+smoke_section "plugin:sbom"
 
 run_ok "skills describe parse_sbom --format table" "${CLI[@]}" skills describe parse_sbom --format table
 smoke_section "plugin:scanner-normalize"
@@ -1010,6 +1019,9 @@ smoke_section "plugin:core-reviewers"
 
 run_ok "skills describe review_jwt --format table" "${CLI[@]}" skills describe review_jwt --format table
 run_ok_require_output_pattern "reviewer list includes review_jwt" '^review_jwt[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
+
+smoke_section "plugin:sbom"
+
 run_ok "skills describe review_sbom --format table" "${CLI[@]}" skills describe review_sbom --format table
 run_ok_require_output_pattern "reviewer list includes review_sbom" '^review_sbom[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
 
@@ -1023,7 +1035,13 @@ smoke_section "plugin:core-reviewers"
 
 run_ok_require_output_pattern "reviewer list includes review_security_headers" '^review_security_headers[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
 run_expect_fail "review_jwt rejects raw claim-like object" "${CLI[@]}" skills run review_jwt --input '{"sub":"123"}'
+
+smoke_section "plugin:sbom"
+
 run_expect_fail "review_sbom rejects raw package-like object" "${CLI[@]}" skills run review_sbom --input '{"name":"raw-package"}'
+
+smoke_section "plugin:core-reviewers"
+
 run_expect_fail "review_security_headers rejects raw header-like object" "${CLI[@]}" skills run review_security_headers --input '{"server":"example"}'
 
 JWT_REVIEW_INPUT="$TMP_ROOT/jwt.parsed.json"
@@ -1038,6 +1056,8 @@ chmod +x "$JWT_REVIEW_SCRIPT"
 
 run_ok "fixture review_jwt alg none" "$JWT_REVIEW_SCRIPT"
 run_ok_require_output_pattern "review_jwt pretty output includes alg none signal" 'jwt\.unsecured_algorithm_observed' "$JWT_REVIEW_SCRIPT"
+
+smoke_section "plugin:sbom"
 
 SBOM_REVIEW_INPUT="$TMP_ROOT/sbom.parsed.json"
 SBOM_REVIEW_SCRIPT="$TMP_ROOT/review-sbom.sh"

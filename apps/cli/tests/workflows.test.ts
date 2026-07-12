@@ -6,7 +6,7 @@ describe("CLI-owned workflows", () => {
     const byName = new Map(workflows.map((workflow) => [workflow.name, workflow]));
 
     expect([...byName.keys()]).toContain("jwt_review");
-    expect([...byName.keys()]).toContain("sbom_review");
+    expect([...byName.keys()]).not.toContain("sbom_review");
     expect([...byName.keys()]).not.toContain("package_manifest_review");
     expect([...byName.keys()]).not.toContain("lockfile_review");
     expect([...byName.keys()]).not.toContain("browser_extension_review");
@@ -16,10 +16,6 @@ describe("CLI-owned workflows", () => {
     expect(byName.get("jwt_review")?.steps).toEqual([
       { id: "parse", skill: "parse_jwt" },
       { id: "review", skill: "review_jwt", input_from: "parse" },
-    ]);
-    expect(byName.get("sbom_review")?.steps).toEqual([
-      { id: "parse", skill: "parse_sbom" },
-      { id: "review", skill: "review_sbom", input_from: "parse" },
     ]);
   });
 });

@@ -56,6 +56,9 @@ importers:
       '@security-workbench/plugin-scanner-normalize':
         specifier: workspace:*
         version: link:../../plugins/plugin-scanner-normalize
+      '@security-workbench/plugin-sbom':
+        specifier: workspace:*
+        version: link:../../plugins/plugin-sbom
       '@security-workbench/plugin-url-triage':
         specifier: workspace:*
         version: link:../../plugins/plugin-url-triage
@@ -189,6 +192,22 @@ importers:
 
 
   plugins/plugin-packages:
+    dependencies:
+      '@security-workbench/core-parsers':
+        specifier: workspace:*
+        version: link:../core-parsers
+      '@security-workbench/schemas':
+        specifier: workspace:*
+        version: link:../../packages/schemas
+    devDependencies:
+      typescript:
+        specifier: ^5.5.4
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.1
+        version: 2.1.9(@types/node@26.0.0)
+
+  plugins/plugin-sbom:
     dependencies:
       '@security-workbench/core-parsers':
         specifier: workspace:*

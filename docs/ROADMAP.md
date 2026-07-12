@@ -7,7 +7,7 @@ Current baseline:
 ```text
 CLI skill and workflow runners
 local-only runtime policy and safe input handling
-core transform/parser/reviewer/output plugins plus browser-extension, certificates, scanner-normalize, network-registries, MAC/OUI, URL-triage, and email domain plugins
+core transform/parser/reviewer/output plugins plus browser-extension, certificates, scanner-normalize, network-registries, MAC/OUI, URL-triage, email, packages, and SBOM domain plugins
 registered browser-extension, static-analysis triage, certificate, JWT, SBOM, package-manifest, and lockfile review workflows
 stable workflow definition validation
 full smoke, source audit, and Semgrep validation
@@ -36,12 +36,14 @@ pnpm typecheck:test
 
 ## Active sequence
 
-Current active phase: First-party Plugin Family Extraction.
+Current active phase: Approved local-only capability work.
 
 ```text
-1. Extract package review.
-2. Extract SBOM review.
-3. Add the remaining approved local-only capabilities in tracked order: RIR WHOIS parsing, phishing signal review, AI workflow review, Notion Markdown export, and vulnerability intake.
+1. Add RIR WHOIS parsing.
+2. Add phishing signal review.
+3. Add AI workflow review.
+4. Add Notion Markdown export.
+5. Add vulnerability intake.
 ```
 
 Sequence rule:
@@ -78,14 +80,7 @@ Manual review chains also exist for URL structure review, email header review, H
 
 ## Near-term candidates
 
-Continue the approved first-party plugin family work in this order:
-
-```text
-packages
-SBOM
-```
-
-After the family extraction lane, continue with the approved local-only RIR WHOIS, phishing signal, AI workflow, Notion Markdown export, and vulnerability-intake work. Do not pull network/provider enrichment into these PRs.
+The approved first-party extraction lane is complete. Continue with the approved local-only RIR WHOIS, phishing signal, AI workflow, Notion Markdown export, and vulnerability-intake work. Do not pull network/provider enrichment into these PRs.
 
 ## Workflow backlog
 
@@ -167,12 +162,13 @@ plugin-mac-oui
 plugin-url-triage
 plugin-email
 plugin-packages
+plugin-sbom
 ```
 
 Approved remaining extraction sequence from current core packages:
 
 ```text
-plugin-sbom
+complete
 ```
 
 Approved later local plugin candidates:

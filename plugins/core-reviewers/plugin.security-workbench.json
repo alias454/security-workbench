@@ -36,12 +36,6 @@
       "entrypoint": "reviewJwtSkill"
     },
     {
-      "name": "review_sbom",
-      "category": "reviewer",
-      "description": "Review parsed SBOM inventory metadata and emit evidence-backed inventory-quality signals without vulnerability lookup.",
-      "entrypoint": "reviewSbomSkill"
-    },
-    {
       "name": "review_security_headers",
       "category": "reviewer",
       "description": "Review parsed HTTP security header observations and emit evidence-backed browser policy and cookie attribute signals without live endpoint checks or scoring.",

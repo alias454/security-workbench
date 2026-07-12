@@ -101,6 +101,21 @@ describe("official plugin runtime ownership", () => {
     expect(runtime?.workflows).toBeUndefined();
   });
 
+
+  it("registers SBOM skills and workflow under the domain plugin", () => {
+    const runtime = officialPluginRuntimes.find(
+      (plugin) => plugin.name === "plugin-sbom",
+    );
+
+    expect(runtime?.skills.map((skill) => skill.metadata.name)).toEqual([
+      "parse_sbom",
+      "review_sbom",
+    ]);
+    expect(runtime?.workflows?.map((workflow) => workflow.name)).toEqual([
+      "sbom_review",
+    ]);
+  });
+
   it("includes scanner normalization in default but not minimal", () => {
     const defaultProfile = officialPluginProfiles.find(
       (profile) => profile.name === "default",
@@ -111,6 +126,19 @@ describe("official plugin runtime ownership", () => {
 
     expect(defaultProfile?.plugins).toContain("plugin-scanner-normalize");
     expect(minimalProfile?.plugins).not.toContain("plugin-scanner-normalize");
+  });
+
+
+  it("includes SBOM in default but not minimal", () => {
+    const defaultProfile = officialPluginProfiles.find(
+      (profile) => profile.name === "default",
+    );
+    const minimalProfile = officialPluginProfiles.find(
+      (profile) => profile.name === "minimal",
+    );
+
+    expect(defaultProfile?.plugins).toContain("plugin-sbom");
+    expect(minimalProfile?.plugins).not.toContain("plugin-sbom");
   });
 
   it("includes packages in default but not minimal", () => {

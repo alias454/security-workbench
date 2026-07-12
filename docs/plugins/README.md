@@ -16,6 +16,7 @@ plugins/plugin-mac-oui
 plugins/plugin-url-triage
 plugins/plugin-email
 plugins/plugin-packages
+plugins/plugin-sbom
 plugins/core-reviewers
 plugins/plugin-scanner-normalize
 plugins/core-output
@@ -33,7 +34,7 @@ Current registered skills:
 ```text
 92 total
 38 core-utilities
-6 core-parsers
+5 core-parsers
 4 plugin-browser-extension
 2 plugin-certificates
 12 plugin-scanner-normalize
@@ -42,7 +43,8 @@ Current registered skills:
 3 plugin-url-triage
 2 plugin-email
 3 plugin-packages
-3 core-reviewers
+2 plugin-sbom
+2 core-reviewers
 3 core-output
 transform, parser, reviewer, scoring, and output categories
 ```
@@ -52,7 +54,7 @@ transform, parser, reviewer, scoring, and output categories
 | Package | Skills | Role |
 |---|---:|---|
 | `plugins/core-utilities` | 38 | deterministic transforms and lightweight parser-category utilities |
-| `plugins/core-parsers` | 6 | richer generic local artifact/document parsers and shared parser primitives |
+| `plugins/core-parsers` | 5 | richer generic local artifact/document parsers and shared parser primitives |
 | `plugins/plugin-browser-extension` | 4 | browser extension parsing, permission review, deterministic scoring, finding generation, and workflow ownership |
 | `plugins/plugin-certificates` | 2 | local PEM certificate parsing, evidence-backed metadata review, and workflow ownership |
 | `plugins/plugin-scanner-normalize` | 12 | scanner parsing, normalization, deduplication, merging, summary, and static-analysis triage |
@@ -61,7 +63,8 @@ transform, parser, reviewer, scoring, and output categories
 | `plugins/plugin-url-triage` | 3 | defanged URL extraction, credential-safe URL parsing, and evidence-backed structural review |
 | `plugins/plugin-email` | 2 | local email-header parsing and evidence-backed routing/authentication review |
 | `plugins/plugin-packages` | 3 | package manifest and lockfile parsing, evidence-backed package review, and workflow ownership |
-| `plugins/core-reviewers` | 3 | deterministic local evidence-backed reviewer skills |
+| `plugins/plugin-sbom` | 2 | CycloneDX/SPDX parsing, evidence-backed inventory-quality review, and workflow ownership |
+| `plugins/core-reviewers` | 2 | deterministic local evidence-backed reviewer skills |
 | `plugins/core-output` | 3 | deterministic local finding and export output skills |
 
 ## core-utilities inventory
@@ -113,7 +116,6 @@ count_lines
 parse_http_headers
 parse_dockerfile
 parse_github_actions_workflow
-parse_sbom
 parse_csv
 parse_yaml
 ```
@@ -230,11 +232,23 @@ package_manifest_review
 lockfile_review
 ```
 
+## plugin-sbom inventory
+
+```text
+parse_sbom
+review_sbom
+```
+
+Owned workflow:
+
+```text
+sbom_review
+```
+
 ## core-reviewers inventory
 
 ```text
 review_jwt
-review_sbom
 review_security_headers
 ```
 
@@ -332,6 +346,7 @@ core-utilities: small deterministic primitives and text/indicator/URL helpers
 core-parsers: generic local artifact parsers and parser-category utilities
 plugin-certificates: local PEM certificate parsing, metadata review, and workflow ownership
 plugin-packages: local package manifest and lockfile parsing, package review, and workflow ownership
+plugin-sbom: local CycloneDX/SPDX parsing, inventory-quality review, and workflow ownership
 packages/core: generic runtime contracts and shared runtime helpers
 packages/schemas: shared schemas, types, and generic evidence/signal structures
 reviewer plugins: evidence-backed interpretation
@@ -356,6 +371,7 @@ generic runtime contracts              -> packages/core
 shared schemas and types               -> packages/schemas
 deterministic text/indicator/URL helpers -> plugins/core-utilities
 generic artifact parsers               -> plugins/core-parsers
+SBOM parsing and inventory review       -> plugins/plugin-sbom
 generic evidence/signal helpers        -> packages/schemas or packages/core
 ```
 
@@ -397,6 +413,8 @@ plugins/plugin-network-registries/plugin.security-workbench.json
 plugins/plugin-mac-oui/plugin.security-workbench.json
 plugins/plugin-url-triage/plugin.security-workbench.json
 plugins/plugin-email/plugin.security-workbench.json
+plugins/plugin-packages/plugin.security-workbench.json
+plugins/plugin-sbom/plugin.security-workbench.json
 plugins/core-reviewers/plugin.security-workbench.json
 plugins/core-output/plugin.security-workbench.json
 ```
@@ -471,13 +489,13 @@ plugin-mac-oui
 plugin-url-triage
 plugin-email
 plugin-packages
+plugin-sbom
 ```
 
 Future first-party/plugin families:
 
 ```text
 plugin-infrastructure-intel
-plugin-sbom
 plugin-cloudformation
 plugin-kubernetes
 plugin-terraform

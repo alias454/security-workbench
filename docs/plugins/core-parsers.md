@@ -12,7 +12,7 @@ Execution: local-only
 Network: none
 Persistence: none
 External binaries: none
-Implemented skills: 6
+Implemented skills: 5
 ```
 
 ## Purpose
@@ -37,7 +37,6 @@ no findings
 | `parse_http_headers` | HTTP header text | status line, normalized headers, duplicates, malformed/folded lines; feeds `review_security_headers` |
 | `parse_dockerfile` | Dockerfile text | stages, instructions, base images, ENV/ARG keys, COPY/ADD, runtime surfaces |
 | `parse_github_actions_workflow` | workflow YAML | triggers, permissions, jobs, steps, action uses, contexts, redacted run steps |
-| `parse_sbom` | CycloneDX or SPDX SBOM JSON | components/packages, versions, suppliers, licenses, identifiers, external references, and dependency metadata |
 | `parse_csv` | CSV text | rows, records, headers, delimiter, line endings, irregular rows |
 | `parse_yaml` | YAML text | JSON-compatible documents, summaries, warnings |
 
@@ -114,7 +113,6 @@ plugins/core-parsers/src/
   parseDockerfile.ts
   parseGithubActionsWorkflow.ts
   parseHttpHeaders.ts
-  parseSbom.ts
   parseYaml.ts
 plugins/core-parsers/tests/
   parse*.test.ts
@@ -125,7 +123,6 @@ plugins/core-parsers/tests/
 Run from repo root:
 
 ```bash
-security-workbench skills run parse_sbom --input-file "$PWD/fixtures/sbom/cyclonedx.json" --format pretty
 security-workbench skills run parse_github_actions_workflow --input-file "$PWD/fixtures/github-actions/basic-workflow.yml" --format pretty
 security-workbench skills run parse_dockerfile --input-file "$PWD/fixtures/dockerfile/multi-stage.Dockerfile" --format pretty
 security-workbench skills run parse_http_headers --input-file "$PWD/fixtures/http-headers/security-headers.txt" --format pretty
@@ -135,7 +132,7 @@ security-workbench skills run review_security_headers --input-file /tmp/http-hea
 
 ## Parser safety notes
 
-Parser implementations handle untrusted, bounded text artifacts. Avoid regex or per-record patterns that rescan the whole artifact for each candidate. Prefer precomputed maps, monotonic scans, and marker-based extraction for worst-case inputs such as large SBOM relationship sets, unmatched template expressions, folded headers, and unmatched PEM blocks.
+Parser implementations handle untrusted, bounded text artifacts. Avoid regex or per-record patterns that rescan the whole artifact for each candidate. Prefer precomputed maps, monotonic scans, and marker-based extraction for worst-case inputs such as unmatched template expressions, folded headers, and unmatched PEM blocks.
 
 ## Test themes
 
@@ -158,5 +155,4 @@ parse_csv                       → export/review helpers
 parse_yaml                      → IaC/config/detection-rule plugins
 parse_dockerfile                → container_build_review
 parse_github_actions_workflow   → ci_workflow_review
-parse_sbom                      → sbom_review
 ```

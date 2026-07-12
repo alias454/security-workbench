@@ -17,6 +17,7 @@ import pluginMacOuiManifest from "../../../plugins/plugin-mac-oui/plugin.securit
 import pluginNetworkRegistriesManifest from "../../../plugins/plugin-network-registries/plugin.security-workbench.json" with { type: "json" };
 import pluginPackagesManifest from "../../../plugins/plugin-packages/plugin.security-workbench.json" with { type: "json" };
 import pluginScannerNormalizeManifest from "../../../plugins/plugin-scanner-normalize/plugin.security-workbench.json" with { type: "json" };
+import pluginSbomManifest from "../../../plugins/plugin-sbom/plugin.security-workbench.json" with { type: "json" };
 import pluginUrlTriageManifest from "../../../plugins/plugin-url-triage/plugin.security-workbench.json" with { type: "json" };
 
 const officialManifests = [
@@ -27,6 +28,7 @@ const officialManifests = [
   pluginScannerNormalizeManifest,
   pluginNetworkRegistriesManifest,
   pluginPackagesManifest,
+  pluginSbomManifest,
   pluginMacOuiManifest,
   pluginUrlTriageManifest,
   pluginEmailManifest,
@@ -36,16 +38,17 @@ const officialManifests = [
 
 const expectedSkillCounts = new Map<string, number>([
   ["core-utilities", 38],
-  ["core-parsers", 6],
+  ["core-parsers", 5],
   ["plugin-browser-extension", 4],
   ["plugin-certificates", 2],
   ["plugin-scanner-normalize", 12],
   ["plugin-network-registries", 12],
   ["plugin-packages", 3],
+  ["plugin-sbom", 2],
   ["plugin-mac-oui", 4],
   ["plugin-url-triage", 3],
   ["plugin-email", 2],
-  ["core-reviewers", 3],
+  ["core-reviewers", 2],
   ["core-output", 3],
 ]);
 
@@ -80,6 +83,7 @@ describe("official plugin manifests", () => {
       "plugin-scanner-normalize",
       "plugin-network-registries",
       "plugin-packages",
+      "plugin-sbom",
       "plugin-mac-oui",
       "plugin-url-triage",
       "plugin-email",
@@ -119,6 +123,16 @@ describe("official plugin manifests", () => {
 
     const totalSkills = officialManifests.reduce((count, manifest) => count + manifest.skills.length, 0);
     expect(totalSkills).toBe(92);
+  });
+
+  it("declares SBOM review workflow ownership in the domain plugin", () => {
+    assertManifestShape(pluginSbomManifest);
+
+    expect(pluginSbomManifest.workflows).toHaveLength(1);
+    expect(pluginSbomManifest.workflows[0]?.name).toBe("sbom_review");
+    expect(pluginSbomManifest.workflows[0]?.entrypoint).toBe(
+      "sbomReviewWorkflow",
+    );
   });
 
   it("declares package review workflow ownership in the domain plugin", () => {

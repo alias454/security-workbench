@@ -42,7 +42,7 @@ fixtures/iocs/                shared IOC helpers plus plugin-url-triage extracti
 fixtures/jwt/                 parse_jwt, review_jwt
 fixtures/lockfiles/           plugin-packages lockfile parser, reviewer, and workflow
 fixtures/mac-oui/             parse_mac_address_lists, parse_oui_registry_snapshots, normalize_oui_registry_snapshot, lookup_mac_vendor_local
-fixtures/sbom/                parse_sbom, review_sbom
+fixtures/sbom/                plugin-sbom parser, reviewer, and workflow
 fixtures/package-json/        plugin-packages manifest parser, reviewer, and workflow
 fixtures/sarif/               plugin-scanner-normalize SARIF parser and static-analysis workflow
 fixtures/scanners/            plugin-scanner-normalize native scanner parsers and normalization
