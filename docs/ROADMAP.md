@@ -166,12 +166,12 @@ plugin-network-registries
 plugin-mac-oui
 plugin-url-triage
 plugin-email
+plugin-packages
 ```
 
 Approved remaining extraction sequence from current core packages:
 
 ```text
-plugin-packages
 plugin-sbom
 ```
 

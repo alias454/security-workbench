@@ -1,0 +1,95 @@
+{
+  "manifest_version": "1",
+  "name": "plugin-packages",
+  "package_name": "@security-workbench/plugin-packages",
+  "version": "0.1.0",
+  "description": "Local package manifest and lockfile parsing, evidence-backed install-surface and inventory review, and package review workflows without installation, registry access, or vulnerability lookup.",
+  "entrypoint": "dist/index.js",
+  "trust_tier": "official",
+  "quality_label": "beta",
+  "capability_modes": [
+    "local"
+  ],
+  "permissions": {
+    "network": "none",
+    "filesystem": "none",
+    "sends": [],
+    "persists": false,
+    "runs_external_binaries": false
+  },
+  "exposure": {
+    "surfaces": [
+      "cli"
+    ],
+    "default_exposure": "enabled",
+    "hosted_default": "allowlist_only",
+    "notes": [
+      "Official local-only workspace plugin.",
+      "Hosted/API/web/MCP exposure remains allowlist-only until exposure policy enforcement is implemented."
+    ]
+  },
+  "skills": [
+    {
+      "name": "parse_package_json",
+      "category": "parser",
+      "description": "Parse a package.json manifest into normalized package metadata without installing packages or scoring risk.",
+      "entrypoint": "parsePackageJsonSkill"
+    },
+    {
+      "name": "parse_lockfiles",
+      "category": "parser",
+      "description": "Parse npm package-lock, pnpm-lock, or yarn.lock content into structured package and dependency observations without installing packages or scoring risk.",
+      "entrypoint": "parseLockfilesSkill"
+    },
+    {
+      "name": "review_package",
+      "category": "reviewer",
+      "description": "Review parsed package manifest or lockfile metadata and emit evidence-backed package inventory and install-surface signals without vulnerability lookup.",
+      "entrypoint": "reviewPackageSkill"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "package_manifest_review",
+      "description": "Parse a package.json manifest and review observed package metadata.",
+      "entrypoint": "packageManifestReviewWorkflow",
+      "discovery": {
+        "summary": "Review package.json metadata.",
+        "about": "Parses a package.json manifest and reviews local package metadata and install-surface signals.",
+        "use_cases": [
+          "You have package.json content and want local package review signals."
+        ],
+        "limits": [
+          "Does not install packages.",
+          "Does not query registries.",
+          "Does not perform vulnerability lookup."
+        ]
+      }
+    },
+    {
+      "name": "lockfile_review",
+      "description": "Parse a package lockfile and review observed lockfile inventory metadata.",
+      "entrypoint": "lockfileReviewWorkflow",
+      "discovery": {
+        "summary": "Review package lockfile metadata.",
+        "about": "Parses npm, pnpm, or Yarn lockfile content and reviews local package inventory signals.",
+        "use_cases": [
+          "You have lockfile content and want local package inventory review signals."
+        ],
+        "limits": [
+          "Does not install packages.",
+          "Does not query registries.",
+          "Does not perform vulnerability lookup."
+        ]
+      }
+    }
+  ],
+  "docs": "docs/plugins/plugin-packages.md",
+  "owned_paths": [
+    "plugins/plugin-packages"
+  ],
+  "dependencies": [
+    "@security-workbench/core-parsers",
+    "@security-workbench/schemas"
+  ]
+}

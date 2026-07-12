@@ -1,19 +1,15 @@
-import { parsePackageJsonSkill } from "./parsePackageJson.js";
 import { parseCsvSkill } from "./parseCsv.js";
 import { parseYamlSkill } from "./parseYaml.js";
 import { parseHttpHeadersSkill } from "./parseHttpHeaders.js";
 import { parseDockerfileSkill } from "./parseDockerfile.js";
 import { parseGithubActionsWorkflowSkill } from "./parseGithubActionsWorkflow.js";
-import { parseLockfilesSkill } from "./parseLockfiles.js";
 import { parseSbomSkill } from "./parseSbom.js";
 
-export { parsePackageJson, parsePackageJsonSkill } from "./parsePackageJson.js";
 export { parseCsvSkill } from "./parseCsv.js";
 export { parseYamlSkill } from "./parseYaml.js";
 export { parseHttpHeaders, parseHttpHeadersSkill } from "./parseHttpHeaders.js";
 export { parseDockerfile, parseDockerfileSkill } from "./parseDockerfile.js";
 export { parseGithubActionsWorkflow, parseGithubActionsWorkflowSkill } from "./parseGithubActionsWorkflow.js";
-export { parseLockfiles, parseLockfilesSkill } from "./parseLockfiles.js";
 export { parseSbom, parseSbomSkill } from "./parseSbom.js";
 export {
   arrayValue,
@@ -42,11 +38,6 @@ export type {
 } from "./nativeParserUtils.js";
 export type { ParsedHttpHeaderField, ParseHttpHeadersOutput } from "./parseHttpHeaders.js";
 export type {
-  LockfileFormat,
-  LockfilePackageObservation,
-  ParseLockfilesOutput,
-} from "./parseLockfiles.js";
-export type {
   ParseSbomOutput,
   SbomComponentObservation,
   SbomExternalReferenceObservation,
@@ -71,21 +62,12 @@ export type {
   DockerfileStageObservation,
   ParseDockerfileOutput,
 } from "./parseDockerfile.js";
-export type {
-  DependencySectionSummary,
-  ParsePackageJsonOutput,
-  RepositorySummary,
-  ScriptSummary,
-  StringMapSummary,
-} from "./parsePackageJson.js";
 
 export const skills = [
   parseDockerfileSkill,
   parseGithubActionsWorkflowSkill,
   parseHttpHeadersSkill,
-  parseLockfilesSkill,
   parseSbomSkill,
-  parsePackageJsonSkill,
   parseCsvSkill,
   parseYamlSkill,
 ] as const;

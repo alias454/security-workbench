@@ -36,12 +36,6 @@
       "entrypoint": "reviewJwtSkill"
     },
     {
-      "name": "review_package",
-      "category": "reviewer",
-      "description": "Review parsed package manifest or lockfile metadata and emit evidence-backed package inventory and install-surface signals without vulnerability lookup.",
-      "entrypoint": "reviewPackageSkill"
-    },
-    {
       "name": "review_sbom",
       "category": "reviewer",
       "description": "Review parsed SBOM inventory metadata and emit evidence-backed inventory-quality signals without vulnerability lookup.",

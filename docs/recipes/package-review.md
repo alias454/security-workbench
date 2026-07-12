@@ -1,5 +1,7 @@
 # Package review
 
+Owning plugin: `plugin-packages`.
+
 Use this when you have `package.json` or an npm, pnpm, or Yarn lockfile and want local package metadata review.
 
 ## Package manifest command

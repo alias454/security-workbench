@@ -40,10 +40,10 @@ fixtures/asn/                 ASN parser fixtures, RIR delegated stats, and netw
 fixtures/identifiers/         extract_cves, extract_uuids
 fixtures/iocs/                shared IOC helpers plus plugin-url-triage extraction and review fixtures
 fixtures/jwt/                 parse_jwt, review_jwt
-fixtures/lockfiles/           parse_lockfiles
+fixtures/lockfiles/           plugin-packages lockfile parser, reviewer, and workflow
 fixtures/mac-oui/             parse_mac_address_lists, parse_oui_registry_snapshots, normalize_oui_registry_snapshot, lookup_mac_vendor_local
 fixtures/sbom/                parse_sbom, review_sbom
-fixtures/package-json/        parse_package_json
+fixtures/package-json/        plugin-packages manifest parser, reviewer, and workflow
 fixtures/sarif/               plugin-scanner-normalize SARIF parser and static-analysis workflow
 fixtures/scanners/            plugin-scanner-normalize native scanner parsers and normalization
 fixtures/trufflehog/          plugin-scanner-normalize TruffleHog parser

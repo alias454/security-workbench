@@ -54,18 +54,6 @@
       "entrypoint": "parseHttpHeadersSkill"
     },
     {
-      "name": "parse_lockfiles",
-      "category": "parser",
-      "description": "Parse npm package-lock, pnpm-lock, or yarn.lock content into structured package and dependency observations without installing packages or scoring risk.",
-      "entrypoint": "parseLockfilesSkill"
-    },
-    {
-      "name": "parse_package_json",
-      "category": "parser",
-      "description": "Parse a package.json manifest into normalized package metadata without installing packages or scoring risk.",
-      "entrypoint": "parsePackageJsonSkill"
-    },
-    {
       "name": "parse_sbom",
       "category": "parser",
       "description": "Parse CycloneDX or SPDX SBOM JSON into structured package, component, identifier, dependency, and metadata observations.",

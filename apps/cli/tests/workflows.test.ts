@@ -7,8 +7,8 @@ describe("CLI-owned workflows", () => {
 
     expect([...byName.keys()]).toContain("jwt_review");
     expect([...byName.keys()]).toContain("sbom_review");
-    expect([...byName.keys()]).toContain("package_manifest_review");
-    expect([...byName.keys()]).toContain("lockfile_review");
+    expect([...byName.keys()]).not.toContain("package_manifest_review");
+    expect([...byName.keys()]).not.toContain("lockfile_review");
     expect([...byName.keys()]).not.toContain("browser_extension_review");
     expect([...byName.keys()]).not.toContain("static_analysis_triage");
     expect([...byName.keys()]).not.toContain("certificate_review");
@@ -20,14 +20,6 @@ describe("CLI-owned workflows", () => {
     expect(byName.get("sbom_review")?.steps).toEqual([
       { id: "parse", skill: "parse_sbom" },
       { id: "review", skill: "review_sbom", input_from: "parse" },
-    ]);
-    expect(byName.get("package_manifest_review")?.steps).toEqual([
-      { id: "parse", skill: "parse_package_json" },
-      { id: "review", skill: "review_package", input_from: "parse" },
-    ]);
-    expect(byName.get("lockfile_review")?.steps).toEqual([
-      { id: "parse", skill: "parse_lockfiles" },
-      { id: "review", skill: "review_package", input_from: "parse" },
     ]);
   });
 });

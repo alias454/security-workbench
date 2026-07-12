@@ -15,6 +15,7 @@ plugins/plugin-network-registries
 plugins/plugin-mac-oui
 plugins/plugin-url-triage
 plugins/plugin-email
+plugins/plugin-packages
 plugins/core-reviewers
 plugins/plugin-scanner-normalize
 plugins/core-output
@@ -32,7 +33,7 @@ Current registered skills:
 ```text
 92 total
 38 core-utilities
-8 core-parsers
+6 core-parsers
 4 plugin-browser-extension
 2 plugin-certificates
 12 plugin-scanner-normalize
@@ -40,7 +41,8 @@ Current registered skills:
 4 plugin-mac-oui
 3 plugin-url-triage
 2 plugin-email
-4 core-reviewers
+3 plugin-packages
+3 core-reviewers
 3 core-output
 transform, parser, reviewer, scoring, and output categories
 ```
@@ -50,7 +52,7 @@ transform, parser, reviewer, scoring, and output categories
 | Package | Skills | Role |
 |---|---:|---|
 | `plugins/core-utilities` | 38 | deterministic transforms and lightweight parser-category utilities |
-| `plugins/core-parsers` | 8 | richer generic local artifact/document parsers and shared parser primitives |
+| `plugins/core-parsers` | 6 | richer generic local artifact/document parsers and shared parser primitives |
 | `plugins/plugin-browser-extension` | 4 | browser extension parsing, permission review, deterministic scoring, finding generation, and workflow ownership |
 | `plugins/plugin-certificates` | 2 | local PEM certificate parsing, evidence-backed metadata review, and workflow ownership |
 | `plugins/plugin-scanner-normalize` | 12 | scanner parsing, normalization, deduplication, merging, summary, and static-analysis triage |
@@ -58,7 +60,8 @@ transform, parser, reviewer, scoring, and output categories
 | `plugins/plugin-mac-oui` | 4 | local MAC address parsing, OUI registry snapshot normalization, and local MAC vendor lookup |
 | `plugins/plugin-url-triage` | 3 | defanged URL extraction, credential-safe URL parsing, and evidence-backed structural review |
 | `plugins/plugin-email` | 2 | local email-header parsing and evidence-backed routing/authentication review |
-| `plugins/core-reviewers` | 4 | deterministic local evidence-backed reviewer skills |
+| `plugins/plugin-packages` | 3 | package manifest and lockfile parsing, evidence-backed package review, and workflow ownership |
+| `plugins/core-reviewers` | 3 | deterministic local evidence-backed reviewer skills |
 | `plugins/core-output` | 3 | deterministic local finding and export output skills |
 
 ## core-utilities inventory
@@ -110,9 +113,7 @@ count_lines
 parse_http_headers
 parse_dockerfile
 parse_github_actions_workflow
-parse_lockfiles
 parse_sbom
-parse_package_json
 parse_csv
 parse_yaml
 ```
@@ -214,12 +215,26 @@ review_email_header
 
 Email-header review remains a recipe-level manual chain. No registered workflow is added by the package-boundary migration.
 
+## plugin-packages inventory
+
+```text
+parse_package_json
+parse_lockfiles
+review_package
+```
+
+Owned workflows:
+
+```text
+package_manifest_review
+lockfile_review
+```
+
 ## core-reviewers inventory
 
 ```text
 review_jwt
 review_sbom
-review_package
 review_security_headers
 ```
 
@@ -316,6 +331,7 @@ Do not put raw secrets, executable markup, terminal escape sequences, callbacks,
 core-utilities: small deterministic primitives and text/indicator/URL helpers
 core-parsers: generic local artifact parsers and parser-category utilities
 plugin-certificates: local PEM certificate parsing, metadata review, and workflow ownership
+plugin-packages: local package manifest and lockfile parsing, package review, and workflow ownership
 packages/core: generic runtime contracts and shared runtime helpers
 packages/schemas: shared schemas, types, and generic evidence/signal structures
 reviewer plugins: evidence-backed interpretation
@@ -454,13 +470,13 @@ plugin-network-registries
 plugin-mac-oui
 plugin-url-triage
 plugin-email
+plugin-packages
 ```
 
 Future first-party/plugin families:
 
 ```text
 plugin-infrastructure-intel
-plugin-packages
 plugin-sbom
 plugin-cloudformation
 plugin-kubernetes

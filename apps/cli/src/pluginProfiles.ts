@@ -14,6 +14,10 @@ import { skills as emailSkills } from "@security-workbench/plugin-email";
 import { skills as macOuiSkills } from "@security-workbench/plugin-mac-oui";
 import { skills as networkRegistrySkills } from "@security-workbench/plugin-network-registries";
 import {
+  skills as packageSkills,
+  workflows as packageWorkflows,
+} from "@security-workbench/plugin-packages";
+import {
   skills as scannerNormalizeSkills,
   workflows as scannerNormalizeWorkflows,
 } from "@security-workbench/plugin-scanner-normalize";
@@ -52,6 +56,11 @@ export const officialPluginRuntimes: readonly OfficialPluginRuntime[] = [
   },
   { name: "plugin-network-registries", skills: networkRegistrySkills },
   { name: "plugin-mac-oui", skills: macOuiSkills },
+  {
+    name: "plugin-packages",
+    skills: packageSkills,
+    workflows: packageWorkflows,
+  },
   { name: "plugin-url-triage", skills: urlTriageSkills },
   { name: "plugin-email", skills: emailSkills },
   { name: "core-reviewers", skills: reviewerSkills },

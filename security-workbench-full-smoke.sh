@@ -512,12 +512,12 @@ cat >"$TMP_ROOT/exposure-audit.mjs" <<'DATA'
 import { pathToFileURL } from "node:url";
 
 const root = process.cwd();
-const parsers = await import(pathToFileURL(`${root}/plugins/core-parsers/dist/index.js`).href);
+const packages = await import(pathToFileURL(`${root}/plugins/plugin-packages/dist/index.js`).href);
 const schemas = await import(pathToFileURL(`${root}/packages/schemas/dist/index.js`).href);
 
-const skill = parsers.skills.find((candidate) => candidate.metadata.name === "parse_package_json");
+const skill = packages.skills.find((candidate) => candidate.metadata.name === "parse_package_json");
 if (!skill) {
-  throw new Error("parse_package_json skill not found in core-parsers export");
+  throw new Error("parse_package_json skill not found in plugin-packages export");
 }
 
 const exposure = skill.metadata.exposure;
@@ -620,6 +620,7 @@ run_ok_require_output_pattern "plugins list includes core-utilities" '^core-util
 run_ok_require_output_pattern "plugins list includes plugin-browser-extension" '^plugin-browser-extension[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins list includes plugin-scanner-normalize" '^plugin-scanner-normalize[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins list includes plugin-network-registries" '^plugin-network-registries[[:space:]]' "${CLI[@]}" plugins list --format tsv
+run_ok_require_output_pattern "plugins list includes plugin-packages" '^plugin-packages[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins list includes plugin-url-triage" '^plugin-url-triage[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins list includes plugin-email" '^plugin-email[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins list includes plugin-certificates" '^plugin-certificates[[:space:]]' "${CLI[@]}" plugins list --format tsv
@@ -630,6 +631,7 @@ run_ok_require_output_pattern "plugins minimal profile disables scanner normaliz
 run_ok_require_output_pattern "plugins minimal profile disables URL triage" "plugin-url-triage.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins minimal profile disables email" "plugin-email.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins minimal profile disables certificates" "plugin-certificates.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
+run_ok_require_output_pattern "plugins minimal profile disables packages" "plugin-packages.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins explicit enable overrides profile" "core-reviewers.*enabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --enable-plugin core-reviewers --format table
 run_ok_require_output_pattern "plugins explicit disable wins" "Status: disabled" "${CLI[@]}" plugins describe core-reviewers --enable-plugin core-reviewers --disable-plugin core-reviewers --format table
 run_ok_require_output_pattern "plugins explicit disable reason visible" "Selection reason: explicit_disable" "${CLI[@]}" plugins describe core-reviewers --enable-plugin core-reviewers --disable-plugin core-reviewers --format table
@@ -651,6 +653,8 @@ run_ok_require_output_pattern "explicit email enable adds parse_email_headers" '
 run_ok_reject_output_pattern "explicit email disable removes parse_email_headers" '^parse_email_headers[[:space:]]' "${CLI[@]}" skills list --disable-plugin plugin-email --format tsv
 run_ok_require_output_pattern "explicit certificates enable adds parse_pem_certificate" '^parse_pem_certificate[[:space:]]' "${CLI[@]}" skills list --profile minimal --enable-plugin plugin-certificates --format tsv
 run_ok_reject_output_pattern "explicit certificates disable removes parse_pem_certificate" '^parse_pem_certificate[[:space:]]' "${CLI[@]}" skills list --disable-plugin plugin-certificates --format tsv
+run_ok_require_output_pattern "explicit packages enable adds parse_package_json" '^parse_package_json[[:space:]]' "${CLI[@]}" skills list --profile minimal --enable-plugin plugin-packages --format tsv
+run_ok_reject_output_pattern "explicit packages disable removes parse_package_json" '^parse_package_json[[:space:]]' "${CLI[@]}" skills list --disable-plugin plugin-packages --format tsv
 
 smoke_section "workflows"
 
@@ -673,6 +677,10 @@ run_ok_require_output_pattern "explicit browser extension enable restores owned 
 run_ok_reject_output_pattern "explicit browser extension disable removes owned workflow" "^browser_extension_review[[:space:]]" "${CLI[@]}" workflows list --disable-plugin plugin-browser-extension --format tsv
 run_ok_require_output_pattern "explicit certificates enable restores owned workflow" "^certificate_review[[:space:]]" "${CLI[@]}" workflows list --profile minimal --enable-plugin plugin-certificates --format tsv
 run_ok_reject_output_pattern "explicit certificates disable removes owned workflow" "^certificate_review[[:space:]]" "${CLI[@]}" workflows list --disable-plugin plugin-certificates --format tsv
+run_ok_require_output_pattern "explicit packages enable restores package manifest workflow" "^package_manifest_review[[:space:]]" "${CLI[@]}" workflows list --profile minimal --enable-plugin plugin-packages --format tsv
+run_ok_require_output_pattern "explicit packages enable restores lockfile workflow" "^lockfile_review[[:space:]]" "${CLI[@]}" workflows list --profile minimal --enable-plugin plugin-packages --format tsv
+run_ok_reject_output_pattern "explicit packages disable removes package manifest workflow" "^package_manifest_review[[:space:]]" "${CLI[@]}" workflows list --disable-plugin plugin-packages --format tsv
+run_ok_reject_output_pattern "explicit packages disable removes lockfile workflow" "^lockfile_review[[:space:]]" "${CLI[@]}" workflows list --disable-plugin plugin-packages --format tsv
 run_ok_require_output_pattern "explicit reviewer enable restores jwt workflow" "^jwt_review[[:space:]]" "${CLI[@]}" workflows list --profile minimal --enable-plugin core-reviewers --format tsv
 run_ok_reject_output_pattern "explicit reviewer disable removes jwt workflow" "^jwt_review[[:space:]]" "${CLI[@]}" workflows list --disable-plugin core-reviewers --format tsv
 run_ok "persistently disable scanner normalize" "${CLI[@]}" plugins disable plugin-scanner-normalize
@@ -732,9 +740,12 @@ run_ok "skills describe parse_sarif --format table" "${CLI[@]}" skills describe 
 run_ok "skills describe parse_semgrep_json --format table" "${CLI[@]}" skills describe parse_semgrep_json --format table
 run_ok "skills describe parse_checkov_json --format table" "${CLI[@]}" skills describe parse_checkov_json --format table
 run_ok "skills describe parse_grype_json --format table" "${CLI[@]}" skills describe parse_grype_json --format table
-smoke_section "plugin:core-parsers"
+smoke_section "plugin:packages"
 
 run_ok "skills describe parse_lockfiles --format table" "${CLI[@]}" skills describe parse_lockfiles --format table
+
+smoke_section "plugin:core-parsers"
+
 run_ok "skills describe parse_sbom --format table" "${CLI[@]}" skills describe parse_sbom --format table
 smoke_section "plugin:scanner-normalize"
 
@@ -752,9 +763,12 @@ smoke_section "plugin:scanner-normalize"
 
 run_ok "skills describe generate_static_analysis_triage_summary --format table" "${CLI[@]}" skills describe generate_static_analysis_triage_summary --format table
 
-smoke_section "plugin:core-parsers"
+smoke_section "plugin:packages"
 
 run_ok "skills describe parse_package_json --format table" "${CLI[@]}" skills describe parse_package_json --format table
+
+smoke_section "plugin:core-parsers"
+
 run_ok "skills describe parse_csv --format table" "${CLI[@]}" skills describe parse_csv --format table
 run_ok "skills describe parse_yaml --format table" "${CLI[@]}" skills describe parse_yaml --format table
 run_ok "skills describe base64_decode --format table" "${CLI[@]}" skills describe base64_decode --format table
@@ -877,12 +891,15 @@ run_expect_fail "parse_sarif rejects missing runs" "${CLI[@]}" skills run parse_
 run_expect_fail "parse_semgrep_json rejects missing results" "${CLI[@]}" skills run parse_semgrep_json --input '{"version":"1.0.0"}'
 run_expect_fail "parse_checkov_json rejects missing results" "${CLI[@]}" skills run parse_checkov_json --input '{"check_type":"terraform"}'
 run_expect_fail "parse_grype_json rejects missing matches" "${CLI[@]}" skills run parse_grype_json --input '{"descriptor":{"name":"grype"}}'
-smoke_section "plugin:core-parsers"
+smoke_section "plugin:packages"
 
 run_expect_fail "parse_lockfiles rejects unknown content" "${CLI[@]}" skills run parse_lockfiles --input 'not a lockfile'
 run_expect_fail "parse_package_json rejects invalid JSON" "${CLI[@]}" skills run parse_package_json --input '{bad json}'
 run_expect_fail "parse_package_json rejects arrays" "${CLI[@]}" skills run parse_package_json --input '[]'
 run_expect_fail "parse_package_json rejects null" "${CLI[@]}" skills run parse_package_json --input 'null'
+
+smoke_section "plugin:core-parsers"
+
 run_expect_fail "parse_csv rejects malformed quoted field" "${CLI[@]}" skills run parse_csv --input $'name,note\nAlice,"unterminated'
 run_expect_fail "parse_yaml rejects malformed YAML" "${CLI[@]}" skills run parse_yaml --input $'name: [unterminated'
 smoke_section "plugin:network-registries"
@@ -989,18 +1006,24 @@ chmod +x "$CERT_REVIEW_SCRIPT"
 run_ok "fixture review_certificate example cert" "$CERT_REVIEW_SCRIPT"
 run_ok_require_output_pattern "review_certificate pretty output includes CA certificate signal" 'certificate\.ca_certificate_present' "$CERT_REVIEW_SCRIPT"
 
-smoke_section "plugin:core-parsers"
+smoke_section "plugin:core-reviewers"
 
 run_ok "skills describe review_jwt --format table" "${CLI[@]}" skills describe review_jwt --format table
 run_ok_require_output_pattern "reviewer list includes review_jwt" '^review_jwt[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
 run_ok "skills describe review_sbom --format table" "${CLI[@]}" skills describe review_sbom --format table
 run_ok_require_output_pattern "reviewer list includes review_sbom" '^review_sbom[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
+
+smoke_section "plugin:packages"
+
 run_ok "skills describe review_package --format table" "${CLI[@]}" skills describe review_package --format table
 run_ok_require_output_pattern "reviewer list includes review_package" '^review_package[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
+run_expect_fail "review_package rejects raw package-like object" "${CLI[@]}" skills run review_package --input '{"name":"raw-package"}'
+
+smoke_section "plugin:core-reviewers"
+
 run_ok_require_output_pattern "reviewer list includes review_security_headers" '^review_security_headers[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
 run_expect_fail "review_jwt rejects raw claim-like object" "${CLI[@]}" skills run review_jwt --input '{"sub":"123"}'
 run_expect_fail "review_sbom rejects raw package-like object" "${CLI[@]}" skills run review_sbom --input '{"name":"raw-package"}'
-run_expect_fail "review_package rejects raw package-like object" "${CLI[@]}" skills run review_package --input '{"name":"raw-package"}'
 run_expect_fail "review_security_headers rejects raw header-like object" "${CLI[@]}" skills run review_security_headers --input '{"server":"example"}'
 
 JWT_REVIEW_INPUT="$TMP_ROOT/jwt.parsed.json"
@@ -1032,6 +1055,9 @@ run_ok "fixture parse_sbom SPDX" "${CLI[@]}" skills run parse_sbom --input-file 
 run_ok_require_output_pattern "parse_sbom SPDX pretty output includes relationship count" 'Relationship count: 2' "${CLI[@]}" skills run parse_sbom --input-file "$FIXTURES_ROOT/sbom/spdx.json" --format pretty
 run_ok "fixture review_sbom CycloneDX" "$SBOM_REVIEW_SCRIPT"
 run_ok_require_output_pattern "review_sbom pretty output includes missing version signal" 'sbom\.component_version_not_observed' "$SBOM_REVIEW_SCRIPT"
+
+smoke_section "plugin:packages"
+
 run_ok "fixture parse_lockfiles package lock" "${CLI[@]}" skills run parse_lockfiles --input-file "$FIXTURES_ROOT/lockfiles/package-lock.json" --format pretty
 run_ok "fixture parse_lockfiles pnpm lock" "${CLI[@]}" skills run parse_lockfiles --input-file "$FIXTURES_ROOT/lockfiles/pnpm-lock.yaml" --format pretty
 run_ok "fixture parse_lockfiles yarn lock" "${CLI[@]}" skills run parse_lockfiles --input-file "$FIXTURES_ROOT/lockfiles/yarn.lock" --format pretty
@@ -1061,6 +1087,9 @@ run_ok "fixture review_package package manifest" "$PACKAGE_REVIEW_MANIFEST_SCRIP
 run_ok_require_output_pattern "review_package manifest pretty output includes package manager signal" 'package\.package_manager_not_observed' "$PACKAGE_REVIEW_MANIFEST_SCRIPT"
 run_ok "fixture review_package package lockfile" "$PACKAGE_REVIEW_LOCKFILE_SCRIPT"
 run_ok_require_output_pattern "review_package lockfile pretty output includes dependency graph signal" 'package\.lockfile_dependency_graph_observed' "$PACKAGE_REVIEW_LOCKFILE_SCRIPT"
+
+smoke_section "plugin:core-parsers"
+
 run_ok "fixture parse_http_headers duplicate headers" "${CLI[@]}" skills run parse_http_headers --input-file "$FIXTURES_ROOT/http-headers/duplicate-headers.txt" --format pretty
 run_ok "fixture parse_http_headers malformed headers" "${CLI[@]}" skills run parse_http_headers --input-file "$FIXTURES_ROOT/http-headers/malformed-headers.txt" --format pretty
 
@@ -1104,6 +1133,9 @@ run_ok "fixture parse_csv assets" "${CLI[@]}" skills run parse_csv --input-file 
 run_ok "fixture parse_csv irregular rows" "${CLI[@]}" skills run parse_csv --input-file "$FIXTURES_ROOT/csv/irregular-rows.csv" --format pretty
 run_ok "fixture parse_yaml app config" "${CLI[@]}" skills run parse_yaml --input-file "$FIXTURES_ROOT/yaml/app-config.yaml" --format pretty
 run_ok "fixture parse_yaml multi-document" "${CLI[@]}" skills run parse_yaml --input-file "$FIXTURES_ROOT/yaml/multi-document.yaml" --format pretty
+
+smoke_section "plugin:packages"
+
 run_ok "fixture parse_package_json basic" "${CLI[@]}" skills run parse_package_json --input-file "$FIXTURES_ROOT/package-json/basic-package.json" --format pretty
 smoke_section "plugin:network-registries"
 

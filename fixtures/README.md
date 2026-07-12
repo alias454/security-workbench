@@ -27,8 +27,8 @@ ip-prefixes/         parse_ip_prefix_list
 identifiers/         extract_cves, extract_uuids
 iocs/                shared IOC helpers plus plugin-url-triage extraction and review fixtures
 jwt/                 parse_jwt, review_jwt
-lockfiles/           parse_lockfiles
-package-json/        parse_package_json
+lockfiles/           plugin-packages lockfile parser, reviewer, and workflow
+package-json/        plugin-packages manifest parser, reviewer, and workflow
 sarif/               plugin-scanner-normalize SARIF parser and static-analysis workflow
 scanners/            plugin-scanner-normalize native scanner parsers and normalization
 trufflehog/          plugin-scanner-normalize TruffleHog parser

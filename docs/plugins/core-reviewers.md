@@ -12,7 +12,7 @@ Execution: local-only
 Network: none
 Persistence: none
 External binaries: none
-Implemented skills: 4
+Implemented skills: 3
 ```
 
 ## Purpose
@@ -38,7 +38,6 @@ no findings
 |---|---|---|
 | `review_jwt` | `parse_jwt` output or JSON run result | evidence-backed signals for parsed JWT header and claim metadata |
 | `review_sbom` | `parse_sbom` output or JSON run result | evidence-backed SBOM inventory-quality signals without vulnerability lookup |
-| `review_package` | `parse_package_json` or `parse_lockfiles` output, or JSON run result | evidence-backed package manifest and lockfile review signals without package installation or vulnerability lookup |
 | `review_security_headers` | `parse_http_headers` output or JSON run result | evidence-backed HTTP security header and cookie attribute observations without live endpoint checks or scoring |
 
 ## `review_sbom`
@@ -143,57 +142,6 @@ security-workbench skills run review_security_headers \
 ```
 
 
-## `review_package`
-
-Reviews parsed package manifest or lockfile observations from `parse_package_json` and `parse_lockfiles`.
-
-It reports:
-
-```text
-source parser and warning count
-manifest script and lifecycle-script counts
-dependency section counts
-lockfile package and dependency-edge counts
-missing observed manifest metadata
-lockfile package records without observed versions
-root dev/optional/peer dependency observations
-evidence records
-signal records
-explicit limitations
-```
-
-It does not:
-
-```text
-install packages
-execute package scripts
-inspect package tarballs
-perform vulnerability lookup
-resolve package reputation or maintainer trust
-perform registry enrichment
-infer maliciousness, exploitability, or dependency reachability
-score risk
-generate findings
-```
-
-## Package review examples
-
-Run explicit registered workflows from repo root:
-
-```bash
-security-workbench workflows run package_manifest_review --input-file "$PWD/fixtures/package-json/basic-package.json" --format pretty
-security-workbench workflows run lockfile_review --input-file "$PWD/fixtures/lockfiles/package-lock.json" --format pretty
-```
-
-Or run manual skill chains when inspecting intermediate parser output:
-
-```bash
-security-workbench skills run parse_package_json --input-file "$PWD/fixtures/package-json/basic-package.json" > /tmp/package.parsed.json
-security-workbench skills run review_package --input-file /tmp/package.parsed.json --format pretty
-
-security-workbench skills run parse_lockfiles --input-file "$PWD/fixtures/lockfiles/package-lock.json" > /tmp/lockfile.parsed.json
-security-workbench skills run review_package --input-file /tmp/lockfile.parsed.json --format pretty
-```
 
 ## Permission declaration
 
