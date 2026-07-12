@@ -73,6 +73,8 @@ export type CliCommand =
   | { kind: "plugins_help" }
   | { kind: "plugins_list"; options: CliPluginsListOptions }
   | { kind: "plugins_describe"; pluginName: string; options: CliPluginsDescribeOptions }
+  | { kind: "plugins_enable"; pluginName: string }
+  | { kind: "plugins_disable"; pluginName: string }
   | { kind: "workflows_help" }
   | { kind: "workflows_list"; options: CliWorkflowsListOptions }
   | { kind: "workflows_describe"; workflowName: string; options: CliWorkflowsDescribeOptions }
@@ -93,6 +95,8 @@ const PLUGINS_LIST_USAGE =
   "Usage: plugins list [--profile <profile>] [--enable-plugin <plugin>] [--disable-plugin <plugin>] [--format table|json|tsv]";
 const PLUGINS_DESCRIBE_USAGE =
   "Usage: plugins describe <plugin_name> [--profile <profile>] [--enable-plugin <plugin>] [--disable-plugin <plugin>] [--format table|json|tsv]";
+const PLUGINS_ENABLE_USAGE = "Usage: plugins enable <plugin_name>";
+const PLUGINS_DISABLE_USAGE = "Usage: plugins disable <plugin_name>";
 const WORKFLOWS_LIST_USAGE =
   "Usage: workflows list [--profile <profile>] [--enable-plugin <plugin>] [--disable-plugin <plugin>] [--format table|json|tsv]";
 const WORKFLOWS_DESCRIBE_USAGE =
@@ -464,6 +468,25 @@ function parsePluginsDescribeArgs(argv: string[]): CliCommand {
   };
 }
 
+function parsePluginStateArgs(
+  argv: string[],
+  kind: "plugins_enable" | "plugins_disable",
+): CliCommand {
+  const usage = kind === "plugins_enable" ? PLUGINS_ENABLE_USAGE : PLUGINS_DISABLE_USAGE;
+  const pluginName = argv[2];
+
+  if (
+    argv.length !== 3 ||
+    pluginName === undefined ||
+    pluginName.trim() === "" ||
+    pluginName.startsWith("--")
+  ) {
+    throw new UsageError(usage);
+  }
+
+  return { kind, pluginName };
+}
+
 function parseWorkflowsListArgs(argv: string[]): CliCommand {
   const extracted = extractPluginControls(argv, 2);
   argv = extracted.argv;
@@ -691,6 +714,14 @@ export function parseCliArgs(argv: string[]): CliCommand {
 
     if (subcommand === "describe") {
       return parsePluginsDescribeArgs(argv);
+    }
+
+    if (subcommand === "enable") {
+      return parsePluginStateArgs(argv, "plugins_enable");
+    }
+
+    if (subcommand === "disable") {
+      return parsePluginStateArgs(argv, "plugins_disable");
     }
 
     throw new UsageError(`Unknown plugins command: ${subcommand ?? ""}`.trim());

@@ -14,9 +14,14 @@ interface ListedPlugin {
   valid: boolean;
   state: string;
   enabled: boolean;
+  status_source: string;
   selection_reason: string;
+  configured_enabled: boolean;
+  configured_disabled: boolean;
+  configured_state: string;
   explicitly_enabled: boolean;
   explicitly_disabled: boolean;
+  invocation_override: string;
   selection_notes: readonly string[];
   profile_name: string;
   profile_included: boolean;
@@ -53,9 +58,14 @@ function toListedPlugin(record: ResolvedWorkspacePluginRecord): ListedPlugin {
     valid: record.valid,
     state: record.state,
     enabled: record.enabled,
+    status_source: record.status_source,
     selection_reason: record.selection_reason,
+    configured_enabled: record.configured_enabled,
+    configured_disabled: record.configured_disabled,
+    configured_state: record.configured_state,
     explicitly_enabled: record.explicitly_enabled,
     explicitly_disabled: record.explicitly_disabled,
+    invocation_override: record.invocation_override,
     selection_notes: [...record.selection_notes],
     profile_name: record.profile_name,
     profile_included: record.profile_included,
@@ -84,14 +94,29 @@ function formatTable(plugins: readonly ListedPlugin[]): string {
     return "";
   }
 
-  const headers = ["Plugin", "Version", "State", "Quality", "Profile", "Included", "Trust", "Skills", "Workflows", "Summary"] as const;
+  const headers = [
+    "Plugin",
+    "Version",
+    "Status",
+    "Source",
+    "Quality",
+    "Profile",
+    "Included",
+    "Configured",
+    "Trust",
+    "Skills",
+    "Workflows",
+    "Summary",
+  ] as const;
   const rows = plugins.map((plugin) => [
     safeDiscoveryText(plugin.name, 120),
     safeDiscoveryText(plugin.version ?? "-", 40),
     plugin.state,
+    safeDiscoveryText(plugin.status_source, 80),
     safeDiscoveryText(plugin.quality_label ?? "-", 40),
     safeDiscoveryText(plugin.profile_name, 40),
     plugin.profile_included ? "yes" : "no",
+    plugin.configured_state,
     safeDiscoveryText(plugin.trust_tier ?? "-", 40),
     String(plugin.skill_count),
     String(plugin.workflow_count),
@@ -124,6 +149,8 @@ export function formatPluginList(
   }
 
   return plugins
-    .map((plugin) => `${safeDiscoveryText(plugin.name, 120)}\t${plugin.state}\t${plugin.summary}`)
+    .map((plugin) =>
+      `${safeDiscoveryText(plugin.name, 120)}\t${plugin.state}\t${safeDiscoveryText(plugin.status_source, 80)}\t${plugin.summary}`
+    )
     .join("\n");
 }

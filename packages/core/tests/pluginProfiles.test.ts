@@ -160,13 +160,80 @@ describe("resolveLocalPluginSelection", () => {
         name: "plugin-a",
         state: "disabled",
         reason: "explicit_disable",
-        notes: ["Explicit disable overrides explicit enable."],
+        notes: ["Invocation disable overrides invocation enable."],
       },
       {
         name: "plugin-b",
         state: "enabled",
         reason: "explicit_enable",
-        notes: ["Plugin enabled by explicit local override."],
+        notes: ["Plugin enabled by invocation override."],
+      },
+    ]);
+  });
+
+  it("applies persisted configuration before invocation overrides", () => {
+    const profiled = resolvePluginProfile(records, profiles, "minimal").plugins;
+    const selected = resolveLocalPluginSelection(profiled, {
+      configured_enable_plugins: ["plugin-b"],
+      configured_disable_plugins: ["plugin-a"],
+      enable_plugins: ["plugin-a"],
+      disable_plugins: ["plugin-b"],
+    });
+
+    expect(selected.map((plugin) => ({
+      name: plugin.manifest?.name,
+      state: plugin.state,
+      configured: plugin.configured_state,
+      invocation: plugin.invocation_override,
+      source: plugin.status_source,
+      reason: plugin.selection_reason,
+    }))).toEqual([
+      {
+        name: "plugin-a",
+        state: "enabled",
+        configured: "disabled",
+        invocation: "enable",
+        source: "command-line",
+        reason: "explicit_enable",
+      },
+      {
+        name: "plugin-b",
+        state: "disabled",
+        configured: "enabled",
+        invocation: "disable",
+        source: "command-line",
+        reason: "explicit_disable",
+      },
+    ]);
+  });
+
+  it("uses persisted configuration when no invocation override is present", () => {
+    const profiled = resolvePluginProfile(records, profiles, "minimal").plugins;
+    const selected = resolveLocalPluginSelection(profiled, {
+      configured_enable_plugins: ["plugin-b"],
+      configured_disable_plugins: ["plugin-a"],
+    });
+
+    expect(selected.map((plugin) => ({
+      name: plugin.manifest?.name,
+      state: plugin.state,
+      configured: plugin.configured_state,
+      source: plugin.status_source,
+      reason: plugin.selection_reason,
+    }))).toEqual([
+      {
+        name: "plugin-a",
+        state: "disabled",
+        configured: "disabled",
+        source: "local-config",
+        reason: "configured_disable",
+      },
+      {
+        name: "plugin-b",
+        state: "enabled",
+        configured: "enabled",
+        source: "local-config",
+        reason: "configured_enable",
       },
     ]);
   });
@@ -199,8 +266,16 @@ describe("resolveLocalPluginSelection", () => {
     const profiled = resolvePluginProfile(records, profiles, "default").plugins;
 
     expect(() => resolveLocalPluginSelection(profiled, {
+      configured_enable_plugins: ["missing"],
+    })).toThrow("configured_enable_plugins references unknown workspace plugin: missing");
+
+    expect(() => resolveLocalPluginSelection(profiled, {
       enable_plugins: ["missing"],
     })).toThrow("enable_plugins references unknown workspace plugin: missing");
+
+    expect(() => resolveLocalPluginSelection(profiled, {
+      configured_disable_plugins: ["plugin-a", "plugin-a"],
+    })).toThrow("configured_disable_plugins contains duplicate plugin: plugin-a");
 
     expect(() => resolveLocalPluginSelection(profiled, {
       disable_plugins: ["plugin-a", "plugin-a"],

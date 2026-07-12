@@ -7,7 +7,7 @@ Current baseline:
 ```text
 CLI skill and workflow runners
 local-only runtime policy and safe input handling
-core transform/parser/reviewer/scoring/output plugins plus the browser-extension domain plugin
+core transform/parser/reviewer/output plugins plus browser-extension, scanner-normalize, network-registries, and MAC/OUI domain plugins
 registered browser-extension, static-analysis triage, certificate, JWT, SBOM, package-manifest, and lockfile review workflows
 stable workflow definition validation
 full smoke, source audit, and Semgrep validation
@@ -39,13 +39,12 @@ pnpm typecheck:test
 Current active phase: First-party Plugin Family Extraction.
 
 ```text
-1. Consolidate local registry capabilities behind the approved plugin boundary.
-2. Extract URL triage.
-3. Extract email review.
-4. Extract certificate review.
-5. Extract package review.
-6. Extract SBOM review.
-7. Add the remaining approved local-only capabilities in tracked order: RIR WHOIS parsing, phishing signal review, AI workflow review, Notion Markdown export, and vulnerability intake.
+1. Extract URL triage.
+2. Extract email review.
+3. Extract certificate review.
+4. Extract package review.
+5. Extract SBOM review.
+6. Add the remaining approved local-only capabilities in tracked order: RIR WHOIS parsing, phishing signal review, AI workflow review, Notion Markdown export, and vulnerability intake.
 ```
 
 Sequence rule:
@@ -55,10 +54,10 @@ follow existing plugin package, manifest, fixture, test, smoke, and documentatio
 keep each plugin family PR narrow and reviewable
 preserve shared primitives in core packages instead of duplicating helpers
 keep local-only behavior before network enrichment
-keep dynamic loading, external installation, persistence, API, web, and MCP deferred
+keep dynamic loading, external installation, artifact/run persistence, API, web, and MCP deferred
 ```
 
-Plugin Discovery and Local Control is complete: bounded workspace discovery, plugin list/describe, quality labels, deterministic `default`/`minimal` profiles, per-invocation enable/disable controls, filtered skill/workflow registration, and existing-doc consolidation are implemented. Plugin code remains statically imported and discovered entrypoints are never dynamically loaded.
+Plugin Discovery and Local Control is complete: bounded workspace discovery, plugin list/describe, quality labels, deterministic `default`/`minimal` profiles, persistent local enable/disable state, per-invocation overrides, filtered skill/workflow registration, and existing-doc consolidation are implemented. Plugin code remains statically imported and discovered entrypoints are never dynamically loaded.
 
 ## Workflow runner
 
@@ -85,8 +84,6 @@ Manual review chains also exist for URL structure review, email header review, H
 Continue the approved first-party plugin family work in this order:
 
 ```text
-scanner normalization
-local registries
 URL triage
 email
 certificates
@@ -177,7 +174,6 @@ plugin-mac-oui
 Approved remaining extraction sequence from current core packages:
 
 ```text
-plugin-local-registries
 plugin-url-triage
 plugin-email
 plugin-certificates
@@ -213,7 +209,6 @@ Runtime and plugin system:
 dynamic plugin loader
 plugin install/search/update commands
 third-party plugin execution
-persisted plugin configuration
 full input/output schema validation
 structured local audit/run metadata
 ```

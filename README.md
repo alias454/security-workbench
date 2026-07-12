@@ -45,7 +45,7 @@ first-party workflow display models
 bounded first-party workspace plugin manifest discovery
 CLI plugins list / describe
 plugin quality labels and local default/minimal profiles
-per-invocation plugin enable/disable registration controls
+persistent plugin enable/disable configuration plus per-invocation overrides
 fixture-backed smoke script
 ```
 
@@ -64,7 +64,7 @@ external enrichment
 REST API
 web UI
 MCP server
-local persistence
+artifact and run persistence
 ```
 
 ## Install
@@ -98,6 +98,8 @@ security-workbench skills list
 security-workbench workflows list --format table
 security-workbench plugins list --format table
 security-workbench plugins describe core-utilities
+security-workbench plugins disable plugin-scanner-normalize
+security-workbench plugins enable plugin-scanner-normalize
 security-workbench plugins list --profile minimal --format table
 security-workbench skills list --profile minimal
 security-workbench skills list --profile minimal --enable-plugin core-reviewers
@@ -120,15 +122,24 @@ security-workbench workflows run jwt_review \
 
 For task-oriented commands, see `docs/USE_CASES.md` and `docs/recipes/README.md`.
 
-Plugin controls are local to each invocation:
+Plugin state can be persisted locally:
+
+```text
+plugins enable <plugin>     persistently enable an installed, discovered plugin
+plugins disable <plugin>    persistently disable an installed, discovered plugin
+```
+
+The local configuration is stored at `${XDG_CONFIG_HOME:-~/.config}/security-workbench/config.json`. Unknown plugin names are rejected; enable/disable never installs packages or loads arbitrary code.
+
+Per-invocation controls remain available:
 
 ```text
 --profile <profile>          select the default or minimal built-in profile
---enable-plugin <plugin>    enable a valid statically wired first-party plugin
---disable-plugin <plugin>   disable a plugin; explicit disable wins on conflict
+--enable-plugin <plugin>    enable a valid statically wired first-party plugin once
+--disable-plugin <plugin>   disable a plugin once; invocation disable wins on conflict
 ```
 
-The default profile preserves the full current first-party capability set. The minimal profile enables `core-utilities`, `core-parsers`, and `core-output`. These controls filter registration only; they do not install code, dynamically import plugins, persist configuration, or grant network/filesystem permissions. Workflows whose required skills are unavailable are omitted from the executable workflow registry.
+Effective state is resolved in this order: selected profile, persisted local configuration, invocation enable, invocation disable. The default profile preserves the full current first-party capability set. The minimal profile enables `core-utilities`, `core-parsers`, and `core-output`. These controls affect registration only; they do not install code, dynamically import plugins, or grant network/filesystem permissions. Workflows whose required skills are unavailable are omitted from the executable workflow registry.
 
 ## Output formats
 

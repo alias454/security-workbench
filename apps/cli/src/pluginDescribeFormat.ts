@@ -14,9 +14,14 @@ interface DescribedPlugin {
   valid: boolean;
   state: string;
   enabled: boolean;
+  status_source: string;
   selection_reason: string;
+  configured_enabled: boolean;
+  configured_disabled: boolean;
+  configured_state: string;
   explicitly_enabled: boolean;
   explicitly_disabled: boolean;
+  invocation_override: string;
   selection_notes: readonly string[];
   profile_name: string;
   profile_included: boolean;
@@ -36,9 +41,14 @@ function toDescribedPlugin(record: ResolvedWorkspacePluginRecord): DescribedPlug
     valid: record.valid,
     state: record.state,
     enabled: record.enabled,
+    status_source: record.status_source,
     selection_reason: record.selection_reason,
+    configured_enabled: record.configured_enabled,
+    configured_disabled: record.configured_disabled,
+    configured_state: record.configured_state,
     explicitly_enabled: record.explicitly_enabled,
     explicitly_disabled: record.explicitly_disabled,
+    invocation_override: record.invocation_override,
     selection_notes: [...record.selection_notes],
     profile_name: record.profile_name,
     profile_included: record.profile_included,
@@ -74,12 +84,14 @@ function formatCard(plugin: DescribedPlugin): string {
     name,
     "-".repeat(name.length),
     "",
-    `State: ${safeDiscoveryText(plugin.state, 80)}`,
+    `Status: ${safeDiscoveryText(plugin.state, 80)}`,
+    `Status source: ${safeDiscoveryText(plugin.status_source, 80)}`,
     `Valid: ${plugin.valid}`,
     `Profile: ${safeDiscoveryText(plugin.profile_name, 120)}`,
-    `Profile included: ${plugin.profile_included}`,
-    `Explicitly enabled: ${plugin.explicitly_enabled}`,
-    `Explicitly disabled: ${plugin.explicitly_disabled}`,
+    `Profile state: ${plugin.profile_included ? "enabled" : "disabled"}`,
+    `Configured state: ${safeDiscoveryText(plugin.configured_state, 40)}`,
+    `Invocation override: ${safeDiscoveryText(plugin.invocation_override, 40)}`,
+    `Effective enabled: ${plugin.enabled}`,
     `Selection reason: ${safeDiscoveryText(plugin.selection_reason, 80)}`,
     `Directory: ${safeDiscoveryText(plugin.plugin_directory, 240)}`,
     `Manifest: ${safeDiscoveryText(plugin.manifest_path, 240)}`,
@@ -169,11 +181,16 @@ function descriptionRows(plugin: DescribedPlugin): Array<[string, string | boole
     ["Directory name", plugin.directory_name],
     ["Plugin directory", plugin.plugin_directory],
     ["Manifest path", plugin.manifest_path],
-    ["State", plugin.state],
-    ["Enabled", plugin.enabled],
+    ["Status", plugin.state],
+    ["Status source", plugin.status_source],
+    ["Effective enabled", plugin.enabled],
     ["Valid", plugin.valid],
     ["Profile", plugin.profile_name],
     ["Profile included", plugin.profile_included],
+    ["Configured state", plugin.configured_state],
+    ["Configured enabled", plugin.configured_enabled],
+    ["Configured disabled", plugin.configured_disabled],
+    ["Invocation override", plugin.invocation_override],
     ["Explicitly enabled", plugin.explicitly_enabled],
     ["Explicitly disabled", plugin.explicitly_disabled],
     ["Selection reason", plugin.selection_reason],

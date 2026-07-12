@@ -346,7 +346,7 @@ plugins/core-reviewers/plugin.security-workbench.json
 plugins/core-output/plugin.security-workbench.json
 ```
 
-Workspace discovery is metadata-only and never imports discovered entrypoints. The CLI exposes the validated catalog and effective per-invocation registration state through `security-workbench plugins list` and `security-workbench plugins describe <plugin>`. Human-readable output bounds, sanitizes, redacts, and defangs plugin-authored metadata; JSON describe output preserves the complete bounded manifest record. Quality labels are required manifest metadata and describe maturity only; they do not imply trust, validity, enablement, policy compliance, or sandboxing. Built-in `default` and `minimal` profiles establish the initial registration set. Explicit local enable/disable overrides then filter the statically imported first-party plugin skills, with disable winning and invalid plugins remaining unavailable.
+Workspace discovery is metadata-only and never imports discovered entrypoints. The CLI exposes the validated catalog and effective local registration state through `security-workbench plugins list` and `security-workbench plugins describe <plugin>`. Human-readable output bounds, sanitizes, redacts, and defangs plugin-authored metadata; JSON describe output preserves the complete bounded manifest record. Quality labels are required manifest metadata and describe maturity only; they do not imply trust, validity, enablement, policy compliance, or sandboxing. Built-in `default` and `minimal` profiles establish the initial registration set. Persisted local configuration is applied next, followed by per-invocation enable/disable overrides; invocation disable wins and invalid plugins remain unavailable.
 
 ### Skill and workflow discovery metadata
 
@@ -362,12 +362,21 @@ Maintenance guidance for adding or changing plugin skills, manifests, docs, fixt
 
 Current first-party plugins remain statically imported by the CLI. The `default` profile includes every official plugin; the `minimal` profile includes `core-utilities`, `core-parsers`, and `core-output`.
 
+Persistent local controls:
+
+```text
+plugins enable <plugin>     persistently enable a known discovered plugin
+plugins disable <plugin>    persistently disable a known discovered plugin
+```
+
+The state file is `${XDG_CONFIG_HOME:-~/.config}/security-workbench/config.json`. Unknown names are rejected with installation guidance; these commands do not install packages.
+
 Per-invocation controls:
 
 ```text
 --profile <profile>          choose the initial plugin set
---enable-plugin <plugin>    add a valid statically wired official plugin
---disable-plugin <plugin>   remove a plugin; disable wins on conflict
+--enable-plugin <plugin>    add a valid statically wired official plugin once
+--disable-plugin <plugin>   remove a plugin once; invocation disable wins on conflict
 ```
 
 The effective state controls registration:
@@ -388,9 +397,9 @@ Visibility by command surface:
 | `skills list` / `skills describe` / `skills run` | only skills registered from enabled valid plugins |
 | `workflows list` / `workflows describe` / `workflows run` | only workflows whose required skills are available in the effective skill registry |
 
-Plugin state output distinguishes profile membership, explicit overrides, selection reason, effective state, and validity. These fields explain registration behavior; they do not grant permissions or establish trust.
+Plugin state output distinguishes profile membership, persisted configuration, invocation overrides, status source, effective state, and validity. These fields explain registration behavior; they do not grant permissions or establish trust.
 
-There is no dynamic plugin loader, external plugin installer, or persisted enable/disable configuration. Enablement is not a trust guarantee and does not grant network, filesystem, persistence, external binary, or exposure permissions. Runtime policy remains responsible for those boundaries.
+There is no dynamic plugin loader or external plugin installer. Persisted enable/disable configuration only selects among installed, discovered plugins and never installs or executes unknown code. Enablement is not a trust guarantee and does not grant network, filesystem, persistence, external binary, or exposure permissions. Runtime policy remains responsible for those boundaries.
 
 ## Planned plugin families
 
@@ -406,7 +415,6 @@ plugin-mac-oui
 Future first-party/plugin families:
 
 ```text
-plugin-local-registries
 plugin-url-triage
 plugin-infrastructure-intel
 plugin-email

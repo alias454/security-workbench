@@ -115,6 +115,7 @@ fi
 
 OUT="${OUT:-smoke-results-${TIMESTAMP}.txt}"
 TMP_ROOT="$(mktemp -d -t security-workbench-smoke.XXXXXX)"
+export XDG_CONFIG_HOME="$TMP_ROOT/xdg-config"
 REPO_ROOT="$(pwd)"
 FIXTURES_ROOT="$REPO_ROOT/fixtures"
 
@@ -605,7 +606,8 @@ run_ok_require_output_pattern "transform list includes normalize_indicators" '^n
 
 run_ok "plugins list" "${CLI[@]}" plugins list
 run_ok "plugins list --format table" "${CLI[@]}" plugins list --format table
-run_ok_require_output_pattern "plugins list table uses State column" "State" "${CLI[@]}" plugins list --format table
+run_ok_require_output_pattern "plugins list table uses Status column" "Status" "${CLI[@]}" plugins list --format table
+run_ok_require_output_pattern "plugins list table uses Source column" "Source" "${CLI[@]}" plugins list --format table
 run_ok_require_output_pattern "plugins list table uses Quality column" "Quality" "${CLI[@]}" plugins list --format table
 run_ok "plugins list --format json" "${CLI[@]}" plugins list --format json
 run_ok "plugins list --format tsv" "${CLI[@]}" plugins list --format tsv
@@ -620,7 +622,7 @@ run_ok_require_output_pattern "plugins minimal profile disables reviewers" "core
 run_ok_require_output_pattern "plugins minimal profile disables browser extension" "plugin-browser-extension.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins minimal profile disables scanner normalize" "plugin-scanner-normalize.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins explicit enable overrides profile" "core-reviewers.*enabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --enable-plugin core-reviewers --format table
-run_ok_require_output_pattern "plugins explicit disable wins" "State: disabled" "${CLI[@]}" plugins describe core-reviewers --enable-plugin core-reviewers --disable-plugin core-reviewers --format table
+run_ok_require_output_pattern "plugins explicit disable wins" "Status: disabled" "${CLI[@]}" plugins describe core-reviewers --enable-plugin core-reviewers --disable-plugin core-reviewers --format table
 run_ok_require_output_pattern "plugins explicit disable reason visible" "Selection reason: explicit_disable" "${CLI[@]}" plugins describe core-reviewers --enable-plugin core-reviewers --disable-plugin core-reviewers --format table
 run_ok "plugins describe core-utilities" "${CLI[@]}" plugins describe core-utilities
 run_ok "plugins describe core-utilities --format table" "${CLI[@]}" plugins describe core-utilities --format table
@@ -656,6 +658,13 @@ run_ok_require_output_pattern "explicit browser extension enable restores owned 
 run_ok_reject_output_pattern "explicit browser extension disable removes owned workflow" "^browser_extension_review[[:space:]]" "${CLI[@]}" workflows list --disable-plugin plugin-browser-extension --format tsv
 run_ok_require_output_pattern "explicit reviewer enable restores jwt workflow" "^jwt_review[[:space:]]" "${CLI[@]}" workflows list --profile minimal --enable-plugin core-reviewers --format tsv
 run_ok_reject_output_pattern "explicit reviewer disable removes jwt workflow" "^jwt_review[[:space:]]" "${CLI[@]}" workflows list --disable-plugin core-reviewers --format tsv
+run_ok "persistently disable scanner normalize" "${CLI[@]}" plugins disable plugin-scanner-normalize
+run_ok_require_output_pattern "persisted scanner disable is visible" "plugin-scanner-normalize.*disabled.*local-config.*disabled" "${CLI[@]}" plugins list --format table
+run_ok_require_output_pattern "persisted scanner disable describe source is visible" "Status source: local-config" "${CLI[@]}" plugins describe plugin-scanner-normalize --format table
+run_ok_reject_output_pattern "persisted scanner disable removes owned workflow" "^static_analysis_triage[[:space:]]" "${CLI[@]}" workflows list --format tsv
+run_ok_require_output_pattern "invocation enable overrides persisted scanner disable" "^static_analysis_triage[[:space:]]" "${CLI[@]}" workflows list --enable-plugin plugin-scanner-normalize --format tsv
+run_ok "persistently enable scanner normalize" "${CLI[@]}" plugins enable plugin-scanner-normalize
+run_ok_require_output_pattern "persisted scanner enable is visible" "plugin-scanner-normalize.*enabled.*local-config.*enabled" "${CLI[@]}" plugins list --format table
 run_ok "workflows describe jwt_review" "${CLI[@]}" workflows describe jwt_review
 run_ok "workflows describe jwt_review --format table" "${CLI[@]}" workflows describe jwt_review --format table
 run_ok "workflows describe jwt_review --format json" "${CLI[@]}" workflows describe jwt_review --format json
@@ -816,6 +825,8 @@ run_expect_fail "workflows describe rejects unknown workflow" "${CLI[@]}" workfl
 run_expect_fail "plugins list rejects bad --format" "${CLI[@]}" plugins list --format yaml
 run_expect_fail "plugins describe requires plugin name" "${CLI[@]}" plugins describe
 run_expect_fail "plugins describe rejects unknown plugin" "${CLI[@]}" plugins describe no_such_plugin
+run_expect_fail "plugins enable rejects unknown plugin" "${CLI[@]}" plugins enable no_such_plugin
+run_expect_fail "plugins disable rejects unknown plugin" "${CLI[@]}" plugins disable no_such_plugin
 run_expect_fail "plugins list rejects unknown profile" "${CLI[@]}" plugins list --profile no_such_profile
 run_expect_fail "plugins list rejects unknown enable override" "${CLI[@]}" plugins list --enable-plugin no_such_plugin
 run_expect_fail "plugins list rejects duplicate enable override" "${CLI[@]}" plugins list --enable-plugin core-output --enable-plugin core-output
@@ -1413,9 +1424,9 @@ smoke_section "source-audit"
 
 if should_run_current_section; then
 log_section "SOURCE AUDIT: suspicious API scan"
-log "Expected hits: bounded CLI input reads, bounded CLI plugin-root resolution, bounded core workspace-plugin manifest discovery, and filesystem helpers in their tests."
+log "Expected hits: bounded CLI input reads, bounded CLI plugin-root resolution, bounded local plugin configuration persistence, bounded core workspace-plugin manifest discovery, and filesystem helpers in their tests."
 log "Expected benign text hit: unicode_escape_decode description contains 'without eval'."
-log "Unexpected hits: fetch, child_process, exec, spawn, process.env, network modules, or undeclared filesystem use."
+log "Unexpected hits: fetch, child_process, exec, spawn, network modules, or undeclared filesystem/environment use."
 
 AUDIT_RAW="$TMP_ROOT/source-audit-raw.txt"
 AUDIT_UNEXPECTED="$TMP_ROOT/source-audit-unexpected.txt"
@@ -1427,6 +1438,13 @@ awk '
   /^apps\/cli\/src\/args\.ts:1:import \{ open, type FileHandle \} from "node:fs\/promises";$/ { next }
   /^apps\/cli\/tests\/args\.test\.ts:1:import \{ mkdir, mkdtemp, rm, writeFile \} from "node:fs\/promises";$/ { next }
   /^apps\/cli\/tests\/args\.test\.ts:[0-9]+:      await writeFile\(file, / { next }
+  /^apps\/cli\/src\/pluginConfig\.ts:[0-9]+:import \{ constants \} from "node:fs";$/ { next }
+  /^apps\/cli\/src\/pluginConfig\.ts:[0-9]+:[[:space:]]+(mkdir|unlink),$/ { next }
+  /^apps\/cli\/tests\/pluginConfig\.test\.ts:[0-9]+:[[:space:]]+(mkdir|readFile|writeFile),$/ { next }
+  /^apps\/cli\/src\/pluginConfig\.ts:[0-9]+:} from "node:fs\/promises";$/ { next }
+  /^apps\/cli\/src\/pluginConfig\.ts:[0-9]+:[[:space:]]+(const env = options\.env \?\? process\.env;|await mkdir\(|await unlink\(|await file\.writeFile\()/ { next }
+  /^apps\/cli\/tests\/pluginConfig\.test\.ts:[0-9]+:} from "node:fs\/promises";$/ { next }
+  /^apps\/cli\/tests\/pluginConfig\.test\.ts:[0-9]+:[[:space:]]+(await mkdir\(|await writeFile\(|await symlink\(|await expect\(readFile\()/ { next }
   /^apps\/cli\/src\/pluginWorkspaceRoot\.ts:1:import \{ lstat, open, realpath, type FileHandle \} from "node:fs\/promises";$/ { next }
   /^apps\/cli\/tests\/pluginWorkspaceRoot\.test\.ts:1:import \{ mkdir, mkdtemp, rm, symlink, writeFile \} from "node:fs\/promises";$/ { next }
   /^apps\/cli\/tests\/pluginWorkspaceRoot\.test\.ts:[0-9]+:[[:space:]]+await (mkdir|writeFile|symlink)\(/ { next }
