@@ -1,0 +1,52 @@
+{
+  "manifest_version": "1",
+  "name": "plugin-email",
+  "package_name": "@security-workbench/plugin-email",
+  "version": "0.1.0",
+  "description": "Local email header parsing and evidence-backed routing, authentication-result, and identity-mismatch review without network validation or phishing verdicts.",
+  "entrypoint": "dist/index.js",
+  "trust_tier": "official",
+  "quality_label": "beta",
+  "capability_modes": [
+    "local"
+  ],
+  "permissions": {
+    "network": "none",
+    "filesystem": "none",
+    "sends": [],
+    "persists": false,
+    "runs_external_binaries": false
+  },
+  "exposure": {
+    "surfaces": [
+      "cli"
+    ],
+    "default_exposure": "enabled",
+    "hosted_default": "allowlist_only",
+    "notes": [
+      "Official local-only workspace plugin.",
+      "Hosted/API/web/MCP exposure remains allowlist-only until exposure policy enforcement is implemented."
+    ]
+  },
+  "skills": [
+    {
+      "name": "parse_email_headers",
+      "category": "parser",
+      "description": "Parse an RFC822-style email header block into normalized header fields.",
+      "entrypoint": "parseEmailHeadersSkill"
+    },
+    {
+      "name": "review_email_header",
+      "category": "reviewer",
+      "description": "Review parsed email header observations and emit evidence-backed routing, authentication-result, and identity-mismatch signals without DNS validation or phishing verdicts.",
+      "entrypoint": "reviewEmailHeaderSkill"
+    }
+  ],
+  "docs": "docs/plugins/plugin-email.md",
+  "owned_paths": [
+    "plugins/plugin-email"
+  ],
+  "dependencies": [
+    "@security-workbench/schemas"
+  ]
+}

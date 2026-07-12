@@ -2,7 +2,7 @@
 
 Use this when you have raw email headers and want local routing, authentication-result, and identity-mismatch review.
 
-There is no registered email-header workflow yet, so use the manual chain.
+`plugin-email` owns the email-header parser and reviewer. There is no registered email-header workflow yet, so use the manual chain.
 
 ## Command
 

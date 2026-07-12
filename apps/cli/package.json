@@ -21,6 +21,7 @@
     "@security-workbench/core-reviewers": "workspace:*",
     "@security-workbench/core-utilities": "workspace:*",
     "@security-workbench/plugin-browser-extension": "workspace:*",
+    "@security-workbench/plugin-email": "workspace:*",
     "@security-workbench/plugin-mac-oui": "workspace:*",
     "@security-workbench/plugin-network-registries": "workspace:*",
     "@security-workbench/plugin-scanner-normalize": "workspace:*",

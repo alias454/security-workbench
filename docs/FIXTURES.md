@@ -32,7 +32,7 @@ fixtures/browser-extension/   plugin-browser-extension parser, reviewer, scorer,
 fixtures/certificates/        parse_pem_certificate
 fixtures/csv/                 parse_csv
 fixtures/dockerfile/          parse_dockerfile
-fixtures/email/               parse_email_headers
+fixtures/email/               plugin-email parser and reviewer fixtures
 fixtures/github-actions/      parse_github_actions_workflow
 fixtures/http-headers/        parse_http_headers
 fixtures/ip-prefixes/         parse_ip_prefix_list

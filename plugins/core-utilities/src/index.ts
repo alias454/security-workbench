@@ -14,7 +14,6 @@ export { htmlEntityDecodeSkill } from "./htmlEntityDecode.js";
 export { jsonFormatSkill } from "./jsonFormat.js";
 export { jsonParseSkill } from "./jsonParse.js";
 export { countLinesSkill, dedupeLinesSkill, removeEmptyLinesSkill, sortLinesSkill, trimLinesSkill } from "./lineUtils.js";
-export { parseEmailHeadersSkill } from "./parseEmailHeaders.js";
 export { parseJwtSkill } from "./parseJwt.js";
 export { quotedPrintableDecodeSkill } from "./quotedPrintableDecode.js";
 export { refangIocsSkill } from "./refangIocs.js";
@@ -39,7 +38,6 @@ import { htmlEntityDecodeSkill } from "./htmlEntityDecode.js";
 import { jsonFormatSkill } from "./jsonFormat.js";
 import { jsonParseSkill } from "./jsonParse.js";
 import { countLinesSkill, dedupeLinesSkill, removeEmptyLinesSkill, sortLinesSkill, trimLinesSkill } from "./lineUtils.js";
-import { parseEmailHeadersSkill } from "./parseEmailHeaders.js";
 import { parseJwtSkill } from "./parseJwt.js";
 import { quotedPrintableDecodeSkill } from "./quotedPrintableDecode.js";
 import { refangIocsSkill } from "./refangIocs.js";
@@ -89,5 +87,4 @@ export const skills = [
   extractCvesSkill,
   extractUuidsSkill,
   parseJwtSkill,
-  parseEmailHeadersSkill,
 ];

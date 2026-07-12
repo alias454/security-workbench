@@ -16,6 +16,7 @@ SMOKE_SECTIONS=(
   plugin:network-registries
   plugin:mac-oui
   plugin:url-triage
+  plugin:email
   plugin:browser-extension
   plugin:scanner-normalize
   plugin:core-output
@@ -619,11 +620,13 @@ run_ok_require_output_pattern "plugins list includes plugin-browser-extension" '
 run_ok_require_output_pattern "plugins list includes plugin-scanner-normalize" '^plugin-scanner-normalize[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins list includes plugin-network-registries" '^plugin-network-registries[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins list includes plugin-url-triage" '^plugin-url-triage[[:space:]]' "${CLI[@]}" plugins list --format tsv
+run_ok_require_output_pattern "plugins list includes plugin-email" '^plugin-email[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins minimal profile enables core-utilities" "core-utilities.*enabled.*minimal.*yes" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins minimal profile disables reviewers" "core-reviewers.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins minimal profile disables browser extension" "plugin-browser-extension.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins minimal profile disables scanner normalize" "plugin-scanner-normalize.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins minimal profile disables URL triage" "plugin-url-triage.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
+run_ok_require_output_pattern "plugins minimal profile disables email" "plugin-email.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins explicit enable overrides profile" "core-reviewers.*enabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --enable-plugin core-reviewers --format table
 run_ok_require_output_pattern "plugins explicit disable wins" "Status: disabled" "${CLI[@]}" plugins describe core-reviewers --enable-plugin core-reviewers --disable-plugin core-reviewers --format table
 run_ok_require_output_pattern "plugins explicit disable reason visible" "Selection reason: explicit_disable" "${CLI[@]}" plugins describe core-reviewers --enable-plugin core-reviewers --disable-plugin core-reviewers --format table
@@ -641,6 +644,8 @@ run_ok_require_output_pattern "explicit plugin enable adds reviewer skill" "^rev
 run_ok_reject_output_pattern "explicit plugin disable removes utility skill" "^base64_encode[[:space:]]" "${CLI[@]}" skills list --disable-plugin core-utilities --format tsv
 run_ok_require_output_pattern "explicit URL triage enable adds parse_url" '^parse_url[[:space:]]' "${CLI[@]}" skills list --profile minimal --enable-plugin plugin-url-triage --format tsv
 run_ok_reject_output_pattern "explicit URL triage disable removes parse_url" '^parse_url[[:space:]]' "${CLI[@]}" skills list --disable-plugin plugin-url-triage --format tsv
+run_ok_require_output_pattern "explicit email enable adds parse_email_headers" '^parse_email_headers[[:space:]]' "${CLI[@]}" skills list --profile minimal --enable-plugin plugin-email --format tsv
+run_ok_reject_output_pattern "explicit email disable removes parse_email_headers" '^parse_email_headers[[:space:]]' "${CLI[@]}" skills list --disable-plugin plugin-email --format tsv
 
 smoke_section "workflows"
 
@@ -707,8 +712,6 @@ run_ok "skills describe parse_jwt --format table" "${CLI[@]}" skills describe pa
 run_ok_require_output_pattern "skills describe parse_jwt includes detail card sections" "Use when" "${CLI[@]}" skills describe parse_jwt --format table
 run_ok "skills describe parse_jwt --format json" "${CLI[@]}" skills describe parse_jwt --format json
 run_ok "skills describe parse_jwt --format tsv" "${CLI[@]}" skills describe parse_jwt --format tsv
-run_ok "skills describe parse_email_headers --format table" "${CLI[@]}" skills describe parse_email_headers --format table
-run_ok "skills describe review_email_header --format table" "${CLI[@]}" skills describe review_email_header --format table
 smoke_section "plugin:core-parsers"
 
 run_ok "skills describe parse_http_headers --format table" "${CLI[@]}" skills describe parse_http_headers --format table
@@ -786,7 +789,6 @@ run_ok "parse_csv --format pretty" "${CLI[@]}" skills run parse_csv --input-file
 run_ok "parse_yaml from file" "${CLI[@]}" skills run parse_yaml --input-file "$TMP_ROOT/sample.yaml"
 run_ok "parse_yaml --format pretty" "${CLI[@]}" skills run parse_yaml --input-file "$TMP_ROOT/sample.yaml" --format pretty
 run_ok "parse_jwt alg none" "${CLI[@]}" skills run parse_jwt --input "$JWT_NONE"
-run_ok "parse_email_headers from file" "${CLI[@]}" skills run parse_email_headers --input-file "$TMP_ROOT/headers.txt"
 run_ok "html_entity_decode" "${CLI[@]}" skills run html_entity_decode --input 'Alert: &lt;script&gt;test&lt;/script&gt; &amp; &#x41;'
 run_ok "unicode_escape_decode" "${CLI[@]}" skills run unicode_escape_decode --input 'line1\nline2\t\u0041\u{1F600}'
 run_ok "quoted_printable_decode inline" "${CLI[@]}" skills run quoted_printable_decode --input 'Subject:=20Hello=20World=21=0ABody:=20caf=C3=A9'
@@ -972,13 +974,11 @@ run_ok "skills describe review_sbom --format table" "${CLI[@]}" skills describe 
 run_ok_require_output_pattern "reviewer list includes review_sbom" '^review_sbom[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
 run_ok "skills describe review_package --format table" "${CLI[@]}" skills describe review_package --format table
 run_ok_require_output_pattern "reviewer list includes review_package" '^review_package[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
-run_ok_require_output_pattern "reviewer list includes review_email_header" '^review_email_header[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
 run_ok_require_output_pattern "reviewer list includes review_security_headers" '^review_security_headers[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
 run_expect_fail "review_certificate rejects raw certificate-like object" "${CLI[@]}" skills run review_certificate --input '{"subject":"CN=raw"}'
 run_expect_fail "review_jwt rejects raw claim-like object" "${CLI[@]}" skills run review_jwt --input '{"sub":"123"}'
 run_expect_fail "review_sbom rejects raw package-like object" "${CLI[@]}" skills run review_sbom --input '{"name":"raw-package"}'
 run_expect_fail "review_package rejects raw package-like object" "${CLI[@]}" skills run review_package --input '{"name":"raw-package"}'
-run_expect_fail "review_email_header rejects raw header-like object" "${CLI[@]}" skills run review_email_header --input '{"from":"alerts@example.com"}'
 run_expect_fail "review_security_headers rejects raw header-like object" "${CLI[@]}" skills run review_security_headers --input '{"server":"example"}'
 
 CERT_REVIEW_INPUT="$TMP_ROOT/certificate.parsed.json"
@@ -1067,6 +1067,13 @@ chmod +x "$SECURITY_HEADERS_REVIEW_SCRIPT"
 
 run_ok "fixture review_security_headers security headers" "$SECURITY_HEADERS_REVIEW_SCRIPT"
 run_ok_require_output_pattern "review_security_headers pretty output includes cookie secure signal" 'security_headers\.cookie_secure_attribute_not_observed' "$SECURITY_HEADERS_REVIEW_SCRIPT"
+smoke_section "plugin:email"
+
+run_ok "skills describe parse_email_headers --format table" "${CLI[@]}" skills describe parse_email_headers --format table
+run_ok "skills describe review_email_header --format table" "${CLI[@]}" skills describe review_email_header --format table
+run_ok_require_output_pattern "reviewer list includes review_email_header" '^review_email_header[[:space:]]' "${CLI[@]}" skills list --category reviewer --format tsv
+run_expect_fail "review_email_header rejects raw header-like object" "${CLI[@]}" skills run review_email_header --input '{"from":"alerts@example.com"}'
+run_ok "parse_email_headers from file" "${CLI[@]}" skills run parse_email_headers --input-file "$TMP_ROOT/headers.txt"
 run_ok "fixture parse_email_headers sample" "${CLI[@]}" skills run parse_email_headers --input-file "$FIXTURES_ROOT/email/sample-headers.txt" --format pretty
 
 EMAIL_HEADER_REVIEW_INPUT="$TMP_ROOT/email-headers.parsed.json"
@@ -1081,6 +1088,9 @@ chmod +x "$EMAIL_HEADER_REVIEW_SCRIPT"
 
 run_ok "fixture review_email_header sample" "$EMAIL_HEADER_REVIEW_SCRIPT"
 run_ok_require_output_pattern "review_email_header pretty output includes missing auth results signal" 'email_header\.authentication_results_not_observed' "$EMAIL_HEADER_REVIEW_SCRIPT"
+
+smoke_section "plugin:core-parsers"
+
 run_ok "fixture parse_csv assets" "${CLI[@]}" skills run parse_csv --input-file "$FIXTURES_ROOT/csv/assets.csv" --format pretty
 run_ok "fixture parse_csv irregular rows" "${CLI[@]}" skills run parse_csv --input-file "$FIXTURES_ROOT/csv/irregular-rows.csv" --format pretty
 run_ok "fixture parse_yaml app config" "${CLI[@]}" skills run parse_yaml --input-file "$FIXTURES_ROOT/yaml/app-config.yaml" --format pretty

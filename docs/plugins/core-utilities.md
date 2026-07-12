@@ -12,7 +12,7 @@ Execution: local-only
 Network: none
 Persistence: none
 External binaries: none
-Implemented skills: 39
+Implemented skills: 38
 ```
 
 ## Purpose
@@ -42,7 +42,7 @@ lightweight parser-category utilities
 | JSON | `json_parse`, `json_format` |
 | Normalization/lines | `string_normalize`, `trim_lines`, `remove_empty_lines`, `dedupe_lines`, `sort_lines`, `count_lines` |
 | Indicator helpers | `normalize_indicators`, `defang_iocs`, `refang_iocs`, `extract_iocs`, `extract_urls`, `extract_domains`, `extract_emails`, `extract_ipv4`, `extract_hashes`, `extract_cves`, `extract_uuids` |
-| Parser-lite | `parse_jwt`, `parse_email_headers` |
+| Parser-lite | `parse_jwt` |
 
 ## Boundary
 
@@ -84,7 +84,6 @@ line utilities operate on one multiline string
 indicator extractors maintain source line metadata without per-match whole-prefix slicing
 normalize_indicators and extractors are pattern-based, not intelligence lookups
 parse_jwt does not verify signatures and does not expose the raw signature segment
-parse_email_headers performs no DNS/SPF/DKIM/DMARC/reputation checks
 normalize_indicators does not confirm IOC status or maliciousness
 ```
 
@@ -107,9 +106,6 @@ security-workbench skills run review_jwt --input-file /tmp/jwt.parsed.json --for
 security-workbench workflows run jwt_review --input-file "$PWD/fixtures/jwt/alg-none.jwt" --format pretty
 security-workbench workflows run package_manifest_review --input-file "$PWD/fixtures/package-json/basic-package.json" --format pretty
 security-workbench workflows run lockfile_review --input-file "$PWD/fixtures/lockfiles/package-lock.json" --format pretty
-security-workbench skills run parse_email_headers --input-file "$PWD/fixtures/email/sample-headers.txt" --format pretty
-security-workbench skills run parse_email_headers --input-file "$PWD/fixtures/email/auth-results-headers.txt" > /tmp/email-headers.parsed.json
-security-workbench skills run review_email_header --input-file /tmp/email-headers.parsed.json --format pretty
 ```
 
 ## Test themes
@@ -121,7 +117,6 @@ strict malformed input rejection where relevant
 local-only permission declarations
 index registration coverage
 redaction-sensitive JWT behavior
-email header folding behavior
 indicator normalization, IOC extraction, and deduplication
 worst-case line-number tracking behavior
 line utility behavior
@@ -136,7 +131,7 @@ Examples:
 
 ```text
 plugin-url-triage      → url_decode, normalize_indicators, extract_urls, defang_iocs
-plugin-email           → parse_email_headers, normalize_indicators, extract_urls, extract_emails
+plugin-email           → normalize_indicators, extract_urls, extract_emails
 jwt_review             → parse_jwt
 plugin-scanner-normalize → json_parse, extract_cves, line utilities
 plugin-browser-extension → json_parse, extract_domains

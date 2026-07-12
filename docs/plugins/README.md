@@ -13,6 +13,7 @@ plugins/plugin-browser-extension
 plugins/plugin-network-registries
 plugins/plugin-mac-oui
 plugins/plugin-url-triage
+plugins/plugin-email
 plugins/core-reviewers
 plugins/plugin-scanner-normalize
 plugins/core-output
@@ -29,14 +30,15 @@ Current registered skills:
 
 ```text
 92 total
-39 core-utilities
+38 core-utilities
 9 core-parsers
 4 plugin-browser-extension
 12 plugin-scanner-normalize
 12 plugin-network-registries
 4 plugin-mac-oui
 3 plugin-url-triage
-6 core-reviewers
+2 plugin-email
+5 core-reviewers
 3 core-output
 transform, parser, reviewer, scoring, and output categories
 ```
@@ -45,14 +47,15 @@ transform, parser, reviewer, scoring, and output categories
 
 | Package | Skills | Role |
 |---|---:|---|
-| `plugins/core-utilities` | 39 | deterministic transforms and lightweight parser-category utilities |
+| `plugins/core-utilities` | 38 | deterministic transforms and lightweight parser-category utilities |
 | `plugins/core-parsers` | 9 | richer generic local artifact/document parsers and shared parser primitives |
 | `plugins/plugin-browser-extension` | 4 | browser extension parsing, permission review, deterministic scoring, finding generation, and workflow ownership |
 | `plugins/plugin-scanner-normalize` | 12 | scanner parsing, normalization, deduplication, merging, summary, and static-analysis triage |
 | `plugins/plugin-network-registries` | 12 | local ASN/IP prefix registry parsers, normalization, lookup, and review |
 | `plugins/plugin-mac-oui` | 4 | local MAC address parsing, OUI registry snapshot normalization, and local MAC vendor lookup |
 | `plugins/plugin-url-triage` | 3 | defanged URL extraction, credential-safe URL parsing, and evidence-backed structural review |
-| `plugins/core-reviewers` | 6 | deterministic local evidence-backed reviewer skills |
+| `plugins/plugin-email` | 2 | local email-header parsing and evidence-backed routing/authentication review |
+| `plugins/core-reviewers` | 5 | deterministic local evidence-backed reviewer skills |
 | `plugins/core-output` | 3 | deterministic local finding and export output skills |
 
 ## core-utilities inventory
@@ -91,7 +94,6 @@ extract_hashes
 extract_cves
 extract_uuids
 parse_jwt
-parse_email_headers
 trim_lines
 remove_empty_lines
 dedupe_lines
@@ -187,6 +189,15 @@ review_url
 
 URL triage remains a recipe-level manual chain. No registered workflow is added by the package-boundary migration.
 
+## plugin-email inventory
+
+```text
+parse_email_headers
+review_email_header
+```
+
+Email-header review remains a recipe-level manual chain. No registered workflow is added by the package-boundary migration.
+
 ## core-reviewers inventory
 
 ```text
@@ -194,7 +205,6 @@ review_certificate
 review_jwt
 review_sbom
 review_package
-review_email_header
 review_security_headers
 ```
 
@@ -353,6 +363,7 @@ plugins/plugin-scanner-normalize/plugin.security-workbench.json
 plugins/plugin-network-registries/plugin.security-workbench.json
 plugins/plugin-mac-oui/plugin.security-workbench.json
 plugins/plugin-url-triage/plugin.security-workbench.json
+plugins/plugin-email/plugin.security-workbench.json
 plugins/core-reviewers/plugin.security-workbench.json
 plugins/core-output/plugin.security-workbench.json
 ```
@@ -424,13 +435,13 @@ plugin-scanner-normalize
 plugin-network-registries
 plugin-mac-oui
 plugin-url-triage
+plugin-email
 ```
 
 Future first-party/plugin families:
 
 ```text
 plugin-infrastructure-intel
-plugin-email
 plugin-certificates
 plugin-packages
 plugin-sbom

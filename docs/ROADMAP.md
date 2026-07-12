@@ -7,7 +7,7 @@ Current baseline:
 ```text
 CLI skill and workflow runners
 local-only runtime policy and safe input handling
-core transform/parser/reviewer/output plugins plus browser-extension, scanner-normalize, network-registries, MAC/OUI, and URL-triage domain plugins
+core transform/parser/reviewer/output plugins plus browser-extension, scanner-normalize, network-registries, MAC/OUI, URL-triage, and email domain plugins
 registered browser-extension, static-analysis triage, certificate, JWT, SBOM, package-manifest, and lockfile review workflows
 stable workflow definition validation
 full smoke, source audit, and Semgrep validation
@@ -39,11 +39,10 @@ pnpm typecheck:test
 Current active phase: First-party Plugin Family Extraction.
 
 ```text
-1. Extract email review.
-2. Extract certificate review.
-3. Extract package review.
-4. Extract SBOM review.
-5. Add the remaining approved local-only capabilities in tracked order: RIR WHOIS parsing, phishing signal review, AI workflow review, Notion Markdown export, and vulnerability intake.
+1. Extract certificate review.
+2. Extract package review.
+3. Extract SBOM review.
+4. Add the remaining approved local-only capabilities in tracked order: RIR WHOIS parsing, phishing signal review, AI workflow review, Notion Markdown export, and vulnerability intake.
 ```
 
 Sequence rule:
@@ -83,7 +82,6 @@ Manual review chains also exist for URL structure review, email header review, H
 Continue the approved first-party plugin family work in this order:
 
 ```text
-email
 certificates
 packages
 SBOM
@@ -168,12 +166,12 @@ plugin-scanner-normalize
 plugin-network-registries
 plugin-mac-oui
 plugin-url-triage
+plugin-email
 ```
 
 Approved remaining extraction sequence from current core packages:
 
 ```text
-plugin-email
 plugin-certificates
 plugin-packages
 plugin-sbom

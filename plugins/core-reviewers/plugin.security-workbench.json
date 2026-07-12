@@ -36,12 +36,6 @@
       "entrypoint": "reviewCertificateSkill"
     },
     {
-      "name": "review_email_header",
-      "category": "reviewer",
-      "description": "Review parsed email header observations and emit evidence-backed routing, authentication-result, and identity-mismatch signals without DNS validation or phishing verdicts.",
-      "entrypoint": "reviewEmailHeaderSkill"
-    },
-    {
       "name": "review_jwt",
       "category": "reviewer",
       "description": "Review parsed JWT header and claim observations without verifying signatures or performing network lookups.",
