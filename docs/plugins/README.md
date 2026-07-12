@@ -378,9 +378,11 @@ Persistent local controls:
 ```text
 plugins enable <plugin>     persistently enable a known discovered plugin
 plugins disable <plugin>    persistently disable a known discovered plugin
+plugins reset <plugin>      remove one persisted override and follow the selected profile
+plugins reset --all         remove all persisted plugin overrides
 ```
 
-The state file is `${XDG_CONFIG_HOME:-~/.config}/security-workbench/config.json`. Unknown names are rejected with installation guidance; these commands do not install packages.
+The state file is `${XDG_CONFIG_HOME:-~/.config}/security-workbench/config.json`. Unknown names are rejected with installation guidance for enable/disable. Reset may clear a stale configured name that is no longer discovered. These commands do not install packages. Resetting the final override removes the state file.
 
 Per-invocation controls:
 
