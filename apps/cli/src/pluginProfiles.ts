@@ -1,20 +1,34 @@
-import type { PluginProfileDefinition } from "@security-workbench/schemas";
+import { skills as outputSkills } from "@security-workbench/core-output";
+import { skills as parserSkills } from "@security-workbench/core-parsers";
+import { skills as reviewerSkills } from "@security-workbench/core-reviewers";
+import { skills as scoringSkills } from "@security-workbench/core-scoring";
+import { skills as utilitySkills } from "@security-workbench/core-utilities";
+import { skills as macOuiSkills } from "@security-workbench/plugin-mac-oui";
+import { skills as networkRegistrySkills } from "@security-workbench/plugin-network-registries";
+import type { PluginProfileDefinition, Skill } from "@security-workbench/schemas";
 
 export const DEFAULT_PLUGIN_PROFILE_NAME = "default";
+
+export interface OfficialPluginRuntime {
+  readonly name: string;
+  readonly skills: readonly Skill<unknown, unknown>[];
+}
+
+export const officialPluginRuntimes: readonly OfficialPluginRuntime[] = [
+  { name: "core-utilities", skills: utilitySkills },
+  { name: "core-parsers", skills: parserSkills },
+  { name: "plugin-network-registries", skills: networkRegistrySkills },
+  { name: "plugin-mac-oui", skills: macOuiSkills },
+  { name: "core-reviewers", skills: reviewerSkills },
+  { name: "core-scoring", skills: scoringSkills },
+  { name: "core-output", skills: outputSkills },
+];
 
 export const officialPluginProfiles = [
   {
     name: DEFAULT_PLUGIN_PROFILE_NAME,
     description: "Enable every valid official first-party workspace plugin.",
-    plugins: [
-      "core-output",
-      "core-parsers",
-      "core-reviewers",
-      "core-scoring",
-      "core-utilities",
-      "plugin-mac-oui",
-      "plugin-network-registries",
-    ],
+    plugins: officialPluginRuntimes.map((plugin) => plugin.name),
   },
   {
     name: "minimal",

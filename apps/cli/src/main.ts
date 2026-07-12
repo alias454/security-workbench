@@ -4,32 +4,35 @@ import {
   discoverWorkspacePlugins,
   errorMessage,
   isSecurityWorkbenchError,
+  resolveLocalPluginSelection,
   resolvePluginProfile,
   SkillRegistry,
   SkillRunner,
+  ValidationError,
   WorkflowRegistry,
   WorkflowRunner,
-  type ProfiledWorkspacePluginDiscoveryRecord,
+  type ResolvedWorkspacePluginRecord,
 } from "@security-workbench/core";
-import { skills as outputSkills } from "@security-workbench/core-output";
-import { skills as parserSkills } from "@security-workbench/core-parsers";
-import { skills as reviewerSkills } from "@security-workbench/core-reviewers";
-import { skills as scoringSkills } from "@security-workbench/core-scoring";
-import { skills as utilitySkills } from "@security-workbench/core-utilities";
-import { skills as macOuiSkills } from "@security-workbench/plugin-mac-oui";
-import { skills as networkRegistrySkills } from "@security-workbench/plugin-network-registries";
 import {
   skillCategoryValues,
   type Skill,
   type WorkflowDefinition,
 } from "@security-workbench/schemas";
-import { parseCliArgs, readBoundedUtf8File } from "./args.js";
+import {
+  parseCliArgs,
+  readBoundedUtf8File,
+  type CliPluginControlOptions,
+} from "./args.js";
 import { formatSkillDescription } from "./describeFormat.js";
 import { formatSkillList } from "./listFormat.js";
 import { formatPluginDescription } from "./pluginDescribeFormat.js";
 import { formatPluginList } from "./pluginListFormat.js";
 import { resolvePluginWorkspaceRoot } from "./pluginWorkspaceRoot.js";
-import { officialPluginProfiles } from "./pluginProfiles.js";
+import {
+  DEFAULT_PLUGIN_PROFILE_NAME,
+  officialPluginProfiles,
+  officialPluginRuntimes,
+} from "./pluginProfiles.js";
 import { formatSkillRunResult } from "./runFormat.js";
 import { workflows } from "./workflows.js";
 import { formatWorkflowDescription } from "./workflowDescribeFormat.js";
@@ -67,10 +70,15 @@ function skillsHelp(): string {
     "Security Workbench skills",
     "",
     "Usage:",
-    "  security-workbench skills list",
-    "  security-workbench skills describe <skill>",
-    "  security-workbench skills run <skill> --input <text>",
-    "  security-workbench skills run <skill> --input-file <path>",
+    "  security-workbench skills list [plugin controls]",
+    "  security-workbench skills describe <skill> [plugin controls]",
+    "  security-workbench skills run <skill> --input <text> [plugin controls]",
+    "  security-workbench skills run <skill> --input-file <path> [plugin controls]",
+    "",
+    "Plugin controls:",
+    "  --profile <profile>",
+    "  --enable-plugin <plugin>",
+    "  --disable-plugin <plugin>",
   ].join("\n");
 }
 
@@ -79,8 +87,13 @@ function pluginsHelp(): string {
     "Security Workbench plugins",
     "",
     "Usage:",
-    "  security-workbench plugins list [--profile <profile>]",
-    "  security-workbench plugins describe <plugin> [--profile <profile>]",
+    "  security-workbench plugins list [plugin controls]",
+    "  security-workbench plugins describe <plugin> [plugin controls]",
+    "",
+    "Plugin controls:",
+    "  --profile <profile>",
+    "  --enable-plugin <plugin>",
+    "  --disable-plugin <plugin>",
   ].join("\n");
 }
 
@@ -89,9 +102,14 @@ function workflowsHelp(): string {
     "Security Workbench workflows",
     "",
     "Usage:",
-    "  security-workbench workflows list",
-    "  security-workbench workflows describe <workflow>",
-    "  security-workbench workflows run <workflow> --input-file <path>",
+    "  security-workbench workflows list [plugin controls]",
+    "  security-workbench workflows describe <workflow> [plugin controls]",
+    "  security-workbench workflows run <workflow> --input-file <path> [plugin controls]",
+    "",
+    "Plugin controls:",
+    "  --profile <profile>",
+    "  --enable-plugin <plugin>",
+    "  --disable-plugin <plugin>",
   ].join("\n");
 }
 
@@ -123,9 +141,9 @@ function discoverySummary(
 }
 
 function resolvePluginRecord(
-  records: readonly ProfiledWorkspacePluginDiscoveryRecord[],
+  records: readonly ResolvedWorkspacePluginRecord[],
   pluginName: string,
-): ProfiledWorkspacePluginDiscoveryRecord {
+): ResolvedWorkspacePluginRecord {
   const directoryMatch = records.find((record) => record.directory_name === pluginName);
   if (directoryMatch !== undefined) {
     return directoryMatch;
@@ -134,45 +152,87 @@ function resolvePluginRecord(
   const manifestMatches = records.filter((record) => record.manifest?.name === pluginName);
 
   if (manifestMatches.length > 1) {
-    throw new Error(`Plugin name is ambiguous: ${pluginName}`);
+    throw new ValidationError(`Plugin name is ambiguous: ${pluginName}`);
   }
 
   if (manifestMatches.length === 1) {
-    return manifestMatches[0] as ProfiledWorkspacePluginDiscoveryRecord;
+    return manifestMatches[0] as ResolvedWorkspacePluginRecord;
   }
 
-  throw new Error(`Unknown plugin: ${pluginName}`);
+  throw new ValidationError(`Unknown plugin: ${pluginName}`);
 }
 
-function buildSkillRegistry(): SkillRegistry {
+function pluginIdentity(record: ResolvedWorkspacePluginRecord): string {
+  return record.manifest?.name ?? record.directory_name;
+}
+
+function assertRuntimeManifestAlignment(
+  record: ResolvedWorkspacePluginRecord,
+  runtimeSkillNames: readonly string[],
+): void {
+  if (record.manifest === undefined) {
+    throw new ValidationError(`Enabled plugin has no valid manifest: ${pluginIdentity(record)}`);
+  }
+
+  const declared = record.manifest.skills.map((skill) => skill.name).sort();
+  const runtime = [...runtimeSkillNames].sort();
+  if (declared.length !== runtime.length || declared.some((name, index) => name !== runtime[index])) {
+    throw new ValidationError(
+      `Plugin manifest/runtime skill mismatch for ${record.manifest.name}.`,
+    );
+  }
+}
+
+async function resolvePluginSelection(
+  options: CliPluginControlOptions,
+): Promise<readonly ResolvedWorkspacePluginRecord[]> {
+  const runtimeNames = new Set<string>(officialPluginRuntimes.map((plugin) => plugin.name));
+  for (const pluginName of options.enablePlugins) {
+    if (!runtimeNames.has(pluginName)) {
+      throw new ValidationError(
+        `Plugin is not available for static local registration: ${pluginName}`,
+      );
+    }
+  }
+
+  const workspaceRoot = await resolvePluginWorkspaceRoot();
+  const discoveredPlugins = await discoverWorkspacePlugins(workspaceRoot);
+  const profile = resolvePluginProfile(
+    discoveredPlugins,
+    officialPluginProfiles,
+    options.profile,
+  );
+
+  return resolveLocalPluginSelection(profile.plugins, {
+    enable_plugins: options.enablePlugins,
+    disable_plugins: options.disablePlugins,
+  });
+}
+
+function buildSkillRegistry(
+  plugins: readonly ResolvedWorkspacePluginRecord[],
+): SkillRegistry {
   const registry = new SkillRegistry();
 
-  for (const skill of utilitySkills) {
-    registry.register(skill);
-  }
+  for (const runtime of officialPluginRuntimes) {
+    const matches = plugins.filter((plugin) => pluginIdentity(plugin) === runtime.name);
+    if (matches.length !== 1) {
+      throw new ValidationError(`Expected one workspace plugin record for ${runtime.name}.`);
+    }
 
-  for (const skill of parserSkills) {
-    registry.register(skill);
-  }
+    const plugin = matches[0] as ResolvedWorkspacePluginRecord;
+    if (!plugin.enabled) {
+      continue;
+    }
 
-  for (const skill of networkRegistrySkills) {
-    registry.register(skill);
-  }
+    assertRuntimeManifestAlignment(
+      plugin,
+      runtime.skills.map((skill) => skill.metadata.name),
+    );
 
-  for (const skill of macOuiSkills) {
-    registry.register(skill);
-  }
-
-  for (const skill of reviewerSkills) {
-    registry.register(skill);
-  }
-
-  for (const skill of scoringSkills) {
-    registry.register(skill);
-  }
-
-  for (const skill of outputSkills) {
-    registry.register(skill);
+    for (const skill of runtime.skills) {
+      registry.register(skill);
+    }
   }
 
   return registry;
@@ -181,12 +241,24 @@ function buildSkillRegistry(): SkillRegistry {
 function buildWorkflowRegistry(skillRegistry: SkillRegistry): WorkflowRegistry {
   const registry = new WorkflowRegistry();
   const knownSkillNames = skillRegistry.list().map((skill) => skill.metadata.name);
+  const knownSkillSet = new Set(knownSkillNames);
 
   for (const workflow of workflows) {
+    if (!workflow.steps.every((step) => knownSkillSet.has(step.skill))) {
+      continue;
+    }
     registry.register(workflow, { knownSkillNames });
   }
 
   return registry;
+}
+
+function defaultPluginControls(): CliPluginControlOptions {
+  return {
+    profile: DEFAULT_PLUGIN_PROFILE_NAME,
+    enablePlugins: [],
+    disablePlugins: [],
+  };
 }
 
 async function resolveInput(command: ReturnType<typeof parseCliArgs>): Promise<string> {
@@ -228,24 +300,21 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
       return 0;
     }
 
-    if (command.kind === "plugins_list" || command.kind === "plugins_describe") {
-      const workspaceRoot = await resolvePluginWorkspaceRoot();
-      const discoveredPlugins = await discoverWorkspacePlugins(workspaceRoot);
-      const profile = resolvePluginProfile(
-        discoveredPlugins,
-        officialPluginProfiles,
-        command.options.profile,
-      );
+    const controls = command.kind === "list"
+      ? defaultPluginControls()
+      : command.options;
+    const plugins = await resolvePluginSelection(controls);
 
-      if (command.kind === "plugins_list") {
-        const output = formatPluginList(profile.plugins, command.options);
-        if (output.length > 0) {
-          console.log(output);
-        }
-        return 0;
+    if (command.kind === "plugins_list") {
+      const output = formatPluginList(plugins, command.options);
+      if (output.length > 0) {
+        console.log(output);
       }
+      return 0;
+    }
 
-      const plugin = resolvePluginRecord(profile.plugins, command.pluginName);
+    if (command.kind === "plugins_describe") {
+      const plugin = resolvePluginRecord(plugins, command.pluginName);
       const output = formatPluginDescription(plugin, command.options);
       if (output.length > 0) {
         console.log(output);
@@ -253,7 +322,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
       return 0;
     }
 
-    const skillRegistry = buildSkillRegistry();
+    const skillRegistry = buildSkillRegistry(plugins);
     const workflowRegistry = buildWorkflowRegistry(skillRegistry);
 
     if (command.kind === "list") {

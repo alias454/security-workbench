@@ -43,6 +43,8 @@ shared safe pretty-output rendering
 first-party workflow display models
 bounded first-party workspace plugin manifest discovery
 CLI plugins list / describe
+plugin quality labels and local default/minimal profiles
+per-invocation plugin enable/disable registration controls
 fixture-backed smoke script
 ```
 
@@ -95,6 +97,10 @@ security-workbench skills list
 security-workbench workflows list --format table
 security-workbench plugins list --format table
 security-workbench plugins describe core-utilities
+security-workbench plugins list --profile minimal --format table
+security-workbench skills list --profile minimal
+security-workbench skills list --profile minimal --enable-plugin core-reviewers
+security-workbench workflows list --disable-plugin core-reviewers
 ```
 
 Run a single skill:
@@ -112,6 +118,16 @@ security-workbench workflows run jwt_review \
 ```
 
 For task-oriented commands, see `docs/USE_CASES.md` and `docs/recipes/README.md`.
+
+Plugin controls are local to each invocation:
+
+```text
+--profile <profile>          select the default or minimal built-in profile
+--enable-plugin <plugin>    enable a valid statically wired first-party plugin
+--disable-plugin <plugin>   disable a plugin; explicit disable wins on conflict
+```
+
+The default profile preserves the full current first-party capability set. The minimal profile enables `core-utilities`, `core-parsers`, and `core-output`. These controls filter registration only; they do not install code, dynamically import plugins, persist configuration, or grant network/filesystem permissions. Workflows whose required skills are unavailable are omitted from the executable workflow registry.
 
 ## Output formats
 

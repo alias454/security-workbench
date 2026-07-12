@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PluginManifest, PluginProfileDefinition } from "@security-workbench/schemas";
 import {
+  resolveLocalPluginSelection,
   resolvePluginProfile,
   type WorkspacePluginDiscoveryRecord,
 } from "../src/index.js";
@@ -123,5 +124,86 @@ describe("resolvePluginProfile", () => {
     expect(() => resolvePluginProfile(records, profiles, "default", { max_plugins_per_profile: 1 })).toThrow(
       "Plugin profile default exceeds maximum of 1 plugins.",
     );
+  });
+});
+
+describe("resolveLocalPluginSelection", () => {
+  it("uses profile membership as the default effective state", () => {
+    const profiled = resolvePluginProfile(records, profiles, "minimal").plugins;
+    const selected = resolveLocalPluginSelection(profiled);
+
+    expect(selected.map((plugin) => ({
+      name: plugin.manifest?.name,
+      state: plugin.state,
+      enabled: plugin.enabled,
+      reason: plugin.selection_reason,
+    }))).toEqual([
+      { name: "plugin-a", state: "enabled", enabled: true, reason: "profile" },
+      { name: "plugin-b", state: "disabled", enabled: false, reason: "profile" },
+    ]);
+  });
+
+  it("applies explicit enable and disable overrides with disable winning", () => {
+    const profiled = resolvePluginProfile(records, profiles, "minimal").plugins;
+    const selected = resolveLocalPluginSelection(profiled, {
+      enable_plugins: ["plugin-b", "plugin-a"],
+      disable_plugins: ["plugin-a"],
+    });
+
+    expect(selected.map((plugin) => ({
+      name: plugin.manifest?.name,
+      state: plugin.state,
+      reason: plugin.selection_reason,
+      notes: plugin.selection_notes,
+    }))).toEqual([
+      {
+        name: "plugin-a",
+        state: "disabled",
+        reason: "explicit_disable",
+        notes: ["Explicit disable overrides explicit enable."],
+      },
+      {
+        name: "plugin-b",
+        state: "enabled",
+        reason: "explicit_enable",
+        notes: ["Plugin enabled by explicit local override."],
+      },
+    ]);
+  });
+
+  it("never enables an invalid plugin", () => {
+    const invalidRecord: WorkspacePluginDiscoveryRecord = {
+      ...record("plugin-b"),
+      valid: false,
+      errors: ["Invalid manifest."],
+    };
+    const profiled = resolvePluginProfile(
+      [record("plugin-a"), invalidRecord],
+      profiles,
+      "default",
+    ).plugins;
+    const selected = resolveLocalPluginSelection(profiled, {
+      enable_plugins: ["plugin-b"],
+    });
+
+    expect(selected[1]).toMatchObject({
+      state: "invalid",
+      enabled: false,
+      explicitly_enabled: true,
+      selection_reason: "invalid",
+      selection_notes: ["Invalid manifest."],
+    });
+  });
+
+  it("rejects unknown and duplicate local overrides", () => {
+    const profiled = resolvePluginProfile(records, profiles, "default").plugins;
+
+    expect(() => resolveLocalPluginSelection(profiled, {
+      enable_plugins: ["missing"],
+    })).toThrow("enable_plugins references unknown workspace plugin: missing");
+
+    expect(() => resolveLocalPluginSelection(profiled, {
+      disable_plugins: ["plugin-a", "plugin-a"],
+    })).toThrow("disable_plugins contains duplicate plugin: plugin-a");
   });
 });

@@ -325,26 +325,33 @@ plugins/core-scoring/plugin.security-workbench.json
 plugins/core-output/plugin.security-workbench.json
 ```
 
-Workspace discovery is metadata-only and does not change the current static CLI registration behavior. The CLI exposes the validated catalog through `security-workbench plugins list` and `security-workbench plugins describe <plugin>`. Human-readable output bounds, sanitizes, redacts, and defangs plugin-authored metadata; JSON describe output preserves the complete bounded manifest record. Quality labels are now required manifest metadata and are shown by plugin list and describe output. They describe maturity only and do not imply trust, validity, enablement, policy compliance, or sandboxing. Built-in `default` and `minimal` local profiles are now visible through plugin list and describe output. Profile membership remains distinct from validity, quality, trust, and effective runtime state. Enable/disable registration control, install commands, and external plugin execution remain separate work.
+Workspace discovery is metadata-only and never imports discovered entrypoints. The CLI exposes the validated catalog and effective per-invocation registration state through `security-workbench plugins list` and `security-workbench plugins describe <plugin>`. Human-readable output bounds, sanitizes, redacts, and defangs plugin-authored metadata; JSON describe output preserves the complete bounded manifest record. Quality labels are required manifest metadata and describe maturity only; they do not imply trust, validity, enablement, policy compliance, or sandboxing. Built-in `default` and `minimal` profiles establish the initial registration set. Explicit local enable/disable overrides then filter the statically imported first-party plugin skills, with disable winning and invalid plugins remaining unavailable.
 
 Maintenance guidance for adding or changing plugin skills, manifests, docs, fixtures, and smoke coverage lives in `docs/plugins/MAINTENANCE.md`.
 
-## Plugin enable/disable direction
+## Plugin enable/disable behavior
 
-Current first-party plugins are workspace packages wired directly by the CLI. The `default` profile includes every official plugin; the `minimal` profile includes core transforms, parsers, and output helpers. Profile selection is currently a read-only discovery view. There is no dynamic plugin loader, external plugin installer, or persisted enable/disable configuration yet.
+Current first-party plugins remain statically imported by the CLI. The `default` profile includes every official plugin; the `minimal` profile includes `core-utilities`, `core-parsers`, and `core-output`.
 
-Future enable/disable behavior should control runtime registration and discovery:
+Per-invocation controls:
 
 ```text
-enabled plugin: validated capabilities may register with the runtime
-disabled plugin: skills and workflows are not registered
-invalid plugin: affected capabilities fail closed with visible diagnostics
-blocked plugin: capabilities remain unavailable because policy or exposure rules deny them
+--profile <profile>          choose the initial plugin set
+--enable-plugin <plugin>    add a valid statically wired official plugin
+--disable-plugin <plugin>   remove a plugin; disable wins on conflict
 ```
 
-Enablement is not a trust guarantee and does not grant permissions. A plugin still needs declared permissions, policy compliance, exposure metadata for non-CLI surfaces, tests, docs, and review appropriate to its behavior.
+The effective state controls registration:
 
-Disablement removes a capability from registration/discovery, but runtime policy must still enforce network, filesystem, persistence, external binary, and exposure controls for every enabled capability.
+```text
+enabled plugin: validated imported skills register with the runtime
+disabled plugin: skills are not registered
+invalid plugin: affected capabilities fail closed with visible diagnostics
+missing manifest: affected capabilities fail closed with visible diagnostics
+dependent workflow: omitted when any required skill is unavailable
+```
+
+There is no dynamic plugin loader, external plugin installer, or persisted enable/disable configuration. Enablement is not a trust guarantee and does not grant network, filesystem, persistence, external binary, or exposure permissions. Runtime policy remains responsible for those boundaries.
 
 ## Planned plugin families
 

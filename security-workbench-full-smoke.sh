@@ -605,15 +605,19 @@ run_ok_require_output_pattern "transform list includes normalize_indicators" '^n
 
 run_ok "plugins list" "${CLI[@]}" plugins list
 run_ok "plugins list --format table" "${CLI[@]}" plugins list --format table
-run_ok_require_output_pattern "plugins list table uses Status column" "Status" "${CLI[@]}" plugins list --format table
+run_ok_require_output_pattern "plugins list table uses State column" "State" "${CLI[@]}" plugins list --format table
 run_ok_require_output_pattern "plugins list table uses Quality column" "Quality" "${CLI[@]}" plugins list --format table
 run_ok "plugins list --format json" "${CLI[@]}" plugins list --format json
 run_ok "plugins list --format tsv" "${CLI[@]}" plugins list --format tsv
 run_ok "list plugins alias" "${CLI[@]}" list plugins
+run_ok_require_output_pattern "list plugins alias forwards profile" "core-reviewers.*disabled.*minimal.*no" "${CLI[@]}" list plugins --profile minimal --format table
 run_ok_require_output_pattern "plugins list includes core-utilities" '^core-utilities[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins list includes plugin-network-registries" '^plugin-network-registries[[:space:]]' "${CLI[@]}" plugins list --format tsv
-run_ok_require_output_pattern "plugins minimal profile marks core-utilities included" "core-utilities.*minimal.*yes" "${CLI[@]}" plugins list --profile minimal --format table
-run_ok_require_output_pattern "plugins minimal profile marks reviewers excluded" "core-reviewers.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
+run_ok_require_output_pattern "plugins minimal profile enables core-utilities" "core-utilities.*enabled.*minimal.*yes" "${CLI[@]}" plugins list --profile minimal --format table
+run_ok_require_output_pattern "plugins minimal profile disables reviewers" "core-reviewers.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
+run_ok_require_output_pattern "plugins explicit enable overrides profile" "core-reviewers.*enabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --enable-plugin core-reviewers --format table
+run_ok_require_output_pattern "plugins explicit disable wins" "State: disabled" "${CLI[@]}" plugins describe core-reviewers --enable-plugin core-reviewers --disable-plugin core-reviewers --format table
+run_ok_require_output_pattern "plugins explicit disable reason visible" "Selection reason: explicit_disable" "${CLI[@]}" plugins describe core-reviewers --enable-plugin core-reviewers --disable-plugin core-reviewers --format table
 run_ok "plugins describe core-utilities" "${CLI[@]}" plugins describe core-utilities
 run_ok "plugins describe core-utilities --format table" "${CLI[@]}" plugins describe core-utilities --format table
 run_ok_require_output_pattern "plugins describe includes Permissions" "Permissions" "${CLI[@]}" plugins describe core-utilities --format table
@@ -621,6 +625,11 @@ run_ok_require_output_pattern "plugins describe includes quality label" "Quality
 run_ok_require_output_pattern "plugins describe includes selected profile" "Profile: minimal" "${CLI[@]}" plugins describe core-utilities --profile minimal --format table
 run_ok "plugins describe core-utilities --format json" "${CLI[@]}" plugins describe core-utilities --format json
 run_ok "plugins describe core-utilities --format tsv" "${CLI[@]}" plugins describe core-utilities --format tsv
+
+run_ok_require_output_pattern "minimal skills include parser capability" "^parse_jwt[[:space:]]" "${CLI[@]}" skills list --profile minimal --format tsv
+run_ok_reject_output_pattern "minimal skills exclude reviewer capability" "^review_jwt[[:space:]]" "${CLI[@]}" skills list --profile minimal --format tsv
+run_ok_require_output_pattern "explicit plugin enable adds reviewer skill" "^review_jwt[[:space:]]" "${CLI[@]}" skills list --profile minimal --enable-plugin core-reviewers --format tsv
+run_ok_reject_output_pattern "explicit plugin disable removes utility skill" "^base64_encode[[:space:]]" "${CLI[@]}" skills list --disable-plugin core-utilities --format tsv
 
 smoke_section "workflows"
 
@@ -635,6 +644,9 @@ run_ok_require_output_pattern "workflows list includes jwt_review" "^jwt_review[
 run_ok_require_output_pattern "workflows list includes sbom_review" "^sbom_review[[:space:]]" "${CLI[@]}" workflows list --format tsv
 run_ok_require_output_pattern "workflows list includes package_manifest_review" "^package_manifest_review[[:space:]]" "${CLI[@]}" workflows list --format tsv
 run_ok_require_output_pattern "workflows list includes lockfile_review" "^lockfile_review[[:space:]]" "${CLI[@]}" workflows list --format tsv
+run_ok_reject_output_pattern "minimal profile omits reviewer workflow" "^jwt_review[[:space:]]" "${CLI[@]}" workflows list --profile minimal --format tsv
+run_ok_require_output_pattern "explicit reviewer enable restores jwt workflow" "^jwt_review[[:space:]]" "${CLI[@]}" workflows list --profile minimal --enable-plugin core-reviewers --format tsv
+run_ok_reject_output_pattern "explicit reviewer disable removes jwt workflow" "^jwt_review[[:space:]]" "${CLI[@]}" workflows list --disable-plugin core-reviewers --format tsv
 run_ok "workflows describe jwt_review" "${CLI[@]}" workflows describe jwt_review
 run_ok "workflows describe jwt_review --format table" "${CLI[@]}" workflows describe jwt_review --format table
 run_ok "workflows describe jwt_review --format json" "${CLI[@]}" workflows describe jwt_review --format json
@@ -781,6 +793,9 @@ run_expect_fail "plugins list rejects bad --format" "${CLI[@]}" plugins list --f
 run_expect_fail "plugins describe requires plugin name" "${CLI[@]}" plugins describe
 run_expect_fail "plugins describe rejects unknown plugin" "${CLI[@]}" plugins describe no_such_plugin
 run_expect_fail "plugins list rejects unknown profile" "${CLI[@]}" plugins list --profile no_such_profile
+run_expect_fail "plugins list rejects unknown enable override" "${CLI[@]}" plugins list --enable-plugin no_such_plugin
+run_expect_fail "plugins list rejects duplicate enable override" "${CLI[@]}" plugins list --enable-plugin core-output --enable-plugin core-output
+run_expect_fail "skills list rejects force-enable of non-runtime plugin" "${CLI[@]}" skills list --enable-plugin no_such_plugin
 run_expect_fail "reject both --input and --input-file" "${CLI[@]}" skills run base64_encode --input "Hello" --input-file "$TMP_ROOT/base64.txt"
 run_expect_fail "reject directory as --input-file" "${CLI[@]}" skills run base64_encode --input-file "$TMP_ROOT"
 run_expect_fail "base32_decode rejects bad middle padding" "${CLI[@]}" skills run base32_decode --input "NBS=Y3DP"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ProfiledWorkspacePluginDiscoveryRecord } from "@security-workbench/core";
+import type { ResolvedWorkspacePluginRecord } from "@security-workbench/core";
 import type { PluginManifest } from "@security-workbench/schemas";
 import { formatPluginDescription } from "../src/pluginDescribeFormat.js";
 
@@ -49,12 +49,18 @@ function manifest(overrides: Partial<PluginManifest> = {}): PluginManifest {
   };
 }
 
-function record(overrides: Partial<ProfiledWorkspacePluginDiscoveryRecord> = {}): ProfiledWorkspacePluginDiscoveryRecord {
+function record(overrides: Partial<ResolvedWorkspacePluginRecord> = {}): ResolvedWorkspacePluginRecord {
   return {
     directory_name: "plugin-example",
     plugin_directory: "plugins/plugin-example",
     manifest_path: "plugins/plugin-example/plugin.security-workbench.json",
     valid: true,
+    state: "enabled",
+    enabled: true,
+    selection_reason: "profile",
+    explicitly_enabled: false,
+    explicitly_disabled: false,
+    selection_notes: ["Plugin included by profile default."],
     profile_name: "default",
     profile_included: true,
     errors: [],
@@ -68,7 +74,8 @@ describe("formatPluginDescription", () => {
     const output = formatPluginDescription(record(), { format: "table" });
 
     expect(output).toContain("plugin-example");
-    expect(output).toContain("Status: valid");
+    expect(output).toContain("State: enabled");
+    expect(output).toContain("Valid: true");
     expect(output).toContain("Profile: default");
     expect(output).toContain("Profile included: true");
     expect(output).toContain("Package: @security-workbench/plugin-example");
@@ -87,6 +94,8 @@ describe("formatPluginDescription", () => {
   it("formats structured JSON output", () => {
     const parsed = JSON.parse(formatPluginDescription(record(), { format: "json" })) as Record<string, unknown>;
 
+    expect(parsed.state).toBe("enabled");
+    expect(parsed.enabled).toBe(true);
     expect(parsed.valid).toBe(true);
     expect(parsed.profile_name).toBe("default");
     expect(parsed.profile_included).toBe(true);
@@ -104,6 +113,8 @@ describe("formatPluginDescription", () => {
     const output = formatPluginDescription(record(), { format: "tsv" });
 
     expect(output).toContain("Name\tplugin-example");
+    expect(output).toContain("State\tenabled");
+    expect(output).toContain("Enabled\ttrue");
     expect(output).toContain("Valid\ttrue");
     expect(output).toContain("Profile\tdefault");
     expect(output).toContain("Profile included\ttrue");
@@ -117,13 +128,18 @@ describe("formatPluginDescription", () => {
       plugin_directory: "plugins/broken-plugin",
       manifest_path: "plugins/broken-plugin/plugin.security-workbench.json",
       valid: false,
+      state: "missing_or_invalid_manifest",
+      enabled: false,
+      selection_reason: "invalid",
+      selection_notes: ["Plugin manifest is missing."],
       errors: ["Plugin manifest is missing."],
       manifest: undefined,
     });
 
     const output = formatPluginDescription(invalid, { format: "table" });
     expect(output).toContain("broken-plugin");
-    expect(output).toContain("Status: invalid");
+    expect(output).toContain("State: missing_or_invalid_manifest");
+    expect(output).toContain("Valid: false");
     expect(output).toContain("Diagnostics");
     expect(output).toContain("Plugin manifest is missing.");
   });
