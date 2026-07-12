@@ -50,6 +50,9 @@ importers:
       '@security-workbench/plugin-network-registries':
         specifier: workspace:*
         version: link:../../plugins/plugin-network-registries
+      '@security-workbench/plugin-packages':
+        specifier: workspace:*
+        version: link:../../plugins/plugin-packages
       '@security-workbench/plugin-scanner-normalize':
         specifier: workspace:*
         version: link:../../plugins/plugin-scanner-normalize
@@ -173,6 +176,23 @@ importers:
 
   plugins/plugin-email:
     dependencies:
+      '@security-workbench/schemas':
+        specifier: workspace:*
+        version: link:../../packages/schemas
+    devDependencies:
+      typescript:
+        specifier: ^5.5.4
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.1
+        version: 2.1.9(@types/node@26.0.0)
+
+
+  plugins/plugin-packages:
+    dependencies:
+      '@security-workbench/core-parsers':
+        specifier: workspace:*
+        version: link:../core-parsers
       '@security-workbench/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas

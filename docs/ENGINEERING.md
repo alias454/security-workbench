@@ -18,6 +18,7 @@ plugins/plugin-network-registries
 plugins/plugin-mac-oui
 plugins/plugin-url-triage
 plugins/plugin-email
+plugins/plugin-packages
 plugins/core-reviewers
 plugins/core-output
 apps/cli

@@ -46,6 +46,22 @@ describe("official plugin runtime ownership", () => {
     ]);
   });
 
+  it("registers package skills and workflows under the domain plugin", () => {
+    const runtime = officialPluginRuntimes.find(
+      (plugin) => plugin.name === "plugin-packages",
+    );
+
+    expect(runtime?.skills.map((skill) => skill.metadata.name)).toEqual([
+      "parse_package_json",
+      "parse_lockfiles",
+      "review_package",
+    ]);
+    expect(runtime?.workflows?.map((workflow) => workflow.name)).toEqual([
+      "package_manifest_review",
+      "lockfile_review",
+    ]);
+  });
+
   it("registers certificate skills and workflow under the domain plugin", () => {
     const runtime = officialPluginRuntimes.find(
       (plugin) => plugin.name === "plugin-certificates",
@@ -95,6 +111,18 @@ describe("official plugin runtime ownership", () => {
 
     expect(defaultProfile?.plugins).toContain("plugin-scanner-normalize");
     expect(minimalProfile?.plugins).not.toContain("plugin-scanner-normalize");
+  });
+
+  it("includes packages in default but not minimal", () => {
+    const defaultProfile = officialPluginProfiles.find(
+      (profile) => profile.name === "default",
+    );
+    const minimalProfile = officialPluginProfiles.find(
+      (profile) => profile.name === "minimal",
+    );
+
+    expect(defaultProfile?.plugins).toContain("plugin-packages");
+    expect(minimalProfile?.plugins).not.toContain("plugin-packages");
   });
 
   it("includes certificates in default but not minimal", () => {

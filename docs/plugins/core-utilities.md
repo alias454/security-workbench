@@ -104,8 +104,6 @@ security-workbench skills run parse_jwt --input-file "$PWD/fixtures/jwt/alg-none
 security-workbench skills run parse_jwt --input-file "$PWD/fixtures/jwt/alg-none.jwt" > /tmp/jwt.parsed.json
 security-workbench skills run review_jwt --input-file /tmp/jwt.parsed.json --format pretty
 security-workbench workflows run jwt_review --input-file "$PWD/fixtures/jwt/alg-none.jwt" --format pretty
-security-workbench workflows run package_manifest_review --input-file "$PWD/fixtures/package-json/basic-package.json" --format pretty
-security-workbench workflows run lockfile_review --input-file "$PWD/fixtures/lockfiles/package-lock.json" --format pretty
 ```
 
 ## Test themes

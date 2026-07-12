@@ -25,6 +25,7 @@
     "@security-workbench/plugin-email": "workspace:*",
     "@security-workbench/plugin-mac-oui": "workspace:*",
     "@security-workbench/plugin-network-registries": "workspace:*",
+    "@security-workbench/plugin-packages": "workspace:*",
     "@security-workbench/plugin-scanner-normalize": "workspace:*",
     "@security-workbench/plugin-url-triage": "workspace:*",
     "@security-workbench/schemas": "workspace:*"

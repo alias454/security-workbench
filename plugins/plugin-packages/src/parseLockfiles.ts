@@ -10,7 +10,7 @@ import {
   stringValue,
   uniqueSorted,
   type NativeJsonLineEnding,
-} from "./nativeParserUtils.js";
+} from "@security-workbench/core-parsers";
 
 export type LockfileFormat = "npm_package_lock" | "pnpm_lock" | "yarn_lock" | "unknown";
 
