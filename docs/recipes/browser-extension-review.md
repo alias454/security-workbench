@@ -2,6 +2,8 @@
 
 Use this when you have a browser extension manifest and want a local permission and browser-surface review.
 
+Implementation details and boundaries are documented in `docs/plugins/plugin-browser-extension.md`.
+
 ## Command
 
 ```bash

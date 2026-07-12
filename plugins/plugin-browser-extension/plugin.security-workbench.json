@@ -1,0 +1,85 @@
+{
+  "manifest_version": "1",
+  "name": "plugin-browser-extension",
+  "package_name": "@security-workbench/plugin-browser-extension",
+  "version": "0.1.0",
+  "description": "Browser extension manifest parsing, permission review, deterministic scoring, finding generation, and workflow support.",
+  "entrypoint": "dist/index.js",
+  "trust_tier": "official",
+  "quality_label": "beta",
+  "capability_modes": [
+    "local"
+  ],
+  "permissions": {
+    "network": "none",
+    "filesystem": "none",
+    "sends": [],
+    "persists": false,
+    "runs_external_binaries": false
+  },
+  "exposure": {
+    "surfaces": [
+      "cli"
+    ],
+    "default_exposure": "enabled",
+    "hosted_default": "allowlist_only",
+    "notes": [
+      "Official local-only workspace plugin.",
+      "Hosted/API/web/MCP exposure remains allowlist-only until exposure policy enforcement is implemented."
+    ]
+  },
+  "skills": [
+    {
+      "name": "parse_browser_extension_manifest",
+      "category": "parser",
+      "description": "Parse common WebExtensions-style browser extension manifests across Manifest V2 and V3 without scoring risk.",
+      "entrypoint": "parseBrowserExtensionManifest"
+    },
+    {
+      "name": "review_browser_extension_permissions",
+      "category": "reviewer",
+      "description": "Review parsed browser extension manifest permission surfaces and emit evidence-backed local signals without scoring risk.",
+      "entrypoint": "reviewBrowserExtensionPermissionsSkill"
+    },
+    {
+      "name": "score_browser_extension_risk",
+      "category": "scoring",
+      "description": "Score browser extension permission review signals into a deterministic review-attention risk assessment without enrichment or finding generation.",
+      "entrypoint": "scoreBrowserExtensionRiskSkill"
+    },
+    {
+      "name": "generate_browser_extension_finding",
+      "category": "output",
+      "description": "Generate a draft browser extension permission finding and Markdown summary from deterministic browser extension score output.",
+      "entrypoint": "generateBrowserExtensionFindingSkill"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "browser_extension_review",
+      "description": "Parse, review, score, and generate a draft finding for a browser extension manifest.",
+      "entrypoint": "browserExtensionReviewWorkflow",
+      "discovery": {
+        "summary": "Review browser extension permissions.",
+        "about": "Runs the local browser extension manifest review chain and produces a draft permission finding.",
+        "use_cases": [
+          "You have a browser extension manifest and want a local permission review.",
+          "You want parser, reviewer, score, and finding output from one command."
+        ],
+        "limits": [
+          "Does not install or execute the extension.",
+          "Does not retrieve extension store metadata.",
+          "Does not determine whether the extension is malicious."
+        ]
+      }
+    }
+  ],
+  "docs": "docs/plugins/plugin-browser-extension.md",
+  "owned_paths": [
+    "plugins/plugin-browser-extension"
+  ],
+  "dependencies": [
+    "@security-workbench/core-output",
+    "@security-workbench/schemas"
+  ]
+}

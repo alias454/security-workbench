@@ -38,6 +38,9 @@ importers:
       '@security-workbench/core-utilities':
         specifier: workspace:*
         version: link:../../plugins/core-utilities
+      '@security-workbench/plugin-browser-extension':
+        specifier: workspace:*
+        version: link:../../plugins/plugin-browser-extension
       '@security-workbench/plugin-mac-oui':
         specifier: workspace:*
         version: link:../../plugins/plugin-mac-oui
@@ -127,6 +130,22 @@ importers:
 
   plugins/core-utilities:
     dependencies:
+      '@security-workbench/schemas':
+        specifier: workspace:*
+        version: link:../../packages/schemas
+    devDependencies:
+      typescript:
+        specifier: ^5.5.4
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.1
+        version: 2.1.9(@types/node@26.0.0)
+
+  plugins/plugin-browser-extension:
+    dependencies:
+      '@security-workbench/core-output':
+        specifier: workspace:*
+        version: link:../core-output
       '@security-workbench/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas

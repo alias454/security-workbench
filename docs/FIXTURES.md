@@ -28,7 +28,7 @@ name malformed samples clearly
 ## Inventory
 
 ```text
-fixtures/browser-extension/   parse_browser_extension_manifest, review_browser_extension_permissions
+fixtures/browser-extension/   plugin-browser-extension parser, reviewer, scorer, finding, and workflow
 fixtures/certificates/        parse_pem_certificate
 fixtures/csv/                 parse_csv
 fixtures/dockerfile/          parse_dockerfile

@@ -9,6 +9,7 @@ packages/core
 packages/schemas
 plugins/core-utilities
 plugins/core-parsers
+plugins/plugin-browser-extension
 plugins/plugin-network-registries
 plugins/plugin-mac-oui
 plugins/core-reviewers
@@ -28,12 +29,13 @@ Current registered skills:
 ```text
 92 total
 41 core-utilities
-19 core-parsers
+18 core-parsers
+4 plugin-browser-extension
 12 plugin-network-registries
 4 plugin-mac-oui
-9 core-reviewers
-2 core-scoring
-5 core-output
+8 core-reviewers
+1 core-scoring
+4 core-output
 transform, parser, reviewer, scoring, and output categories
 ```
 
@@ -42,12 +44,13 @@ transform, parser, reviewer, scoring, and output categories
 | Package | Skills | Role |
 |---|---:|---|
 | `plugins/core-utilities` | 41 | deterministic transforms and lightweight parser-category utilities |
-| `plugins/core-parsers` | 19 | richer generic local artifact/document parsers and scanner normalization transforms |
+| `plugins/core-parsers` | 18 | richer generic local artifact/document parsers and scanner normalization transforms |
+| `plugins/plugin-browser-extension` | 4 | browser extension parsing, permission review, deterministic scoring, finding generation, and workflow ownership |
 | `plugins/plugin-network-registries` | 12 | local ASN/IP prefix registry parsers, normalization, lookup, and review |
 | `plugins/plugin-mac-oui` | 4 | local MAC address parsing, OUI registry snapshot normalization, and local MAC vendor lookup |
-| `plugins/core-reviewers` | 9 | deterministic local evidence-backed reviewer skills |
-| `plugins/core-scoring` | 2 | deterministic local evidence-linked prioritization skills |
-| `plugins/core-output` | 5 | deterministic local finding and export output skills |
+| `plugins/core-reviewers` | 8 | deterministic local evidence-backed reviewer skills |
+| `plugins/core-scoring` | 1 | deterministic local evidence-linked prioritization skills |
+| `plugins/core-output` | 4 | deterministic local finding and export output skills |
 
 ## core-utilities inventory
 
@@ -116,7 +119,21 @@ parse_sbom
 parse_package_json
 parse_csv
 parse_yaml
+```
+
+## plugin-browser-extension inventory
+
+```text
 parse_browser_extension_manifest
+review_browser_extension_permissions
+score_browser_extension_risk
+generate_browser_extension_finding
+```
+
+Owned workflow:
+
+```text
+browser_extension_review
 ```
 
 ## plugin-network-registries inventory
@@ -148,7 +165,6 @@ lookup_mac_vendor_local
 ## core-reviewers inventory
 
 ```text
-review_browser_extension_permissions
 review_static_analysis_results
 review_certificate
 review_jwt
@@ -162,14 +178,12 @@ review_url
 ## core-scoring inventory
 
 ```text
-score_browser_extension_risk
 score_static_analysis_attention
 ```
 
 ## core-output inventory
 
 ```text
-generate_browser_extension_finding
 generate_static_analysis_triage_summary
 generate_finding
 export_markdown
@@ -290,7 +304,7 @@ generic evidence/signal helpers        -> packages/schemas or packages/core
 Domain plugin dependency rule:
 
 ```text
-domain plugins may depend on packages/core, packages/schemas, core-utilities, and generic core-parser outputs
+domain plugins may depend on packages/core, packages/schemas, core-utilities, generic core-parser outputs, and narrow core-output safety helpers
 domain plugins should not depend on sibling domain plugins
 helpers needed by multiple domain plugins should be promoted, documented as shared primitives, and tested at the core layer
 ```
@@ -318,6 +332,7 @@ Current official manifest files:
 ```text
 plugins/core-utilities/plugin.security-workbench.json
 plugins/core-parsers/plugin.security-workbench.json
+plugins/plugin-browser-extension/plugin.security-workbench.json
 plugins/plugin-network-registries/plugin.security-workbench.json
 plugins/plugin-mac-oui/plugin.security-workbench.json
 plugins/core-reviewers/plugin.security-workbench.json
@@ -376,6 +391,7 @@ There is no dynamic plugin loader, external plugin installer, or persisted enabl
 Current first-party domain boundaries:
 
 ```text
+plugin-browser-extension
 plugin-network-registries
 plugin-mac-oui
 ```
@@ -383,7 +399,6 @@ plugin-mac-oui
 Future first-party/plugin families:
 
 ```text
-plugin-browser-extension
 plugin-scanner-normalize
 plugin-local-registries
 plugin-url-triage

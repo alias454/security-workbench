@@ -1,6 +1,5 @@
 import { exportJsonSkill } from "./exportJson.js";
 import { exportMarkdownSkill } from "./exportMarkdown.js";
-import { generateBrowserExtensionFindingSkill } from "./generateBrowserExtensionFinding.js";
 import { generateFindingSkill } from "./generateFinding.js";
 import { generateStaticAnalysisTriageSummarySkill } from "./generateStaticAnalysisTriageSummary.js";
 
@@ -9,19 +8,12 @@ export {
   exportJsonSkill,
 } from "./exportJson.js";
 export type { JsonExportOutput } from "./exportJson.js";
+export { markdownEscape } from "./safeOutput.js";
 export {
   exportMarkdown,
   exportMarkdownSkill,
 } from "./exportMarkdown.js";
 export type { MarkdownExportOutput } from "./exportMarkdown.js";
-export {
-  generateBrowserExtensionFinding,
-  generateBrowserExtensionFindingSkill,
-} from "./generateBrowserExtensionFinding.js";
-export type {
-  BrowserExtensionFindingOutput,
-  BrowserExtensionScoreForFinding,
-} from "./generateBrowserExtensionFinding.js";
 export {
   generateFinding,
   generateFindingSkill,
@@ -37,7 +29,6 @@ export type {
 } from "./generateStaticAnalysisTriageSummary.js";
 
 export const skills = [
-  generateBrowserExtensionFindingSkill,
   generateStaticAnalysisTriageSummarySkill,
   generateFindingSkill,
   exportMarkdownSkill,

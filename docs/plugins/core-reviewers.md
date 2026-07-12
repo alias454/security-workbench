@@ -12,7 +12,7 @@ Execution: local-only
 Network: none
 Persistence: none
 External binaries: none
-Implemented skills: 9
+Implemented skills: 8
 ```
 
 ## Purpose
@@ -36,7 +36,6 @@ no findings
 
 | Skill | Input | Output summary |
 |---|---|---|
-| `review_browser_extension_permissions` | `parse_browser_extension_manifest` output or JSON run result | evidence-backed signals for extension permission and exposure surfaces |
 | `review_static_analysis_results` | `parse_sarif` output or JSON run result | evidence-backed signals for SARIF static-analysis result triage |
 | `review_certificate` | `parse_pem_certificate` output or JSON run result | evidence-backed signals for parsed X.509 certificate metadata |
 | `review_jwt` | `parse_jwt` output or JSON run result | evidence-backed signals for parsed JWT header and claim metadata |
@@ -45,51 +44,6 @@ no findings
 | `review_email_header` | `parse_email_headers` output or JSON run result | evidence-backed email header routing, authentication-result, and identity-mismatch observations without DNS validation or phishing verdicts |
 | `review_security_headers` | `parse_http_headers` output or JSON run result | evidence-backed HTTP security header and cookie attribute observations without live endpoint checks or scoring |
 | `review_url` | `extract_defanged_urls` output or JSON run result | evidence-backed URL structure observations without fetching, enrichment, scoring, or verdicts |
-
-## `review_browser_extension_permissions`
-
-Reviews parsed browser extension manifest observations.
-
-Input must be one of:
-
-```text
-parse_browser_extension_manifest output object
-JSON string containing parse_browser_extension_manifest output
-JSON string containing a full skill run result whose output is parse_browser_extension_manifest output
-```
-
-It reports:
-
-```text
-reviewed surfaces
-broad host permissions
-broad optional host permissions
-wildcard host permissions
-notable API permissions
-notable optional API permissions
-broad content script matches
-background context presence
-externally_connectable presence
-web accessible resource presence
-update_url presence
-oauth2 presence
-content_security_policy absence/presence observations
-evidence records
-signal records
-source parser warning count
-```
-
-It does not:
-
-```text
-score risk
-claim maliciousness
-install or execute extensions
-contact browser stores
-resolve update URLs
-perform network lookups
-generate findings
-```
 
 ## `review_sbom`
 
@@ -370,20 +324,6 @@ permissions: {
   persists: false,
   runs_external_binaries: false,
 }
-```
-
-## Fixture example
-
-Run from repo root:
-
-```bash
-security-workbench skills run parse_browser_extension_manifest \
-  --input-file "$PWD/fixtures/browser-extension/manifest-v2-broad-hosts.json" \
-  > /tmp/browser-extension.parsed.json
-
-security-workbench skills run review_browser_extension_permissions \
-  --input-file /tmp/browser-extension.parsed.json \
-  --format pretty
 ```
 
 ## Test themes

@@ -1,7 +1,6 @@
 import { parsePackageJsonSkill } from "./parsePackageJson.js";
 import { parseCsvSkill } from "./parseCsv.js";
 import { parseYamlSkill } from "./parseYaml.js";
-import { parseBrowserExtensionManifest } from "./parseBrowserExtensionManifest.js";
 import { parseHttpHeadersSkill } from "./parseHttpHeaders.js";
 import { parseDockerfileSkill } from "./parseDockerfile.js";
 import { parseGithubActionsWorkflowSkill } from "./parseGithubActionsWorkflow.js";
@@ -139,7 +138,6 @@ export type {
 } from "./parsePackageJson.js";
 
 export const skills = [
-  parseBrowserExtensionManifest,
   parseDockerfileSkill,
   parseGithubActionsWorkflowSkill,
   parseHttpHeadersSkill,
@@ -159,4 +157,3 @@ export const skills = [
   parseCsvSkill,
   parseYamlSkill,
 ] as const;
-export { parseBrowserExtensionManifest } from "./parseBrowserExtensionManifest.js";

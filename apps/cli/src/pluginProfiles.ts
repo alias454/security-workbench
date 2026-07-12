@@ -3,20 +3,34 @@ import { skills as parserSkills } from "@security-workbench/core-parsers";
 import { skills as reviewerSkills } from "@security-workbench/core-reviewers";
 import { skills as scoringSkills } from "@security-workbench/core-scoring";
 import { skills as utilitySkills } from "@security-workbench/core-utilities";
+import {
+  skills as browserExtensionSkills,
+  workflows as browserExtensionWorkflows,
+} from "@security-workbench/plugin-browser-extension";
 import { skills as macOuiSkills } from "@security-workbench/plugin-mac-oui";
 import { skills as networkRegistrySkills } from "@security-workbench/plugin-network-registries";
-import type { PluginProfileDefinition, Skill } from "@security-workbench/schemas";
+import type {
+  PluginProfileDefinition,
+  Skill,
+  WorkflowDefinition,
+} from "@security-workbench/schemas";
 
 export const DEFAULT_PLUGIN_PROFILE_NAME = "default";
 
 export interface OfficialPluginRuntime {
   readonly name: string;
   readonly skills: readonly Skill<unknown, unknown>[];
+  readonly workflows?: readonly WorkflowDefinition[];
 }
 
 export const officialPluginRuntimes: readonly OfficialPluginRuntime[] = [
   { name: "core-utilities", skills: utilitySkills },
   { name: "core-parsers", skills: parserSkills },
+  {
+    name: "plugin-browser-extension",
+    skills: browserExtensionSkills,
+    workflows: browserExtensionWorkflows,
+  },
   { name: "plugin-network-registries", skills: networkRegistrySkills },
   { name: "plugin-mac-oui", skills: macOuiSkills },
   { name: "core-reviewers", skills: reviewerSkills },

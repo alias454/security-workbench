@@ -12,7 +12,7 @@ Execution: local-only
 Network: none
 Persistence: none
 External binaries: none
-Implemented skills: 19
+Implemented skills: 18
 ```
 
 ## Purpose
@@ -52,7 +52,6 @@ no findings
 | `parse_package_json` | package.json | package metadata, scripts, dependencies, repository/bin/workspaces |
 | `parse_csv` | CSV text | rows, records, headers, delimiter, line endings, irregular rows |
 | `parse_yaml` | YAML text | JSON-compatible documents, summaries, warnings |
-| `parse_browser_extension_manifest` | extension manifest JSON | permissions, host permissions, content scripts, background, web resources |
 
 ## Planned parser candidates
 
@@ -123,7 +122,6 @@ plugins/core-parsers/src/
   index.ts
   localOnlyPermissions.ts
   nativeParserUtils.ts
-  parseBrowserExtensionManifest.ts
   parseCsv.ts
   parseDockerfile.ts
   parseGithubActionsWorkflow.ts
@@ -169,7 +167,6 @@ security-workbench skills run parse_dockerfile --input-file "$PWD/fixtures/docke
 security-workbench skills run parse_http_headers --input-file "$PWD/fixtures/http-headers/security-headers.txt" --format pretty
 security-workbench skills run parse_http_headers --input-file "$PWD/fixtures/http-headers/security-headers.txt" > /tmp/http-headers.parsed.json
 security-workbench skills run review_security_headers --input-file /tmp/http-headers.parsed.json --format pretty
-security-workbench skills run parse_browser_extension_manifest --input-file "$PWD/fixtures/browser-extension/manifest-v3-basic.json" --format pretty
 ```
 
 ## Parser safety notes
@@ -196,7 +193,6 @@ fixture-backed smoke coverage
 parse_package_json              → package_manifest_review
 parse_csv                       → export/review helpers
 parse_yaml                      → IaC/config/detection-rule plugins
-parse_browser_extension_manifest → browser_extension_review
 parse_dockerfile                → container_build_review
 parse_github_actions_workflow   → ci_workflow_review
 parse_trufflehog_ndjson         → secret-scanner normalization

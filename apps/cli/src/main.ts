@@ -169,6 +169,7 @@ function pluginIdentity(record: ResolvedWorkspacePluginRecord): string {
 function assertRuntimeManifestAlignment(
   record: ResolvedWorkspacePluginRecord,
   runtimeSkillNames: readonly string[],
+  runtimeWorkflowNames: readonly string[],
 ): void {
   if (record.manifest === undefined) {
     throw new ValidationError(`Enabled plugin has no valid manifest: ${pluginIdentity(record)}`);
@@ -179,6 +180,17 @@ function assertRuntimeManifestAlignment(
   if (declared.length !== runtime.length || declared.some((name, index) => name !== runtime[index])) {
     throw new ValidationError(
       `Plugin manifest/runtime skill mismatch for ${record.manifest.name}.`,
+    );
+  }
+
+  const declaredWorkflows = (record.manifest.workflows ?? []).map((workflow) => workflow.name).sort();
+  const runtimeWorkflows = [...runtimeWorkflowNames].sort();
+  if (
+    declaredWorkflows.length !== runtimeWorkflows.length ||
+    declaredWorkflows.some((name, index) => name !== runtimeWorkflows[index])
+  ) {
+    throw new ValidationError(
+      `Plugin manifest/runtime workflow mismatch for ${record.manifest.name}.`,
     );
   }
 }
@@ -228,6 +240,7 @@ function buildSkillRegistry(
     assertRuntimeManifestAlignment(
       plugin,
       runtime.skills.map((skill) => skill.metadata.name),
+      (runtime.workflows ?? []).map((workflow) => workflow.name),
     );
 
     for (const skill of runtime.skills) {
@@ -238,12 +251,27 @@ function buildSkillRegistry(
   return registry;
 }
 
-function buildWorkflowRegistry(skillRegistry: SkillRegistry): WorkflowRegistry {
+function buildWorkflowRegistry(
+  skillRegistry: SkillRegistry,
+  plugins: readonly ResolvedWorkspacePluginRecord[],
+): WorkflowRegistry {
   const registry = new WorkflowRegistry();
   const knownSkillNames = skillRegistry.list().map((skill) => skill.metadata.name);
   const knownSkillSet = new Set(knownSkillNames);
 
-  for (const workflow of workflows) {
+  const enabledPluginNames = new Set(
+    plugins
+      .filter((plugin) => plugin.enabled)
+      .map((plugin) => pluginIdentity(plugin)),
+  );
+  const workflowDefinitions = [
+    ...workflows,
+    ...officialPluginRuntimes
+      .filter((runtime) => enabledPluginNames.has(runtime.name))
+      .flatMap((runtime) => runtime.workflows ?? []),
+  ];
+
+  for (const workflow of workflowDefinitions) {
     if (!workflow.steps.every((step) => knownSkillSet.has(step.skill))) {
       continue;
     }
@@ -323,7 +351,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     }
 
     const skillRegistry = buildSkillRegistry(plugins);
-    const workflowRegistry = buildWorkflowRegistry(skillRegistry);
+    const workflowRegistry = buildWorkflowRegistry(skillRegistry, plugins);
 
     if (command.kind === "list") {
       console.log(discoverySummary(skillRegistry.list(), workflowRegistry.list()));
