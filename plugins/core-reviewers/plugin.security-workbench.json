@@ -30,12 +30,6 @@
   },
   "skills": [
     {
-      "name": "review_browser_extension_permissions",
-      "category": "reviewer",
-      "description": "Review parsed browser extension manifest permission surfaces and emit evidence-backed local signals without scoring risk.",
-      "entrypoint": "reviewBrowserExtensionPermissionsSkill"
-    },
-    {
       "name": "review_certificate",
       "category": "reviewer",
       "description": "Review parsed PEM certificate observations and emit evidence-backed local certificate signals without trust-chain validation.",

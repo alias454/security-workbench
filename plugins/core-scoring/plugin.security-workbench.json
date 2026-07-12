@@ -30,12 +30,6 @@
   },
   "skills": [
     {
-      "name": "score_browser_extension_risk",
-      "category": "scoring",
-      "description": "Score browser extension permission review signals into a deterministic review-attention risk assessment without enrichment or finding generation.",
-      "entrypoint": "scoreBrowserExtensionRiskSkill"
-    },
-    {
       "name": "score_static_analysis_attention",
       "category": "scoring",
       "description": "Score static-analysis review signals into a deterministic review-attention assessment without enrichment or finding generation.",

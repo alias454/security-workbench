@@ -42,12 +42,6 @@
       "entrypoint": "exportMarkdownSkill"
     },
     {
-      "name": "generate_browser_extension_finding",
-      "category": "output",
-      "description": "Generate a draft browser extension permission finding and Markdown summary from deterministic browser extension score output.",
-      "entrypoint": "generateBrowserExtensionFindingSkill"
-    },
-    {
       "name": "generate_finding",
       "category": "output",
       "description": "Generate or normalize a generic draft FindingRecord from local analysis output without publishing or enrichment.",

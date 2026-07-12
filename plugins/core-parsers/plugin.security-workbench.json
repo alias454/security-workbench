@@ -48,12 +48,6 @@
       "entrypoint": "normalizeScannerResultsSkill"
     },
     {
-      "name": "parse_browser_extension_manifest",
-      "category": "parser",
-      "description": "Parse common WebExtensions-style browser extension manifests across Manifest V2 and V3 without scoring risk.",
-      "entrypoint": "parseBrowserExtensionManifest"
-    },
-    {
       "name": "parse_checkov_json",
       "category": "parser",
       "description": "Parse Checkov native JSON into structured check, resource, path, summary, and parsing-error observations without scoring risk.",

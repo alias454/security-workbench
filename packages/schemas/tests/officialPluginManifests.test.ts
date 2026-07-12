@@ -11,12 +11,14 @@ import coreParsersManifest from "../../../plugins/core-parsers/plugin.security-w
 import coreReviewersManifest from "../../../plugins/core-reviewers/plugin.security-workbench.json" with { type: "json" };
 import coreScoringManifest from "../../../plugins/core-scoring/plugin.security-workbench.json" with { type: "json" };
 import coreUtilitiesManifest from "../../../plugins/core-utilities/plugin.security-workbench.json" with { type: "json" };
+import pluginBrowserExtensionManifest from "../../../plugins/plugin-browser-extension/plugin.security-workbench.json" with { type: "json" };
 import pluginMacOuiManifest from "../../../plugins/plugin-mac-oui/plugin.security-workbench.json" with { type: "json" };
 import pluginNetworkRegistriesManifest from "../../../plugins/plugin-network-registries/plugin.security-workbench.json" with { type: "json" };
 
 const officialManifests = [
   coreUtilitiesManifest,
   coreParsersManifest,
+  pluginBrowserExtensionManifest,
   pluginNetworkRegistriesManifest,
   pluginMacOuiManifest,
   coreReviewersManifest,
@@ -26,12 +28,13 @@ const officialManifests = [
 
 const expectedSkillCounts = new Map<string, number>([
   ["core-utilities", 41],
-  ["core-parsers", 19],
+  ["core-parsers", 18],
+  ["plugin-browser-extension", 4],
   ["plugin-network-registries", 12],
   ["plugin-mac-oui", 4],
-  ["core-reviewers", 9],
-  ["core-scoring", 2],
-  ["core-output", 5],
+  ["core-reviewers", 8],
+  ["core-scoring", 1],
+  ["core-output", 4],
 ]);
 
 function assertManifestShape(manifest: unknown): asserts manifest is PluginManifest {
@@ -60,6 +63,7 @@ describe("official plugin manifests", () => {
     expect(officialManifests.map((manifest) => manifest.name)).toEqual([
       "core-utilities",
       "core-parsers",
+      "plugin-browser-extension",
       "plugin-network-registries",
       "plugin-mac-oui",
       "core-reviewers",
@@ -99,6 +103,18 @@ describe("official plugin manifests", () => {
 
     const totalSkills = officialManifests.reduce((count, manifest) => count + manifest.skills.length, 0);
     expect(totalSkills).toBe(92);
+  });
+
+  it("declares browser extension workflow ownership in the domain plugin", () => {
+    assertManifestShape(pluginBrowserExtensionManifest);
+
+    expect(pluginBrowserExtensionManifest.workflows).toHaveLength(1);
+    expect(pluginBrowserExtensionManifest.workflows[0]?.name).toBe(
+      "browser_extension_review",
+    );
+    expect(pluginBrowserExtensionManifest.workflows[0]?.entrypoint).toBe(
+      "browserExtensionReviewWorkflow",
+    );
   });
 
   it("validates official manifest entrypoint declarations", () => {

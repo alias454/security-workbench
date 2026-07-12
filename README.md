@@ -26,6 +26,7 @@ packages/schemas
 packages/core
 plugins/core-utilities
 plugins/core-parsers
+plugins/plugin-browser-extension
 plugins/plugin-network-registries
 plugins/plugin-mac-oui
 plugins/core-reviewers
@@ -215,7 +216,7 @@ lookup_asn_membership_local
   → review_asn_membership
 ```
 
-Detailed behavior lives in the core parser, reviewer, scoring, and output plugin docs.
+Detailed browser-extension behavior lives in `docs/plugins/plugin-browser-extension.md`; shared parser, reviewer, scoring, and output behavior remains in the core plugin docs.
 
 ## Validation
 

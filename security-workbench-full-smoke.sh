@@ -15,7 +15,7 @@ SMOKE_SECTIONS=(
   plugin:core-parsers
   plugin:network-registries
   plugin:mac-oui
-  browser-extension
+  plugin:browser-extension
   plugin:core-scoring
   plugin:core-output
   source-audit
@@ -612,9 +612,11 @@ run_ok "plugins list --format tsv" "${CLI[@]}" plugins list --format tsv
 run_ok "list plugins alias" "${CLI[@]}" list plugins
 run_ok_require_output_pattern "list plugins alias forwards profile" "core-reviewers.*disabled.*minimal.*no" "${CLI[@]}" list plugins --profile minimal --format table
 run_ok_require_output_pattern "plugins list includes core-utilities" '^core-utilities[[:space:]]' "${CLI[@]}" plugins list --format tsv
+run_ok_require_output_pattern "plugins list includes plugin-browser-extension" '^plugin-browser-extension[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins list includes plugin-network-registries" '^plugin-network-registries[[:space:]]' "${CLI[@]}" plugins list --format tsv
 run_ok_require_output_pattern "plugins minimal profile enables core-utilities" "core-utilities.*enabled.*minimal.*yes" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins minimal profile disables reviewers" "core-reviewers.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
+run_ok_require_output_pattern "plugins minimal profile disables browser extension" "plugin-browser-extension.*disabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --format table
 run_ok_require_output_pattern "plugins explicit enable overrides profile" "core-reviewers.*enabled.*minimal.*no" "${CLI[@]}" plugins list --profile minimal --enable-plugin core-reviewers --format table
 run_ok_require_output_pattern "plugins explicit disable wins" "State: disabled" "${CLI[@]}" plugins describe core-reviewers --enable-plugin core-reviewers --disable-plugin core-reviewers --format table
 run_ok_require_output_pattern "plugins explicit disable reason visible" "Selection reason: explicit_disable" "${CLI[@]}" plugins describe core-reviewers --enable-plugin core-reviewers --disable-plugin core-reviewers --format table
@@ -645,6 +647,9 @@ run_ok_require_output_pattern "workflows list includes sbom_review" "^sbom_revie
 run_ok_require_output_pattern "workflows list includes package_manifest_review" "^package_manifest_review[[:space:]]" "${CLI[@]}" workflows list --format tsv
 run_ok_require_output_pattern "workflows list includes lockfile_review" "^lockfile_review[[:space:]]" "${CLI[@]}" workflows list --format tsv
 run_ok_reject_output_pattern "minimal profile omits reviewer workflow" "^jwt_review[[:space:]]" "${CLI[@]}" workflows list --profile minimal --format tsv
+run_ok_reject_output_pattern "minimal profile omits browser extension workflow" "^browser_extension_review[[:space:]]" "${CLI[@]}" workflows list --profile minimal --format tsv
+run_ok_require_output_pattern "explicit browser extension enable restores owned workflow" "^browser_extension_review[[:space:]]" "${CLI[@]}" workflows list --profile minimal --enable-plugin plugin-browser-extension --format tsv
+run_ok_reject_output_pattern "explicit browser extension disable removes owned workflow" "^browser_extension_review[[:space:]]" "${CLI[@]}" workflows list --disable-plugin plugin-browser-extension --format tsv
 run_ok_require_output_pattern "explicit reviewer enable restores jwt workflow" "^jwt_review[[:space:]]" "${CLI[@]}" workflows list --profile minimal --enable-plugin core-reviewers --format tsv
 run_ok_reject_output_pattern "explicit reviewer disable removes jwt workflow" "^jwt_review[[:space:]]" "${CLI[@]}" workflows list --disable-plugin core-reviewers --format tsv
 run_ok "workflows describe jwt_review" "${CLI[@]}" workflows describe jwt_review
@@ -698,8 +703,17 @@ run_ok "skills describe dedupe_scanner_results --format table" "${CLI[@]}" skill
 run_ok "skills describe scanner_summary --format table" "${CLI[@]}" skills describe scanner_summary --format table
 run_ok "skills describe merge_scanner_results --format table" "${CLI[@]}" skills describe merge_scanner_results --format table
 run_ok "skills describe review_static_analysis_results --format table" "${CLI[@]}" skills describe review_static_analysis_results --format table
+
+smoke_section "plugin:core-scoring"
+
 run_ok "skills describe score_static_analysis_attention --format table" "${CLI[@]}" skills describe score_static_analysis_attention --format table
+
+smoke_section "plugin:core-output"
+
 run_ok "skills describe generate_static_analysis_triage_summary --format table" "${CLI[@]}" skills describe generate_static_analysis_triage_summary --format table
+
+smoke_section "plugin:core-parsers"
+
 run_ok "skills describe parse_package_json --format table" "${CLI[@]}" skills describe parse_package_json --format table
 run_ok "skills describe parse_csv --format table" "${CLI[@]}" skills describe parse_csv --format table
 run_ok "skills describe parse_yaml --format table" "${CLI[@]}" skills describe parse_yaml --format table
@@ -1132,7 +1146,7 @@ run_ok_reject_output_pattern "extract_iocs pretty output hides raw URLs" 'https:
 run_ok_require_output_pattern "extract_iocs unsafe pretty output allows raw URLs" 'https://evil\.example\.com/path' "${CLI[@]}" skills run extract_iocs --input-file "$FIXTURES_ROOT/iocs/mixed-iocs.txt" --format pretty --unsafe
 run_expect_fail "skills run rejects unsafe with json format" "${CLI[@]}" skills run extract_iocs --input-file "$FIXTURES_ROOT/iocs/mixed-iocs.txt" --format json --unsafe
 
-smoke_section "browser-extension"
+smoke_section "plugin:browser-extension"
 
 run_ok "skills describe parse_browser_extension_manifest --format table" \
   pnpm --filter @security-workbench/cli start skills describe parse_browser_extension_manifest --format table
@@ -1236,6 +1250,8 @@ run_ok_require_output_pattern "transform list includes normalize_oui_registry_sn
 run_ok_require_output_pattern "transform list includes lookup_mac_vendor_local" '^lookup_mac_vendor_local[[:space:]]' \
   pnpm --filter @security-workbench/cli start skills list --category transform --format tsv
 
+smoke_section "plugin:browser-extension"
+
 run_ok_require_output_pattern "parser list includes parse_browser_extension_manifest" '^parse_browser_extension_manifest[[:space:]]' \
   pnpm --filter @security-workbench/cli start skills list --category parser --format tsv
 
@@ -1277,7 +1293,7 @@ run_ok "fixture review_browser_extension_permissions v2 broad hosts" "$BROWSER_E
 run_ok_require_output_pattern "review_browser_extension_permissions pretty output includes broad host signal" 'Broad host permissions \(1\)' "$BROWSER_EXT_REVIEW_SCRIPT"
 run_ok_require_output_pattern "review_browser_extension_permissions pretty output includes signal type" 'browser_extension\.broad_host_permissions_present' "$BROWSER_EXT_REVIEW_SCRIPT"
 
-smoke_section "plugin:core-scoring"
+smoke_section "plugin:browser-extension"
 
 run_ok "skills describe score_browser_extension_risk --format table" \
   pnpm --filter @security-workbench/cli start skills describe score_browser_extension_risk --format table
@@ -1307,10 +1323,12 @@ run_ok_require_output_pattern "score_browser_extension_risk pretty output includ
 run_ok "skills describe generate_browser_extension_finding --format table" \
   pnpm --filter @security-workbench/cli start skills describe generate_browser_extension_finding --format table
 
-smoke_section "plugin:core-output"
+smoke_section "plugin:browser-extension"
 
 run_ok_require_output_pattern "output list includes generate_browser_extension_finding" '^generate_browser_extension_finding[[:space:]]' \
   pnpm --filter @security-workbench/cli start skills list --category output --format tsv
+
+smoke_section "plugin:core-output"
 
 run_ok_require_output_pattern "output list includes generate_finding" '^generate_finding[[:space:]]' \
   pnpm --filter @security-workbench/cli start skills list --category output --format tsv
@@ -1325,6 +1343,8 @@ run_ok "skills describe export_markdown --format table" \
   pnpm --filter @security-workbench/cli start skills describe export_markdown --format table
 run_ok "skills describe export_json --format table" \
   pnpm --filter @security-workbench/cli start skills describe export_json --format table
+
+smoke_section "plugin:browser-extension"
 
 run_expect_fail "generate_browser_extension_finding rejects raw manifest" \
   pnpm --filter @security-workbench/cli start skills run generate_browser_extension_finding --input '{"manifest_version":3,"name":"Raw"}'

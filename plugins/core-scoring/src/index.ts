@@ -1,15 +1,5 @@
-import { scoreBrowserExtensionRiskSkill } from "./scoreBrowserExtensionRisk.js";
 import { scoreStaticAnalysisAttentionSkill } from "./scoreStaticAnalysisAttention.js";
 
-export {
-  scoreBrowserExtensionRisk,
-  scoreBrowserExtensionRiskSkill,
-} from "./scoreBrowserExtensionRisk.js";
-export type {
-  BrowserExtensionRiskContribution,
-  BrowserExtensionRiskScoreOutput,
-  ParsedBrowserExtensionPermissionReviewForScoring,
-} from "./scoreBrowserExtensionRisk.js";
 export {
   scoreStaticAnalysisAttention,
   scoreStaticAnalysisAttentionSkill,
@@ -19,4 +9,4 @@ export type {
   StaticAnalysisAttentionScoreOutput,
 } from "./scoreStaticAnalysisAttention.js";
 
-export const skills = [scoreBrowserExtensionRiskSkill, scoreStaticAnalysisAttentionSkill] as const;
+export const skills = [scoreStaticAnalysisAttentionSkill] as const;

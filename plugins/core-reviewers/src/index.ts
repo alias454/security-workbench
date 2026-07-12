@@ -1,4 +1,3 @@
-import { reviewBrowserExtensionPermissionsSkill } from "./reviewBrowserExtensionPermissions.js";
 import { reviewStaticAnalysisResultsSkill } from "./reviewStaticAnalysisResults.js";
 import { reviewCertificateSkill } from "./reviewCertificate.js";
 import { reviewJwtSkill } from "./reviewJwt.js";
@@ -8,16 +7,6 @@ import { reviewEmailHeaderSkill } from "./reviewEmailHeader.js";
 import { reviewSecurityHeadersSkill } from "./reviewSecurityHeaders.js";
 import { reviewUrlSkill } from "./reviewUrl.js";
 
-export {
-  reviewBrowserExtensionPermissions,
-  reviewBrowserExtensionPermissionsSkill,
-} from "./reviewBrowserExtensionPermissions.js";
-export type {
-  BrowserExtensionPermissionReviewEvidence,
-  BrowserExtensionPermissionReviewOutput,
-  BrowserExtensionPermissionReviewSignal,
-  ParsedBrowserExtensionManifestForReview,
-} from "./reviewBrowserExtensionPermissions.js";
 export {
   reviewStaticAnalysisResults,
   reviewStaticAnalysisResultsSkill,
@@ -49,7 +38,6 @@ export type {
 } from "./reviewPackage.js";
 
 export const skills = [
-  reviewBrowserExtensionPermissionsSkill,
   reviewStaticAnalysisResultsSkill,
   reviewCertificateSkill,
   reviewJwtSkill,

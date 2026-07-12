@@ -1,6 +1,13 @@
-import type { ConfidenceLevel, DisplayModel, DisplaySection, FindingRecord, RiskAssessment, Skill } from "@security-workbench/schemas";
+import type {
+  ConfidenceLevel,
+  DisplayModel,
+  DisplaySection,
+  FindingRecord,
+  RiskAssessment,
+  Skill,
+} from "@security-workbench/schemas";
+import { markdownEscape } from "@security-workbench/core-output";
 import { localOnlyPermissions } from "./localOnlyPermissions.js";
-import { markdownEscape } from "./safeOutput.js";
 
 type OutputRecord = Record<string, unknown>;
 

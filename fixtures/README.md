@@ -16,7 +16,7 @@ keep files small and reviewable
 Inventory:
 
 ```text
-browser-extension/   parse_browser_extension_manifest
+browser-extension/   plugin-browser-extension parser, reviewer, scorer, finding, and workflow
 certificates/        parse_pem_certificate
 csv/                 parse_csv
 dockerfile/          parse_dockerfile

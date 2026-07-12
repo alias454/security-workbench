@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { workflows } from "../src/workflows.js";
 
-describe("registered workflows", () => {
-  it("registers review workflows for unambiguous parser-to-reviewer chains", () => {
+describe("CLI-owned workflows", () => {
+  it("keeps shared review workflows while domain plugins own their workflows", () => {
     const byName = new Map(workflows.map((workflow) => [workflow.name, workflow]));
 
     expect([...byName.keys()]).toContain("certificate_review");
@@ -10,6 +10,7 @@ describe("registered workflows", () => {
     expect([...byName.keys()]).toContain("sbom_review");
     expect([...byName.keys()]).toContain("package_manifest_review");
     expect([...byName.keys()]).toContain("lockfile_review");
+    expect([...byName.keys()]).not.toContain("browser_extension_review");
 
     expect(byName.get("certificate_review")?.steps).toEqual([
       { id: "parse", skill: "parse_pem_certificate" },
