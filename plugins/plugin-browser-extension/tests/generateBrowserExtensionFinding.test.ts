@@ -114,6 +114,12 @@ describe("generate_browser_extension_finding", () => {
     expect(output.markdown).toContain("Review attention: high");
     expect(output.markdown).toContain("browser\\_extension\\.all\\_urls\\_permission\\_present");
     expect(output.markdown).not.toContain("This extension is malicious");
+    const sectionByTitle = new Map(output.display.sections?.map((section) => [section.title, section]));
+    expect(sectionByTitle.get("Observed Behavior")?.bullets).not.toBe(output.finding.observed_behavior);
+    expect(sectionByTitle.get("Inferred Risk")?.bullets).not.toBe(output.finding.inferred_risk);
+    expect(sectionByTitle.get("Recommended Review Actions")?.bullets).not.toBe(output.finding.mitigations);
+    expect(sectionByTitle.get("Open Questions")?.bullets).not.toBe(output.finding.open_questions);
+    expect(sectionByTitle.get("Detection Opportunities")?.bullets).not.toBe(output.finding.detection_opportunities);
   });
 
   it("accepts a JSON run result wrapper", () => {

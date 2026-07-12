@@ -17,14 +17,14 @@
   "dependencies": {
     "@security-workbench/core": "workspace:*",
     "@security-workbench/core-output": "workspace:*",
+    "@security-workbench/core-parsers": "workspace:*",
+    "@security-workbench/core-reviewers": "workspace:*",
     "@security-workbench/core-utilities": "workspace:*",
     "@security-workbench/plugin-browser-extension": "workspace:*",
     "@security-workbench/plugin-mac-oui": "workspace:*",
     "@security-workbench/plugin-network-registries": "workspace:*",
-    "@security-workbench/schemas": "workspace:*",
-    "@security-workbench/core-parsers": "workspace:*",
-    "@security-workbench/core-reviewers": "workspace:*",
-    "@security-workbench/core-scoring": "workspace:*"
+    "@security-workbench/plugin-scanner-normalize": "workspace:*",
+    "@security-workbench/schemas": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.5.4",

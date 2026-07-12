@@ -12,7 +12,7 @@ Execution: local-only
 Network: none
 Persistence: none
 External binaries: none
-Implemented skills: 8
+Implemented skills: 7
 ```
 
 ## Purpose
@@ -36,7 +36,6 @@ no findings
 
 | Skill | Input | Output summary |
 |---|---|---|
-| `review_static_analysis_results` | `parse_sarif` output or JSON run result | evidence-backed signals for SARIF static-analysis result triage |
 | `review_certificate` | `parse_pem_certificate` output or JSON run result | evidence-backed signals for parsed X.509 certificate metadata |
 | `review_jwt` | `parse_jwt` output or JSON run result | evidence-backed signals for parsed JWT header and claim metadata |
 | `review_sbom` | `parse_sbom` output or JSON run result | evidence-backed SBOM inventory-quality signals without vulnerability lookup |
@@ -338,52 +337,6 @@ minimal low-surface output
 malformed input rejection
 pretty output coverage through CLI tests
 fixture-backed smoke coverage
-```
-
-
-## `review_static_analysis_results`
-
-Reviews parsed SARIF observations and emits evidence-backed static-analysis triage signals.
-
-It reports:
-
-```text
-source parser and warning count
-SARIF tool names
-rule and result counts
-result levels
-suppressed result count
-fix availability count
-new result count
-affected artifact URIs
-affected rule IDs
-evidence records
-signal records
-```
-
-It does not:
-
-```text
-run scanners
-inspect source files
-verify true-positive or false-positive status
-perform CVE, EPSS, KEV, package, or repository enrichment
-score risk
-generate findings
-```
-
-## Static-analysis example
-
-Run from repo root:
-
-```bash
-security-workbench skills run parse_sarif \
-  --input-file "$PWD/fixtures/sarif/codeql-results.sarif" \
-  > /tmp/static-analysis.parsed.json
-
-security-workbench skills run review_static_analysis_results \
-  --input-file /tmp/static-analysis.parsed.json \
-  --format pretty
 ```
 
 

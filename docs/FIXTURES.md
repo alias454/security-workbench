@@ -44,9 +44,9 @@ fixtures/lockfiles/           parse_lockfiles
 fixtures/mac-oui/             parse_mac_address_lists, parse_oui_registry_snapshots, normalize_oui_registry_snapshot, lookup_mac_vendor_local
 fixtures/sbom/                parse_sbom, review_sbom
 fixtures/package-json/        parse_package_json
-fixtures/sarif/               parse_sarif
-fixtures/scanners/            parse_semgrep_json, parse_checkov_json, parse_grype_json
-fixtures/trufflehog/          parse_trufflehog_ndjson
+fixtures/sarif/               plugin-scanner-normalize SARIF parser and static-analysis workflow
+fixtures/scanners/            plugin-scanner-normalize native scanner parsers and normalization
+fixtures/trufflehog/          plugin-scanner-normalize TruffleHog parser
 fixtures/urls/                URL/IOC extraction
 fixtures/yaml/                parse_yaml
 ```

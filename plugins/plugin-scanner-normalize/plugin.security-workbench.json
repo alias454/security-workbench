@@ -1,0 +1,134 @@
+{
+  "manifest_version": "1",
+  "name": "plugin-scanner-normalize",
+  "package_name": "@security-workbench/plugin-scanner-normalize",
+  "version": "0.1.0",
+  "description": "Local scanner-output parsing, normalization, deduplication, merging, summarization, and static-analysis triage.",
+  "entrypoint": "dist/index.js",
+  "trust_tier": "official",
+  "quality_label": "beta",
+  "capability_modes": [
+    "local"
+  ],
+  "permissions": {
+    "network": "none",
+    "filesystem": "none",
+    "sends": [],
+    "persists": false,
+    "runs_external_binaries": false
+  },
+  "exposure": {
+    "surfaces": [
+      "cli"
+    ],
+    "default_exposure": "enabled",
+    "hosted_default": "allowlist_only",
+    "notes": [
+      "Official local-only workspace plugin.",
+      "Hosted/API/web/MCP exposure remains allowlist-only until exposure policy enforcement is implemented."
+    ]
+  },
+  "skills": [
+    {
+      "name": "parse_trufflehog_ndjson",
+      "category": "parser",
+      "description": "Parse TruffleHog NDJSON scanner output into structured result observations without exposing raw secrets or scoring risk.",
+      "entrypoint": "parseTrufflehogNdjsonSkill"
+    },
+    {
+      "name": "parse_sarif",
+      "category": "parser",
+      "description": "Parse SARIF JSON into structured static-analysis run, rule, result, location, and fingerprint observations without scoring risk.",
+      "entrypoint": "parseSarifSkill"
+    },
+    {
+      "name": "parse_semgrep_json",
+      "category": "parser",
+      "description": "Parse Semgrep native JSON into structured result, path, error, metadata, and warning observations without scoring risk.",
+      "entrypoint": "parseSemgrepJsonSkill"
+    },
+    {
+      "name": "parse_checkov_json",
+      "category": "parser",
+      "description": "Parse Checkov native JSON into structured check, resource, path, summary, and parsing-error observations without scoring risk.",
+      "entrypoint": "parseCheckovJsonSkill"
+    },
+    {
+      "name": "parse_grype_json",
+      "category": "parser",
+      "description": "Parse Grype native JSON into structured vulnerability-match, package, source, distro, and matcher observations without scoring risk.",
+      "entrypoint": "parseGrypeJsonSkill"
+    },
+    {
+      "name": "normalize_scanner_results",
+      "category": "transform",
+      "description": "Normalize parsed Semgrep, Checkov, or Grype scanner output into a common observational scanner-result shape without scoring or dedupe.",
+      "entrypoint": "normalizeScannerResultsSkill"
+    },
+    {
+      "name": "dedupe_scanner_results",
+      "category": "transform",
+      "description": "Deduplicate normalized scanner results by stable observed identifiers while preserving source result references.",
+      "entrypoint": "dedupeScannerResultsSkill"
+    },
+    {
+      "name": "scanner_summary",
+      "category": "transform",
+      "description": "Summarize normalized, deduplicated, or merged scanner-result observations without scoring risk or generating findings.",
+      "entrypoint": "scannerSummarySkill"
+    },
+    {
+      "name": "merge_scanner_results",
+      "category": "transform",
+      "description": "Merge normalized or deduplicated scanner-result outputs into one observed scanner-result collection without scoring or finding generation.",
+      "entrypoint": "mergeScannerResultsSkill"
+    },
+    {
+      "name": "review_static_analysis_results",
+      "category": "reviewer",
+      "description": "Review parsed SARIF static-analysis observations and emit evidence-backed local triage signals without scoring risk.",
+      "entrypoint": "reviewStaticAnalysisResultsSkill"
+    },
+    {
+      "name": "score_static_analysis_attention",
+      "category": "scoring",
+      "description": "Score static-analysis review signals into a deterministic review-attention assessment without enrichment or finding generation.",
+      "entrypoint": "scoreStaticAnalysisAttentionSkill"
+    },
+    {
+      "name": "generate_static_analysis_triage_summary",
+      "category": "output",
+      "description": "Generate a draft static-analysis triage finding and Markdown summary from deterministic static-analysis attention scoring output.",
+      "entrypoint": "generateStaticAnalysisTriageSummarySkill"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "static_analysis_triage",
+      "description": "Parse SARIF, review scanner results, score review attention, and generate a triage summary.",
+      "entrypoint": "staticAnalysisTriageWorkflow",
+      "discovery": {
+        "summary": "Triage SARIF static-analysis results.",
+        "about": "Runs the local SARIF triage chain and produces deterministic review-attention output.",
+        "use_cases": [
+          "You have SARIF output and want a compact local triage summary.",
+          "You want parser, reviewer, score, and finding output from one command."
+        ],
+        "limits": [
+          "Does not inspect source code beyond SARIF-provided locations.",
+          "Does not prove exploitability.",
+          "Does not replace human review."
+        ]
+      }
+    }
+  ],
+  "docs": "docs/plugins/plugin-scanner-normalize.md",
+  "owned_paths": [
+    "plugins/plugin-scanner-normalize"
+  ],
+  "dependencies": [
+    "@security-workbench/core-output",
+    "@security-workbench/core-parsers",
+    "@security-workbench/schemas"
+  ]
+}

@@ -1,6 +1,6 @@
 import type { Skill } from "@security-workbench/schemas";
 import { localOnlyPermissions } from "./localOnlyPermissions.js";
-import { countBy, isRecord, stringValue, uniqueSorted } from "./nativeParserUtils.js";
+import { countBy, isRecord, stringValue, uniqueSorted } from "@security-workbench/core-parsers";
 
 export type ScannerName = "semgrep" | "checkov" | "grype";
 export type ScannerFamily = "sast" | "iac" | "sca";

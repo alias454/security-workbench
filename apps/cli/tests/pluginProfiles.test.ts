@@ -22,6 +22,42 @@ describe("official plugin runtime ownership", () => {
     ]);
   });
 
+  it("registers scanner normalization skills and workflow under the domain plugin", () => {
+    const runtime = officialPluginRuntimes.find(
+      (plugin) => plugin.name === "plugin-scanner-normalize",
+    );
+
+    expect(runtime?.skills.map((skill) => skill.metadata.name)).toEqual([
+      "parse_trufflehog_ndjson",
+      "parse_sarif",
+      "parse_semgrep_json",
+      "parse_checkov_json",
+      "parse_grype_json",
+      "normalize_scanner_results",
+      "dedupe_scanner_results",
+      "scanner_summary",
+      "merge_scanner_results",
+      "review_static_analysis_results",
+      "score_static_analysis_attention",
+      "generate_static_analysis_triage_summary",
+    ]);
+    expect(runtime?.workflows?.map((workflow) => workflow.name)).toEqual([
+      "static_analysis_triage",
+    ]);
+  });
+
+  it("includes scanner normalization in default but not minimal", () => {
+    const defaultProfile = officialPluginProfiles.find(
+      (profile) => profile.name === "default",
+    );
+    const minimalProfile = officialPluginProfiles.find(
+      (profile) => profile.name === "minimal",
+    );
+
+    expect(defaultProfile?.plugins).toContain("plugin-scanner-normalize");
+    expect(minimalProfile?.plugins).not.toContain("plugin-scanner-normalize");
+  });
+
   it("includes the domain plugin in default but not minimal", () => {
     const defaultProfile = officialPluginProfiles.find(
       (profile) => profile.name === "default",

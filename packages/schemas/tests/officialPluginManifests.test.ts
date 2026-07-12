@@ -9,32 +9,32 @@ import {
 import coreOutputManifest from "../../../plugins/core-output/plugin.security-workbench.json" with { type: "json" };
 import coreParsersManifest from "../../../plugins/core-parsers/plugin.security-workbench.json" with { type: "json" };
 import coreReviewersManifest from "../../../plugins/core-reviewers/plugin.security-workbench.json" with { type: "json" };
-import coreScoringManifest from "../../../plugins/core-scoring/plugin.security-workbench.json" with { type: "json" };
 import coreUtilitiesManifest from "../../../plugins/core-utilities/plugin.security-workbench.json" with { type: "json" };
 import pluginBrowserExtensionManifest from "../../../plugins/plugin-browser-extension/plugin.security-workbench.json" with { type: "json" };
 import pluginMacOuiManifest from "../../../plugins/plugin-mac-oui/plugin.security-workbench.json" with { type: "json" };
 import pluginNetworkRegistriesManifest from "../../../plugins/plugin-network-registries/plugin.security-workbench.json" with { type: "json" };
+import pluginScannerNormalizeManifest from "../../../plugins/plugin-scanner-normalize/plugin.security-workbench.json" with { type: "json" };
 
 const officialManifests = [
   coreUtilitiesManifest,
   coreParsersManifest,
   pluginBrowserExtensionManifest,
+  pluginScannerNormalizeManifest,
   pluginNetworkRegistriesManifest,
   pluginMacOuiManifest,
   coreReviewersManifest,
-  coreScoringManifest,
   coreOutputManifest,
 ] as const;
 
 const expectedSkillCounts = new Map<string, number>([
   ["core-utilities", 41],
-  ["core-parsers", 18],
+  ["core-parsers", 9],
   ["plugin-browser-extension", 4],
+  ["plugin-scanner-normalize", 12],
   ["plugin-network-registries", 12],
   ["plugin-mac-oui", 4],
-  ["core-reviewers", 8],
-  ["core-scoring", 1],
-  ["core-output", 4],
+  ["core-reviewers", 7],
+  ["core-output", 3],
 ]);
 
 function assertManifestShape(manifest: unknown): asserts manifest is PluginManifest {
@@ -64,10 +64,10 @@ describe("official plugin manifests", () => {
       "core-utilities",
       "core-parsers",
       "plugin-browser-extension",
+      "plugin-scanner-normalize",
       "plugin-network-registries",
       "plugin-mac-oui",
       "core-reviewers",
-      "core-scoring",
       "core-output",
     ]);
   });
@@ -103,6 +103,18 @@ describe("official plugin manifests", () => {
 
     const totalSkills = officialManifests.reduce((count, manifest) => count + manifest.skills.length, 0);
     expect(totalSkills).toBe(92);
+  });
+
+  it("declares scanner normalization workflow ownership in the domain plugin", () => {
+    assertManifestShape(pluginScannerNormalizeManifest);
+
+    expect(pluginScannerNormalizeManifest.workflows).toHaveLength(1);
+    expect(pluginScannerNormalizeManifest.workflows[0]?.name).toBe(
+      "static_analysis_triage",
+    );
+    expect(pluginScannerNormalizeManifest.workflows[0]?.entrypoint).toBe(
+      "staticAnalysisTriageWorkflow",
+    );
   });
 
   it("declares browser extension workflow ownership in the domain plugin", () => {

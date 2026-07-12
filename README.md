@@ -27,10 +27,10 @@ packages/core
 plugins/core-utilities
 plugins/core-parsers
 plugins/plugin-browser-extension
+plugins/plugin-scanner-normalize
 plugins/plugin-network-registries
 plugins/plugin-mac-oui
 plugins/core-reviewers
-plugins/core-scoring
 plugins/core-output
 apps/cli
 single-skill registry and runner

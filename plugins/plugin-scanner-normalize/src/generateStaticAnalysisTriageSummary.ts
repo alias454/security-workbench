@@ -1,6 +1,6 @@
 import type { ConfidenceLevel, DisplayModel, DisplaySection, FindingRecord, RiskAssessment, Skill } from "@security-workbench/schemas";
 import { localOnlyPermissions } from "./localOnlyPermissions.js";
-import { markdownEscape } from "./safeOutput.js";
+import { markdownEscape } from "@security-workbench/core-output";
 
 type OutputRecord = Record<string, unknown>;
 
@@ -265,27 +265,27 @@ function staticAnalysisTriageSummaryDisplay(output: StaticAnalysisTriageSummaryO
     {
       title: "Observed Behavior",
       trust: "plugin_generated",
-      bullets: finding.observed_behavior ?? [],
+      bullets: [...(finding.observed_behavior ?? [])],
     },
     {
       title: "Inferred Risk",
       trust: "plugin_generated",
-      bullets: finding.inferred_risk ?? [],
+      bullets: [...(finding.inferred_risk ?? [])],
     },
     {
       title: "Recommended Triage Actions",
       trust: "plugin_generated",
-      bullets: finding.mitigations ?? [],
+      bullets: [...(finding.mitigations ?? [])],
     },
     {
       title: "Open Questions",
       trust: "plugin_generated",
-      bullets: finding.open_questions ?? [],
+      bullets: [...(finding.open_questions ?? [])],
     },
     {
       title: "Detection Opportunities",
       trust: "plugin_generated",
-      bullets: finding.detection_opportunities ?? [],
+      bullets: [...(finding.detection_opportunities ?? [])],
     },
     {
       title: "Limitations",

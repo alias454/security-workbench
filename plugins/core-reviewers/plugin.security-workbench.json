@@ -66,12 +66,6 @@
       "entrypoint": "reviewSecurityHeadersSkill"
     },
     {
-      "name": "review_static_analysis_results",
-      "category": "reviewer",
-      "description": "Review parsed SARIF static-analysis observations and emit evidence-backed local triage signals without scoring risk.",
-      "entrypoint": "reviewStaticAnalysisResultsSkill"
-    },
-    {
       "name": "review_url",
       "category": "reviewer",
       "description": "Review extracted URL structure from extract_defanged_urls output without retrieval, enrichment, scoring, or verdicts.",
