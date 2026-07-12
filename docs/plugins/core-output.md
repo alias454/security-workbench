@@ -7,7 +7,7 @@ Deterministic local output skills that turn scored or reviewed evidence into dra
 ```text
 Package: plugins/core-output
 NPM name: @security-workbench/core-output
-Quality: core
+Quality: beta
 Execution: local-only
 Network: none
 Persistence: none

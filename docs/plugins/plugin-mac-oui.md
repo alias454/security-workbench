@@ -7,7 +7,7 @@ Status:
 ```text
 Package: plugins/plugin-mac-oui
 NPM name: @security-workbench/plugin-mac-oui
-Quality: first-party domain plugin
+Quality: beta
 Execution: local-only
 Network: none
 Persistence: none

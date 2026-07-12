@@ -300,18 +300,18 @@ Does docs/smoke coverage need updating?
 
 ## Plugin quality labels
 
-Plugins may be labeled:
+Valid plugin quality labels are:
 
 ```text
-core
 stable
 beta
 experimental
-unreviewed
 deprecated
 ```
 
-New community plugins normally start as `experimental` or `unreviewed`.
+Quality labels describe maturity and support posture only. `core` is a package role, not a quality label. `unreviewed` and `third_party` are trust-tier values, not quality labels.
+
+New community plugins normally start with the `experimental` quality label and an appropriate non-official trust tier until review establishes otherwise.
 
 Promotion requires:
 

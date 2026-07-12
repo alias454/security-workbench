@@ -7,7 +7,7 @@ Status:
 ```text
 Package: plugins/core-parsers
 NPM name: @security-workbench/core-parsers
-Quality: core
+Quality: beta
 Execution: local-only
 Network: none
 Persistence: none
