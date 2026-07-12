@@ -31,6 +31,7 @@ lockfiles/           plugin-packages lockfile parser, reviewer, and workflow
 package-json/        plugin-packages manifest parser, reviewer, and workflow
 sarif/               plugin-scanner-normalize SARIF parser and static-analysis workflow
 scanners/            plugin-scanner-normalize native scanner parsers and normalization
+sbom/                plugin-sbom parser, reviewer, and workflow
 trufflehog/          plugin-scanner-normalize TruffleHog parser
 urls/                URL and IOC extraction
 yaml/                parse_yaml

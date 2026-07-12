@@ -21,6 +21,10 @@ import {
   skills as scannerNormalizeSkills,
   workflows as scannerNormalizeWorkflows,
 } from "@security-workbench/plugin-scanner-normalize";
+import {
+  skills as sbomSkills,
+  workflows as sbomWorkflows,
+} from "@security-workbench/plugin-sbom";
 import { skills as urlTriageSkills } from "@security-workbench/plugin-url-triage";
 import type {
   PluginProfileDefinition,
@@ -61,6 +65,7 @@ export const officialPluginRuntimes: readonly OfficialPluginRuntime[] = [
     skills: packageSkills,
     workflows: packageWorkflows,
   },
+  { name: "plugin-sbom", skills: sbomSkills, workflows: sbomWorkflows },
   { name: "plugin-url-triage", skills: urlTriageSkills },
   { name: "plugin-email", skills: emailSkills },
   { name: "core-reviewers", skills: reviewerSkills },

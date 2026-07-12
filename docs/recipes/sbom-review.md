@@ -1,6 +1,6 @@
 # SBOM review
 
-Use this when you have CycloneDX or SPDX SBOM JSON and want local inventory-quality review.
+Use this when you have CycloneDX or SPDX SBOM JSON and want local inventory-quality review. The `plugin-sbom` package owns both skills and the registered workflow.
 
 ## Command
 

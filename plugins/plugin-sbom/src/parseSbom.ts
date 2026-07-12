@@ -1,5 +1,4 @@
 import type { Skill } from "@security-workbench/schemas";
-import { localOnlyPermissions } from "./localOnlyPermissions.js";
 import {
   detectLineEnding,
   isRecord,
@@ -13,7 +12,8 @@ import {
   uniqueSorted,
   unknownKeys,
   type NativeJsonLineEnding,
-} from "./nativeParserUtils.js";
+} from "@security-workbench/core-parsers";
+import { localOnlyPermissions } from "./localOnlyPermissions.js";
 
 export type SbomFormat = "cyclonedx_json" | "spdx_json";
 

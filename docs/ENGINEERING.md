@@ -19,6 +19,7 @@ plugins/plugin-mac-oui
 plugins/plugin-url-triage
 plugins/plugin-email
 plugins/plugin-packages
+plugins/plugin-sbom
 plugins/core-reviewers
 plugins/core-output
 apps/cli
@@ -60,6 +61,8 @@ docs/plugins/plugin-network-registries.md
 docs/plugins/plugin-mac-oui.md
 docs/plugins/plugin-url-triage.md
 docs/plugins/plugin-email.md
+docs/plugins/plugin-packages.md
+docs/plugins/plugin-sbom.md
 docs/plugins/core-reviewers.md
 docs/plugins/core-output.md
 ```
@@ -181,6 +184,8 @@ plugin-mac-oui: local MAC address and OUI registry artifacts
 plugin-url-triage: local URL extraction, credential-safe parsing, and structural review
 plugin-email: local email header parsing and evidence-backed routing/authentication review
 plugin-certificates: local PEM certificate parsing, metadata review, and workflow ownership
+plugin-packages: local package manifest and lockfile parsing, package review, and workflow ownership
+plugin-sbom: local CycloneDX/SPDX parsing, inventory-quality review, and workflow ownership
 packages/core: generic runtime contracts and shared runtime helpers
 packages/schemas: shared schemas, types, and generic evidence/signal structures
 reviewer plugins: evidence-backed interpretation
@@ -205,6 +210,7 @@ generic runtime contracts                 -> packages/core
 shared schemas and types                  -> packages/schemas
 deterministic text/indicator/URL helpers  -> plugins/core-utilities
 generic artifact parsers                  -> plugins/core-parsers
+SBOM parsing and inventory-quality review  -> plugins/plugin-sbom
 generic evidence/signal helpers           -> packages/schemas or packages/core
 ```
 

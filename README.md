@@ -34,6 +34,7 @@ plugins/plugin-mac-oui
 plugins/plugin-url-triage
 plugins/plugin-email
 plugins/plugin-packages
+plugins/plugin-sbom
 plugins/core-reviewers
 plugins/core-output
 apps/cli
